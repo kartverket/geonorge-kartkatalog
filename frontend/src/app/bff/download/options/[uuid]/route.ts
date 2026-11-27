@@ -1,27 +1,42 @@
-import { NextResponse } from "next/server";
-import { getDownloadOptions, HttpError } from "@/app/api";
+import { type NextRequest, NextResponse } from "next/server";
+import {
+  DownloadApiError,
+  DownloadInputError,
+} from "@/lib/download/downloadApi";
+import { getDownloadOptions } from "@/lib/download/downloadService";
+import { resolveAuthProvider } from "../../../auth/providerCookie";
 
 export async function GET(
-  request: Request,
+  request: NextRequest,
   { params }: { params: Promise<{ uuid: string }> },
 ) {
   const { uuid } = await params;
-  const capabilitiesUrl =
-    new URL(request.url).searchParams.get("capabilitiesUrl") ?? "";
+  const capabilitiesUrl = request.nextUrl.searchParams.get("capabilitiesUrl");
+
+  if (!capabilitiesUrl) {
+    return NextResponse.json(
+      { error: "Missing capabilitiesUrl" },
+      { status: 400 },
+    );
+  }
 
   try {
-    const options = await getDownloadOptions(uuid, capabilitiesUrl);
+    const options = await getDownloadOptions(
+      resolveAuthProvider(request),
+      uuid,
+      capabilitiesUrl,
+    );
     return NextResponse.json(options);
   } catch (error) {
-    if (error instanceof HttpError) {
-      return NextResponse.json(
-        { error: error.message },
-        { status: error.status },
-      );
+    if (error instanceof DownloadInputError) {
+      return NextResponse.json({ error: error.message }, { status: 400 });
     }
 
+    if (!(error instanceof DownloadApiError)) {
+      console.error("Could not fetch download options", error);
+    }
     return NextResponse.json(
-      { error: "Invalid download options response from backend." },
+      { error: "Invalid download options response from download API." },
       { status: 502 },
     );
   }

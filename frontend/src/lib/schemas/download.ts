@@ -148,14 +148,16 @@ export const DownloadInsightGroupsSchema = z.object({
 
 export type DownloadInsightGroups = z.infer<typeof DownloadInsightGroupsSchema>;
 
-export function parseDownloadInsightGroups(
-  body: unknown,
-): DownloadInsightGroups {
-  const res = DownloadInsightGroupsSchema.safeParse(body);
-  if (!res.success) {
-    throw new Error("Invalid download insight groups from server", {
-      cause: res.error,
-    });
-  }
-  return res.data;
+const RegisterCodeListSchema = z.object({
+  containeditems: z
+    .array(z.object({ label: z.string(), status: z.string().nullish() }))
+    .default([]),
+});
+
+/** Gyldige verdier fra en kodeliste i registeret. */
+export function parseRegisterCodeListLabels(body: unknown): string[] {
+  const labels = RegisterCodeListSchema.parse(body)
+    .containeditems.filter((item) => item.status === "Gyldig")
+    .map((item) => item.label);
+  return [...new Set(labels)];
 }

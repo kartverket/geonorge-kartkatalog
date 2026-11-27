@@ -2,7 +2,7 @@
 
 ## Beskrivelse
 
-Ktor-basert API for søk og visning av metadata som er registrert i GeoNetwork (indeksert i Solr), samt bestilling av nedlasting og GeoID-innlogging. Backend brukes av frontend (Next.js) og med rammer for bruk av eksterne konsumenter som er avhengige av legacy-kontrakten (`/search`, `/api/datasets-simple`, `/api/metadata/{uuid}`).
+Ktor-basert API for søk og visning av metadata som er registrert i GeoNetwork (indeksert i Solr), samt GeoID-innlogging. Nedlastingsbestilling håndteres av frontend direkte mot nedlastings-API-et. Backend brukes av frontend (Next.js) og med rammer for bruk av eksterne konsumenter som er avhengige av legacy-kontrakten (`/search`, `/api/datasets-simple`, `/api/metadata/{uuid}`).
 
 API-dokumentasjon (Swagger/OpenAPI genereres fra KDoc på rutene).
 
@@ -31,9 +31,7 @@ flowchart LR
     BE --> GN["GeoNetwork (CSW)"]
     BE --> MET["MET CSW (no.met:-poster)"]
     BE --> Reg["Register (kodelister, områder, HVD)"]
-    BE --> Ned["Nedlasting-API"]
     BE --> GeoID["GeoID (OIDC)"]
-    BE --> Texas["Token exchange"]
     BE --> Vertex["Vertex AI (valgfri)"]
 ```
 
@@ -42,14 +40,12 @@ flowchart LR
 | GeoNetwork | Henter full metadatapost (CSW) | `GEONETWORK_BASE_URL` |
 | MET CSW | Reserve for UUID-er som starter med `no.met:` og ikke finnes i vår GeoNetwork (samme URL som legacy: `https://data.csw.met.no/?srv/nor/csw`, 60 s timeout, satt i `MetClient`) | – (`AppConfig.metUrl`, hardkodet) |
 | Solr | Søk, fasetter, distribusjoner, tilknyttede distribusjoner | `SOLR_BASE_URL` |
-| Register | Kodelister/oversettelser, områder, HVD, innsiktsgrupper | `REGISTER_BASE_URL` |
+| Register | Kodelister/oversettelser, områder, HVD | `REGISTER_BASE_URL` |
 | Norgeskart | Kartlenker i svar | `NORGESKART_BASE_URL` |
-| Nedlasting-API | Nedlastingsbestilling og alternativer | Ingen relatert |
 | GeoID | Innlogging (OIDC) | `GEOID_ISSUER`, `GEOID_CLIENT_ID`, `GEOID_CLIENT_SECRET` |
-| Token exchange | Bytter GeoID-token for nedlastingstoken | `TOKEN_EXCHANGE_URL` |
 | Vertex AI | Embeddings til vektorsøk | `VECTOR_SEARCH_ENABLED`, `VERTEX_AI_PROJECT_ID` (+ valgfrie `VERTEX_AI_*`, `VECTOR_*`) |
 
-Andre variabler: `PUBLIC_BASE_URL` (offentlig URL; OIDC-redirect/CSRF og lenker i legacy-søk), `KARTKATALOG_BASE_URL` (valgfri, legacy-lenker), `ALLOWED_DOWNLOAD_CLIENTS` (valgfri). Kopier `.env.example` → `.env`. Manglende påkrevde variabler gir feil ved oppstart.
+Andre variabler: `PUBLIC_BASE_URL` (offentlig URL; OIDC-redirect/CSRF og lenker i legacy-søk), `KARTKATALOG_BASE_URL` (valgfri, legacy-lenker). Kopier `.env.example` → `.env`. Manglende påkrevde variabler gir feil ved oppstart.
 
 ## Kodestruktur
 
@@ -60,7 +56,7 @@ src/main/kotlin/no/kartverket/geonorge/kartkatalog/
 ├── search/          Søk (moderne + legacy-kompatibelt), CSV, språk, Solr-spørringer
 ├── metadata/        Metadatamapping, kodelister, tilgangsstatus, tegneregler m.m.
 ├── distribution/    Distribusjoner for et metadata-objekt
-├── download/        Nedlastingsbestilling og -alternativer
+├── download/        Nedlastingselementer i søk og tilknyttede distribusjoner
 └── integrations/    Klienter: geonetwork, solr, register, vertex
 ```
 
@@ -76,16 +72,13 @@ src/main/kotlin/no/kartverket/geonorge/kartkatalog/
 | `GET /metadata/{uuid}/linked-distributions` | Tilknyttede distribusjoner | Frontend (detaljside) |
 | `GET /metadata/{uuid}/tegneregler`, `/produktark`, `/produktspesifikasjon` | Dokumentasjon knyttet til posten | Frontend (detaljside) |
 | `GET /api/distributions/{uuid}` | Distribusjoner for en post | Ikke funnet brukt i frontend |
-| `GET /api/download/options/{uuid}` | Nedlastingsalternativer (krever kapabilitets-URL) | Frontend (`/nedlasting`) |
-| `GET /api/download/insight-groups` | Innsiktsgrupper | Frontend (`/nedlasting`) |
-| `POST /api/download/order` | Bestill nedlasting (innlogging valgfritt) | Frontend (`/bff/download/order`) |
-| `POST /api/download/order-restricted` | Bestill begrenset nedlasting (Bearer GeoID-token) | Frontend (`/bff/download/order-restricted`) |
 | `GET /api/me/geoid` | Innlogget GeoID-bruker | Frontend (`AuthProvider`) |
+| `GET /internal/auth/geoid/token` | GeoID-tokenet til sesjonen (kun internt, ikke via ingress) | Frontend-serveren (begrensede nedlastinger) |
 | `GET /auth/geoid/login`, `/auth/geoid/logout` | Start innlogging / utlogging (OIDC-plugin) | Frontend (`/bff/auth/...`) |
 | `GET /` | Helsesjekk (Docker `HEALTHCHECK`) | Container |
 | `GET /swagger` | Swagger UI | Utviklere |
 
-Interne ruter (`/bff`, `/auth`, `/api/me`, `/api/download`) holdes utenfor Swagger.
+Interne ruter (`/bff`, `/auth`, `/api/me`, `/internal`) holdes utenfor Swagger.
 
 ## Valg og beslutninger
 
@@ -94,7 +87,7 @@ Interne ruter (`/bff`, `/auth`, `/api/me`, `/api/download`) holdes utenfor Swagg
 - **To søkekontrakter** – `/api/search` er ny; `/search` bevarer legacy-kontrakten slik at eksisterende konsumenter ikke brytes. De deler Solr-utførelse, men har egne spørringsbyggere.
 - **OpenAPI fra KDoc** – `codeInferenceEnabled = false`; parametere og svar må dokumenteres eksplisitt og holdes i synk med handlerne.
 - **Vektorsøk er valgfritt** (`VECTOR_SEARCH_ENABLED`, default av). Feiler Vertex-klienten ved oppstart, logges en advarsel og vektorsøk slås av.
-- **Allowlist for token** – GeoID-token sendes kun til HTTPS-origins i `ALLOWED_DOWNLOAD_CLIENTS`.
+- **GeoID-token til frontend-serveren** – `/internal/auth/geoid/token` gir frontend-serveren tokenet for begrensede nedlastinger. Ruten skal ikke eksponeres via ingress, ellers kan tokenet hentes fra nettleseren.
 - **Jackson-BOM låst** til sikker versjon (CVE) fordi `auth.oidc` drar inn en eldre; fjern når oidc oppdateres.
 - **Ingen indeksering her** – backend leser kun Solr. Indeksering vedlikeholdes av eksisterende Solr-oppsett (se legacy-dokumentasjon).
 

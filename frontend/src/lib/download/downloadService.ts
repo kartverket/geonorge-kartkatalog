@@ -1,0 +1,229 @@
+import type { AuthProvider } from "@/lib/authProvider";
+import type {
+  DownloadOptions,
+  DownloadOrderRequest,
+  DownloadOrderResult,
+} from "@/lib/schemas/download";
+import {
+  checkAvailability,
+  DownloadApiError,
+  type DownloadApiOrderLine,
+  type DownloadApiOrderReceiptFile,
+  type DownloadApiVersion,
+  downloadApiEndpoints,
+  getAreas,
+  getCapabilities,
+  placeOrder,
+} from "./downloadApi";
+
+// Kun for serverkode.
+
+export class DownloadAuthenticationRequiredError extends Error {
+  constructor() {
+    super("Authentication is required for restricted downloads");
+  }
+}
+
+const GENERIC_ORDER_FAILURE_MESSAGE =
+  "Bestillingen feilet. Prøv igjen, eller kontakt oss hvis problemet vedvarer.";
+const ACCESS_DENIED_MESSAGE =
+  "Du mangler tilgang til ett eller flere av disse datasettene.";
+const SESSION_EXPIRED_MESSAGE =
+  "Innloggingen din er utløpt. Logg inn på nytt og prøv igjen.";
+// v3 svarer med 500 og denne teksten når brukeren mangler rolle for et begrenset datasett
+const V3_MISSING_ROLE_MESSAGE = "does not have required role";
+
+export async function getDownloadOptions(
+  provider: AuthProvider | null,
+  uuid: string,
+  capabilitiesUrl: string,
+): Promise<DownloadOptions> {
+  const endpoints = downloadApiEndpoints(provider, capabilitiesUrl, uuid);
+  const [capabilities, areas] = await Promise.all([
+    getCapabilities(endpoints.capabilities),
+    getAreas(endpoints.areas),
+  ]);
+
+  return {
+    areas: areas.map((area) => ({
+      area: { code: area.code, name: area.name, type: area.type ?? null },
+      projections: (area.projections ?? []).map((projection) => ({
+        code: projection.code,
+        name: projection.name,
+        codespace: projection.codespace ?? null,
+        formats: (projection.formats?.length
+          ? projection.formats
+          : (area.formats ?? [])
+        ).map((format) => ({ name: format.name })),
+      })),
+    })),
+    supportsPolygonSelection: capabilities.supportsPolygonSelection,
+    deliveryNotificationByEmail: capabilities.deliveryNotificationByEmail,
+    gridSelectionLayer: capabilities.mapSelectionLayer?.trim()
+      ? capabilities.mapSelectionLayer
+      : null,
+    maxAreaKm2: capabilities.maxArea ?? null,
+  };
+}
+
+type ResolvedOrderLine = {
+  version: DownloadApiVersion;
+  orderUrl: string;
+  supportsBundling: boolean;
+  restricted: boolean;
+  line: DownloadApiOrderLine;
+};
+
+type OrderGroupResult = DownloadOrderResult["orders"][number];
+type OrderFile = OrderGroupResult["files"][number];
+
+async function resolveOrderLine(
+  provider: AuthProvider | null,
+  item: DownloadOrderRequest["items"][number],
+): Promise<ResolvedOrderLine> {
+  const endpoints = downloadApiEndpoints(
+    provider,
+    item.capabilitiesUrl,
+    item.uuid,
+  );
+  const capabilities = await getCapabilities(endpoints.capabilities);
+  const restricted = Boolean(capabilities.accessConstraintRequiredRole?.trim());
+
+  return {
+    version: endpoints.version,
+    orderUrl: endpoints.order(restricted),
+    supportsBundling: capabilities.supportsDownloadBundling,
+    restricted,
+    line: {
+      metadataUuid: item.uuid,
+      areas: item.areas,
+      projections: item.projections,
+      formats: item.formats.map((format) => ({ name: format.name })),
+      usagePurpose: item.usagePurpose,
+      ...(item.coordinates ? { coordinates: item.coordinates } : {}),
+    },
+  };
+}
+
+function failureMessage(
+  version: DownloadApiVersion,
+  error: DownloadApiError,
+): string {
+  if (version === "v4") {
+    if (error.status === 401) return SESSION_EXPIRED_MESSAGE;
+    if (error.status === 403) return ACCESS_DENIED_MESSAGE;
+  } else if (error.body?.includes(V3_MISSING_ROLE_MESSAGE)) {
+    return ACCESS_DENIED_MESSAGE;
+  }
+  return GENERIC_ORDER_FAILURE_MESSAGE;
+}
+
+async function verifyFile(
+  file: DownloadApiOrderReceiptFile,
+): Promise<DownloadApiOrderReceiptFile> {
+  if (!file.status) return { ...file, status: "Failed", downloadUrl: null };
+  if (file.status !== "ReadyForDownload") return file;
+  // Oppstrøms tjeneste har noen ganger meldt filen klar uten å oppgi url
+  if (!file.downloadUrl) return { ...file, status: "Failed" };
+
+  const availability = await checkAvailability(file.downloadUrl);
+  return availability === "unavailable"
+    ? { ...file, status: "Failed", downloadUrl: null }
+    : file;
+}
+
+function toOrderFile(file: DownloadApiOrderReceiptFile): OrderFile {
+  return {
+    status: file.status ?? "Failed",
+    downloadUrl: file.downloadUrl ?? null,
+    name: file.name ?? null,
+    areaName: file.areaName ?? null,
+    projectionName: file.projectionName ?? null,
+    format: file.format ?? null,
+    metadataUuid: file.metadataUuid ?? null,
+    metadataName: file.metadataName ?? null,
+  };
+}
+
+async function orderGroup(
+  request: DownloadOrderRequest,
+  group: ResolvedOrderLine[],
+  token: string | null,
+): Promise<OrderGroupResult> {
+  const { version, orderUrl, restricted } = group[0];
+
+  try {
+    const receipt = await placeOrder(
+      orderUrl,
+      {
+        email: request.email ?? "",
+        usageGroup: request.usageGroup,
+        softwareClient: "Kartkatalogen",
+        orderLines: group.map((resolved) => resolved.line),
+      },
+      restricted ? token : null,
+    );
+    const files = await Promise.all((receipt.files ?? []).map(verifyFile));
+
+    return {
+      status: "ordered",
+      files: files.map(toOrderFile),
+      metadataUuids: [],
+      message: null,
+    };
+  } catch (error) {
+    if (!(error instanceof DownloadApiError)) throw error;
+
+    console.warn(`Order failed for group with url ${orderUrl}`, error);
+    return {
+      status: "failed",
+      files: [],
+      metadataUuids: group.map((resolved) => resolved.line.metadataUuid),
+      message: failureMessage(version, error),
+    };
+  }
+}
+
+/**
+ * Bestiller nedlasting direkte mot nedlastings-API-et. Datasett som støtter
+ * bunting samles i én bestilling per endepunkt; resten bestilles hver for seg.
+ * `getToken` kalles kun når bestillingen inneholder begrensede datasett.
+ */
+export async function orderDownloads(
+  provider: AuthProvider | null,
+  request: DownloadOrderRequest,
+  getToken: () => Promise<string | null>,
+): Promise<DownloadOrderResult> {
+  const resolved = await Promise.all(
+    request.items.map((item) => resolveOrderLine(provider, item)),
+  );
+
+  let token: string | null = null;
+  if (resolved.some((line) => line.restricted)) {
+    token = await getToken();
+    if (!token) throw new DownloadAuthenticationRequiredError();
+  }
+
+  const bundles = new Map<string, ResolvedOrderLine[]>();
+  const groups: ResolvedOrderLine[][] = [];
+  for (const line of resolved) {
+    if (!line.supportsBundling) {
+      groups.push([line]);
+      continue;
+    }
+    const key = `${line.orderUrl}|${line.restricted}`;
+    const bundle = bundles.get(key);
+    if (bundle) {
+      bundle.push(line);
+    } else {
+      const created = [line];
+      bundles.set(key, created);
+      groups.push(created);
+    }
+  }
+
+  const orders = await Promise.all(
+    groups.map((group) => orderGroup(request, group, token)),
+  );
+  return { orders };
+}

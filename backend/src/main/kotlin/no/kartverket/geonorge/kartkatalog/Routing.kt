@@ -14,16 +14,11 @@ import io.ktor.server.routing.openapi.OpenApiDocSource
 import io.ktor.server.routing.path
 import io.ktor.server.routing.routing
 import io.ktor.server.routing.routingRoot
-import no.kartverket.geonorge.kartkatalog.auth.TokenExchangeClient
 import no.kartverket.geonorge.kartkatalog.auth.authRoutes
 import no.kartverket.geonorge.kartkatalog.config.AppConfig
 import no.kartverket.geonorge.kartkatalog.config.GeoIdAuthentication
 import no.kartverket.geonorge.kartkatalog.distribution.DistributionsService
 import no.kartverket.geonorge.kartkatalog.distribution.distributionsRoutes
-import no.kartverket.geonorge.kartkatalog.download.DownloadApiClient
-import no.kartverket.geonorge.kartkatalog.download.DownloadInsightGroupsResolver
-import no.kartverket.geonorge.kartkatalog.download.DownloadService
-import no.kartverket.geonorge.kartkatalog.download.downloadRoutes
 import no.kartverket.geonorge.kartkatalog.integrations.geonetwork.GeonetworkClient
 import no.kartverket.geonorge.kartkatalog.integrations.geonetwork.MetClient
 import no.kartverket.geonorge.kartkatalog.integrations.geonetwork.MetFallbackMetadataRecordSource
@@ -44,8 +39,8 @@ import no.kartverket.geonorge.kartkatalog.search.SearchEngine
 import no.kartverket.geonorge.kartkatalog.search.SearchService
 import no.kartverket.geonorge.kartkatalog.search.searchRoutes
 
-// Internal routes used by the frontend (BFF auth, session user and downloads) are left out of the public API docs.
-private val undocumentedPathPrefixes = listOf("/bff", "/beta/bff", "/auth", "/api/me", "/api/download", "/actuator")
+// Internal routes used by the frontend (BFF auth, session user and token) are left out of the public API docs.
+private val undocumentedPathPrefixes = listOf("/bff", "/beta/bff", "/auth", "/api/me", "/internal", "/actuator")
 
 private fun String.isUndocumented(): Boolean =
     this == "/" || undocumentedPathPrefixes.any { this == it || startsWith("$it/") }
@@ -96,10 +91,6 @@ fun Application.configureRouting(
             appConfig.publicBaseUrl,
             appConfig.staticNorgeskartUrl,
         )
-    val downloadApiClient = DownloadApiClient(httpClient, appConfig.allowedDownloadClients)
-    val downloadInsightGroupsResolver = DownloadInsightGroupsResolver(registerClient)
-    val downloadService = DownloadService(downloadApiClient, downloadInsightGroupsResolver)
-    val tokenExchangeClient = TokenExchangeClient(httpClient, appConfig.tokenExchangeUrl)
 
     monitor.subscribe(ApplicationStopping) { httpClient.close() }
 
@@ -125,7 +116,6 @@ fun Application.configureRouting(
         legacyRoutes(legacyService)
         metadataRoutes(metadataService, linkedDistributionsService)
         distributionsRoutes(distributionsService)
-        downloadRoutes(downloadService, tokenExchangeClient, authentication)
         authRoutes(authentication)
     }
 }
