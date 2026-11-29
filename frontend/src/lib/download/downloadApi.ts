@@ -59,50 +59,38 @@ function validatedUuid(uuid: string): string {
   return uuid.toLowerCase();
 }
 
-const V3_CAPABILITIES_SUFFIX = /capabilities\/*$/;
+const AREA_REL = "http://rel.geonorge.no/download/area";
+const ORDER_REL = "http://rel.geonorge.no/download/order";
 
 /**
- * Endepunkter for et datasett, med stier hardkodet per versjon. Lenker
- * (`_links`/`rel`) i svarene brukes ikke.
+ * Første capabilities-kall for et datasett. Resten (områder, bestilling) følger
+ * lenkene (`rel`) i capabilities-svaret.
  *
  * v4 finnes kun hos Geonorge og brukes for Ansattporten-brukere når
- * nedlastings-API-et er vårt eget (står i ALLOWED_DOWNLOAD_CLIENTS). Alle andre
- * bruker v3-kontrakten, som også andre virksomheters nedlastings-API-er følger;
- * der utledes basen fra capabilitiesUrl (alt før `capabilities/`).
+ * nedlastings-API-et er vårt eget (står i ALLOWED_DOWNLOAD_CLIENTS). Da
+ * hardkodes inngangen til v4, og capabilitiesUrl fra metadata brukes kun for
+ * origin. Alle andre (GeoID, anonyme og andre virksomheters nedlastings-API-er)
+ * bruker capabilitiesUrl fra metadata, som følger v3-kontrakten.
  */
-export function downloadApiEndpoints(
+export function capabilitiesEndpoint(
   provider: AuthProvider | null,
   capabilitiesUrl: string,
   uuid: string,
-) {
+): { version: DownloadApiVersion; url: string } {
   const url = parseHttpUrl(capabilitiesUrl);
-  if (
-    !url ||
-    capabilitiesUrl.includes("?") ||
-    !V3_CAPABILITIES_SUFFIX.test(url.pathname)
-  ) {
+  if (!url || capabilitiesUrl.includes("?")) {
     throw new DownloadInputError("Invalid capabilities URL");
   }
   const id = validatedUuid(uuid);
 
   if (provider === "ansattporten" && isTokenDestinationAllowed(url.href)) {
-    const origin = url.origin;
     return {
-      version: "v4" as DownloadApiVersion,
-      capabilities: `${origin}/api/v4/datasets/${id}/capabilities`,
-      areas: `${origin}/api/v4/datasets/${id}/codelists/area`,
-      order: (restricted: boolean) =>
-        `${origin}/api/v4/orders${restricted ? "/restricted" : ""}`,
+      version: "v4",
+      url: `${url.origin}/api/v4/datasets/${id}/capabilities`,
     };
   }
 
-  const base = `${url.origin}${url.pathname.replace(V3_CAPABILITIES_SUFFIX, "")}`;
-  return {
-    version: "v3" as DownloadApiVersion,
-    capabilities: `${base}capabilities/${id}`,
-    areas: `${base}codelists/area/${id}`,
-    order: (_restricted: boolean) => `${base}order`,
-  };
+  return { version: "v3", url: `${url.href.replace(/\/+$/, "")}/${id}` };
 }
 
 function allowedTokenOrigins(): Set<string> {
@@ -140,6 +128,9 @@ const CapabilitiesSchema = z.object({
   mapSelectionLayer: z.string().nullish(),
   // Oppgis i km², og bare når datasettet støtter polygon
   maxArea: z.number().nullish(),
+  _links: z
+    .array(z.object({ href: z.string().nullish(), rel: z.string().nullish() }))
+    .nullish(),
 });
 
 export type DownloadApiCapabilities = z.infer<typeof CapabilitiesSchema>;
@@ -256,6 +247,28 @@ async function getJson<T>(url: string, schema: z.ZodType<T>): Promise<T> {
 
 export function getCapabilities(url: string): Promise<DownloadApiCapabilities> {
   return getJson(url, CapabilitiesSchema);
+}
+
+function linkFor(
+  capabilities: DownloadApiCapabilities,
+  rel: string,
+): string | null {
+  const href = capabilities._links?.find((link) => link.rel === rel)?.href;
+  if (!href) return null;
+  if (!parseHttpUrl(href)) {
+    throw new DownloadApiError(`Invalid ${rel} link in capabilities: ${href}`);
+  }
+  return href;
+}
+
+export function areaCodelistUrl(
+  capabilities: DownloadApiCapabilities,
+): string | null {
+  return linkFor(capabilities, AREA_REL);
+}
+
+export function orderUrl(capabilities: DownloadApiCapabilities): string | null {
+  return linkFor(capabilities, ORDER_REL);
 }
 
 export function getAreas(url: string): Promise<DownloadApiAreaCodelistEntry[]> {

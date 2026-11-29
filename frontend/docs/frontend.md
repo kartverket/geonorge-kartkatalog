@@ -69,8 +69,8 @@ Serverkomponenter kaller backend direkte via `src/app/api.ts` (søk, metadata, l
 
 Bestilling og nedlasting går direkte fra Next-serveren mot nedlastings-API-et (`src/lib/download`), ikke via backend:
 
-- **API-versjon**: v4 finnes kun hos Geonorge og brukes for Ansattporten-brukere mot egne nedlastings-API-er (origins i `ALLOWED_DOWNLOAD_CLIENTS`). Alle andre bruker v3-kontrakten, som også andre virksomheters nedlastings-API-er følger.
-- **Endepunkter** er hardkodet per versjon; lenker (`_links`/`rel`) i svarene brukes ikke. I v3 er basen alt i `capabilitiesUrl` før `capabilities/` (f.eks. `https://nedlasting.geonorge.no/api/` → `…/api/order`, `…/api/codelists/area/{uuid}`). I v4 brukes kun origin.
+- **API-versjon**: v4 finnes kun hos Geonorge og brukes for Ansattporten-brukere mot egne nedlastings-API-er (origins i `ALLOWED_DOWNLOAD_CLIENTS`). Alle andre (GeoID, anonyme og andre virksomheters nedlastings-API-er) bruker v3-kontrakten (uversjonerte stier går til v3).
+- **Endepunkter**: kun første capabilities-kall bestemmes av oss. I v3 brukes `capabilitiesUrl` fra metadata + uuid; i v4 hardkodes `{origin}/api/v4/datasets/{uuid}/capabilities`. Områdekodeliste og bestillingsendepunkt hentes deretter fra lenkene (`rel`) i capabilities-svaret, i begge versjoner.
 - **Token**: Ansattporten-tokenet kommer i `Authorization`-headeren fra ztoperator. GeoID-tokenet hentes fra backend (`GET /internal/auth/geoid/token`) med sesjonscookien. Token hentes kun når bestillingen inneholder begrensede datasett, og sendes aldri til nettleseren.
 - **Nedlastingslenker** i bestillingssvaret sendes uendret til nettleseren; innloggingen mot nedlastings-API-et (SSO) håndterer tilgang til begrensede filer.
 

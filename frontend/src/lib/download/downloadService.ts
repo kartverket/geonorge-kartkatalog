@@ -5,14 +5,16 @@ import type {
   DownloadOrderResult,
 } from "@/lib/schemas/download";
 import {
+  areaCodelistUrl,
+  capabilitiesEndpoint,
   checkAvailability,
   DownloadApiError,
   type DownloadApiOrderLine,
   type DownloadApiOrderReceiptFile,
   type DownloadApiVersion,
-  downloadApiEndpoints,
   getAreas,
   getCapabilities,
+  orderUrl,
   placeOrder,
 } from "./downloadApi";
 
@@ -38,11 +40,15 @@ export async function getDownloadOptions(
   uuid: string,
   capabilitiesUrl: string,
 ): Promise<DownloadOptions> {
-  const endpoints = downloadApiEndpoints(provider, capabilitiesUrl, uuid);
-  const [capabilities, areas] = await Promise.all([
-    getCapabilities(endpoints.capabilities),
-    getAreas(endpoints.areas),
-  ]);
+  const endpoint = capabilitiesEndpoint(provider, capabilitiesUrl, uuid);
+  const capabilities = await getCapabilities(endpoint.url);
+  const areasUrl = areaCodelistUrl(capabilities);
+  if (!areasUrl) {
+    console.warn(
+      `No area codelist link found for dataset ${uuid}, returning no areas`,
+    );
+  }
+  const areas = areasUrl ? await getAreas(areasUrl) : [];
 
   return {
     areas: areas.map((area) => ({
@@ -81,17 +87,21 @@ async function resolveOrderLine(
   provider: AuthProvider | null,
   item: DownloadOrderRequest["items"][number],
 ): Promise<ResolvedOrderLine> {
-  const endpoints = downloadApiEndpoints(
+  const endpoint = capabilitiesEndpoint(
     provider,
     item.capabilitiesUrl,
     item.uuid,
   );
-  const capabilities = await getCapabilities(endpoints.capabilities);
+  const capabilities = await getCapabilities(endpoint.url);
+  const url = orderUrl(capabilities);
+  if (!url) {
+    throw new DownloadApiError(`No order link found for dataset ${item.uuid}`);
+  }
   const restricted = Boolean(capabilities.accessConstraintRequiredRole?.trim());
 
   return {
-    version: endpoints.version,
-    orderUrl: endpoints.order(restricted),
+    version: endpoint.version,
+    orderUrl: url,
     supportsBundling: capabilities.supportsDownloadBundling,
     restricted,
     line: {
