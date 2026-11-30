@@ -351,7 +351,14 @@ export function DownloadPageContentClient({
         heading="Tøm nedlastingssiden og gå til Kartkatalogen"
         description="Lenkene til filene på denne siden blir borte. Last ned det du trenger før du går videre."
         confirmLabel="Ja, gå til Kartkatalogen"
-        onConfirmAction={() => router.push("/")}
+        onConfirmAction={() => {
+          // Siden beholder tilstanden når man navigerer bort og tilbake
+          // (cacheComponents), så den må nullstilles før vi går
+          setShowFinishConfirm(false);
+          setStep("bestilling");
+          resetOrder();
+          router.push("/");
+        }}
         onCancelAction={() => setShowFinishConfirm(false)}
       />
 
