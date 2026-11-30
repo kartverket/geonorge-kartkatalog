@@ -5,6 +5,7 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import no.kartverket.geonorge.kartkatalog.distribution.resolveMapCapability
 import no.kartverket.geonorge.kartkatalog.download.DownloadItem
+import no.kartverket.geonorge.kartkatalog.i18n.Language
 import no.kartverket.geonorge.kartkatalog.integrations.geonetwork.MetadataRecordSource
 import no.kartverket.geonorge.kartkatalog.integrations.geonetwork.model.MetadataRecord
 import no.kartverket.geonorge.kartkatalog.integrations.geonetwork.model.OnlineResource
@@ -18,20 +19,25 @@ class LinkedDistributionsService(
     private val solrClient: SolrClient,
     private val recordSource: MetadataRecordSource,
 ) {
-    suspend fun getLinkedDistributions(uuid: String): LinkedDistributions {
+    /** Tittel og organisasjon i relaterte kort hentes på [language], med fallback til norsk. */
+    suspend fun getLinkedDistributions(
+        uuid: String,
+        language: Language = Language.DEFAULT,
+    ): LinkedDistributions {
         val solrDoc = solrClient.getMetadataByUuid(uuid) ?: return LinkedDistributions()
 
         return when (solrDoc.type) {
-            "service" -> getServiceLinkedDistributions(solrDoc, uuid)
-            "servicelayer" -> getServiceLayerLinkedDistributions(solrDoc, uuid)
-            "software" -> getApplicationLinkedDistributions(uuid)
-            else -> getDatasetLinkedDistributions(solrDoc, uuid)
+            "service" -> getServiceLinkedDistributions(solrDoc, uuid, language)
+            "servicelayer" -> getServiceLayerLinkedDistributions(solrDoc, uuid, language)
+            "software" -> getApplicationLinkedDistributions(uuid, language)
+            else -> getDatasetLinkedDistributions(solrDoc, uuid, language)
         }
     }
 
     private suspend fun getDatasetLinkedDistributions(
         solrDoc: SolrDocument,
         uuid: String,
+        language: Language,
     ): LinkedDistributions =
         coroutineScope {
             val relatedServices =
@@ -73,35 +79,47 @@ class LinkedDistributionsService(
             val applicationsDeferred =
                 applicationDocs.map {
                     async {
-                        fetchLinkedDistribution(it.uuid, null, solrDocsByUuid)
+                        fetchLinkedDistribution(it.uuid, null, solrDocsByUuid, language)
                     }
                 }
 
             val viewServicesDeferred =
                 viewRefs.map {
                     async {
-                        fetchLinkedDistribution(it.uuid, it.protocol, solrDocsByUuid)
+                        fetchLinkedDistribution(it.uuid, it.protocol, solrDocsByUuid, language)
                     }
                 }
 
             val downloadServicesDeferred =
                 downloadRefs.map {
                     async {
-                        fetchLinkedDistribution(it.uuid, it.protocol, solrDocsByUuid)
+                        fetchLinkedDistribution(it.uuid, it.protocol, solrDocsByUuid, language)
                     }
                 }
 
             val seriesMembersDeferred =
                 seriesMemberRefs.map {
                     async {
-                        fetchLinkedDistribution(it.uuid, it.protocol, solrDocsByUuid, preferDownloadProtocol = true)
+                        fetchLinkedDistribution(
+                            it.uuid,
+                            it.protocol,
+                            solrDocsByUuid,
+                            language,
+                            preferDownloadProtocol = true,
+                        )
                     }
                 }
 
             val parentSeriesDeferred =
                 parentSeriesRefs.map {
                     async {
-                        fetchLinkedDistribution(it.uuid, it.protocol, solrDocsByUuid, preferDownloadProtocol = true)
+                        fetchLinkedDistribution(
+                            it.uuid,
+                            it.protocol,
+                            solrDocsByUuid,
+                            language,
+                            preferDownloadProtocol = true,
+                        )
                     }
                 }
 
@@ -117,6 +135,7 @@ class LinkedDistributionsService(
     private suspend fun getServiceLinkedDistributions(
         solrDoc: SolrDocument,
         uuid: String,
+        language: Language,
     ): LinkedDistributions =
         coroutineScope {
             val datasetRefs = parseDatasetServices(solrDoc.servicedataset).filter { it.uuid != uuid }
@@ -126,9 +145,9 @@ class LinkedDistributionsService(
             val solrDocsByUuid = solrClient.getMetadataByUuids(relatedUuids).associateBy { it.uuid }
 
             val relatedDatasetsDeferred =
-                datasetRefs.map { async { fetchLinkedDistribution(it.uuid, it.protocol, solrDocsByUuid) } }
+                datasetRefs.map { async { fetchLinkedDistribution(it.uuid, it.protocol, solrDocsByUuid, language) } }
             val serviceLayersDeferred =
-                layerRefs.map { async { fetchLinkedDistribution(it.uuid, it.protocol, solrDocsByUuid) } }
+                layerRefs.map { async { fetchLinkedDistribution(it.uuid, it.protocol, solrDocsByUuid, language) } }
 
             LinkedDistributions(
                 relatedDatasets = relatedDatasetsDeferred.awaitAll().filterNotNull(),
@@ -139,6 +158,7 @@ class LinkedDistributionsService(
     private suspend fun getServiceLayerLinkedDistributions(
         solrDoc: SolrDocument,
         uuid: String,
+        language: Language,
     ): LinkedDistributions =
         coroutineScope {
             val datasetRefs = parseDatasetServices(solrDoc.servicedataset).filter { it.uuid != uuid }
@@ -149,9 +169,18 @@ class LinkedDistributionsService(
             val solrDocsByUuid = solrClient.getMetadataByUuids(relatedUuids).associateBy { it.uuid }
 
             val relatedDatasetsDeferred =
-                datasetRefs.map { async { fetchLinkedDistribution(it.uuid, it.protocol, solrDocsByUuid) } }
+                datasetRefs.map { async { fetchLinkedDistribution(it.uuid, it.protocol, solrDocsByUuid, language) } }
             val parentServiceDeferred =
-                parentServiceRefs.map { async { fetchLinkedDistribution(it.uuid, it.protocol, solrDocsByUuid) } }
+                parentServiceRefs.map {
+                    async {
+                        fetchLinkedDistribution(
+                            it.uuid,
+                            it.protocol,
+                            solrDocsByUuid,
+                            language,
+                        )
+                    }
+                }
 
             LinkedDistributions(
                 relatedDatasets = relatedDatasetsDeferred.awaitAll().filterNotNull(),
@@ -162,7 +191,10 @@ class LinkedDistributionsService(
     // Related datasets were previously read from the Solr field `applicationdataset`, but that field only exists
     // in the `applications` core, and the lookup now goes through `metadata_all`. They are therefore read from
     // gmd:aggregationInfo/aggregateDataSetIdentifier in the GeoNetwork record instead.
-    private suspend fun getApplicationLinkedDistributions(uuid: String): LinkedDistributions {
+    private suspend fun getApplicationLinkedDistributions(
+        uuid: String,
+        language: Language,
+    ): LinkedDistributions {
         val record = recordSource.getRecordByUuid(uuid) ?: return LinkedDistributions()
 
         return coroutineScope {
@@ -173,7 +205,14 @@ class LinkedDistributionsService(
             // carries the same distribution protocol, so the card URL is resolved the same way as before.
             val relatedDatasetsDeferred =
                 datasetUuids.map {
-                    async { fetchLinkedDistribution(it, solrDocsByUuid[it]?.distributionProtocol, solrDocsByUuid) }
+                    async {
+                        fetchLinkedDistribution(
+                            it,
+                            solrDocsByUuid[it]?.distributionProtocol,
+                            solrDocsByUuid,
+                            language,
+                        )
+                    }
                 }
 
             LinkedDistributions(relatedDatasets = relatedDatasetsDeferred.awaitAll().filterNotNull())
@@ -184,15 +223,17 @@ class LinkedDistributionsService(
         relatedUuid: String,
         protocol: String?,
         solrDocsByUuid: Map<String, SolrDocument>,
+        language: Language,
         preferDownloadProtocol: Boolean = false,
     ): LinkedDistribution? {
         val record = recordSource.getRecordByUuid(relatedUuid) ?: return null
-        return record.toLinkedDistribution(protocol, solrDocsByUuid[relatedUuid], preferDownloadProtocol)
+        return record.toLinkedDistribution(protocol, solrDocsByUuid[relatedUuid], language, preferDownloadProtocol)
     }
 
     private fun MetadataRecord.toLinkedDistribution(
         protocol: String?,
         solrDoc: SolrDocument?,
+        language: Language,
         preferDownloadProtocol: Boolean = false,
     ): LinkedDistribution {
         val allResources =
@@ -212,8 +253,8 @@ class LinkedDistributionsService(
 
         return LinkedDistribution(
             uuid = uuid,
-            title = title,
-            organization = metadataContact.organization,
+            title = language.pick(title, englishTitle).orEmpty(),
+            organization = language.pick(metadataContact.organization, metadataContact.organizationEnglish),
             typeTranslated = null,
             seriesType = hierarchyLevelName,
             thumbnailUrl =

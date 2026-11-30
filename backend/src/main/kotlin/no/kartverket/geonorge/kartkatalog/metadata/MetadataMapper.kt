@@ -1,5 +1,7 @@
 package no.kartverket.geonorge.kartkatalog.metadata
 
+import no.kartverket.geonorge.kartkatalog.i18n.Labels
+import no.kartverket.geonorge.kartkatalog.i18n.Language
 import no.kartverket.geonorge.kartkatalog.integrations.geonetwork.model.Contact
 import no.kartverket.geonorge.kartkatalog.integrations.geonetwork.model.DistributionFormat
 import no.kartverket.geonorge.kartkatalog.integrations.geonetwork.model.KeywordGroup
@@ -28,15 +30,25 @@ class MetadataMapper(
         val resource: OnlineResource,
     )
 
-    suspend fun toProductMetadata(record: MetadataRecord): ProductMetadata {
+    /**
+     * Mapper en metadatapost til produktvisning på valgt språk. Engelske verdier brukes per felt
+     * når de finnes, ellers faller feltet tilbake til norsk.
+     */
+    suspend fun toProductMetadata(
+        record: MetadataRecord,
+        language: Language = Language.DEFAULT,
+    ): ProductMetadata {
         val accessState = resolveAccessState(record)
         val rawSpatialScope = mapRawSpatialScope(record)
-        val spatialScope = mapSpatialScope(rawSpatialScope)
+        val spatialScope = rawSpatialScope?.let { Labels.spatialScope(it, language) }
         val collaborationKeywords = mapCollaborationKeywords(record)
         val hvdKeywords = mapHvdKeywords(record)
         return ProductMetadata(
-            title = record.title,
-            organization = record.metadataContact.organization.orEmpty(),
+            title = language.pick(record.title, record.englishTitle).orEmpty(),
+            organization =
+                language
+                    .pick(record.metadataContact.organization, record.metadataContact.organizationEnglish)
+                    .orEmpty(),
             hierarchyLevel = record.hierarchyLevel,
             seriesType = record.hierarchyLevelName,
             accessState = accessState,
@@ -45,9 +57,9 @@ class MetadataMapper(
             dateMetadataUpdated = record.dateStamp.takeIf { it.isNotBlank() },
             validityPeriod = mapValidityPeriod(record),
             geographicAreas =
-                mapKeywords(
-                    record,
-                ) { it.type.equals("place", ignoreCase = true) }.mapNotNull { it.keywordValue },
+                mapKeywords(record, language) {
+                    it.type.equals("place", ignoreCase = true)
+                }.mapNotNull { it.keywordValue },
             boundingBox =
                 record.boundingBox?.let {
                     ProductBoundingBox(
@@ -62,20 +74,22 @@ class MetadataMapper(
                 codeListTranslator.translate(
                     CodeList.MAINTENANCE_FREQUENCY,
                     record.maintenanceFrequency,
+                    language,
                 ),
             spatialRepresentation =
                 codeListTranslator.translate(
                     CodeList.SPATIAL_REPRESENTATIONS,
                     record.spatialRepresentationTypes.firstOrNull(),
+                    language,
                 ),
             spatialScope = spatialScope,
             resolutionScale = record.resolutionScale,
-            keywordsTheme = mapThemeKeywords(record),
-            nationalKeywords = mapNationalKeywords(record),
-            nationalInitiatives = mapNationalInitiatives(collaborationKeywords),
-            dokStatus = mapDokStatus(collaborationKeywords, rawSpatialScope),
-            collaborationAndLaws = mapCollaboration(collaborationKeywords),
-            datasetLanguage = mapLanguage(record.resourceLanguages.firstOrNull() ?: record.language),
+            keywordsTheme = mapThemeKeywords(record, language),
+            nationalKeywords = mapNationalKeywords(record, language),
+            nationalInitiatives = mapNationalInitiatives(collaborationKeywords, language),
+            dokStatus = mapDokStatus(collaborationKeywords, rawSpatialScope, language),
+            collaborationAndLaws = mapCollaboration(collaborationKeywords, language),
+            datasetLanguage = mapLanguage(record.resourceLanguages.firstOrNull() ?: record.language, language),
             namespace = record.resourceIdentifierCodeSpace,
             datasetId = record.resourceIdentifierCode,
             isHighValueDataset = hvdKeywords.isNotEmpty(),
@@ -84,23 +98,25 @@ class MetadataMapper(
                     it.toProductDistributionFormat()
                 },
             referenceSystems =
-                mapReferenceSystems(record.referenceSystems),
-            distributionGroups = mapDistributionGroups(record),
+                mapReferenceSystems(record.referenceSystems, language),
+            distributionGroups = mapDistributionGroups(record, language),
             thumbnailUrl = pickThumbnailUrl(record),
             fairStatusPercentFromMetadata = findFairPercent(record),
-            abstractText = record.abstract,
-            purpose = record.purpose,
-            specificUsage = record.specificUsage,
-            supplementalDescription = record.supplementalDescription,
+            abstractText = language.pick(record.abstract, record.englishAbstract),
+            purpose = language.pick(record.purpose, record.englishPurpose),
+            specificUsage = language.pick(record.specificUsage, record.englishSpecificUsage),
+            supplementalDescription =
+                language.pick(record.supplementalDescription, record.englishSupplementalDescription),
             helpUrl =
                 record.findExtensionUrl("hjelp"),
             productPageUrl = record.findExtensionUrl("produktside")?.let(::withHttpsScheme),
-            processHistory = record.processHistory,
-            constraints = record.legalConstraints?.toProductConstraints(accessState = accessState),
+            processHistory = language.pick(record.processHistory, record.englishProcessHistory),
+            constraints = record.legalConstraints?.toProductConstraints(accessState, language),
             securityClassification =
                 codeListTranslator.translate(
                     CodeList.CLASSIFICATION,
                     record.securityConstraints?.classification,
+                    language,
                 ),
             contactMetadata = record.metadataContact.toProductMetadataContact(),
             contactOwner =
@@ -122,31 +138,25 @@ class MetadataMapper(
         return if (from == null && to == null) null else ProductValidityPeriod(from = from, to = to)
     }
 
-//    private fun describeAccessConstraints(
-//        recordAccessConstraints: String?,
-//        accessState: AccessState?,
-//    ): String =
-//        when {
-//            accessState == AccessState.OPEN -> "Åpne data"
-//            accessState == AccessState.RESTRICTED -> "Norge digitalt-begrenset"
-//            else -> recordAccessConstraints ?: "-"
-//        }
-
     private suspend fun describeUseConstraints(
         useConstraints: String?,
         otherConstraintsLink: String?,
+        language: Language,
     ): String? {
         val code = if (!otherConstraintsLink.isNullOrEmpty()) "license" else useConstraints
-        return codeListTranslator.translate(CodeList.RESTRICTIONS, code)
+        return codeListTranslator.translate(CodeList.RESTRICTIONS, code, language)
     }
 
-    private suspend fun mapThemeKeywords(record: MetadataRecord): List<ProductKeyword> =
+    private suspend fun mapThemeKeywords(
+        record: MetadataRecord,
+        language: Language,
+    ): List<ProductKeyword> =
         record.keywordGroups
             .filter { it.type.equals("theme", ignoreCase = true) }
             .let { themeGroups ->
                 val inspireCodeListItems =
                     if (themeGroups.any { it.isInspireTheme() }) {
-                        codeListTranslator.getCodeListItems(CodeList.INSPIRE)
+                        codeListTranslator.getCodeListItems(CodeList.INSPIRE, language)
                     } else {
                         null
                     }
@@ -162,7 +172,7 @@ class MetadataMapper(
                                             keyword.value,
                                         ) ?: keyword.value
                                     } else {
-                                        keyword.value
+                                        language.pick(keyword.value, keyword.englishValue)
                                     },
                                 type = group.type,
                             )
@@ -170,8 +180,11 @@ class MetadataMapper(
                     }
             }
 
-    private fun mapNationalKeywords(record: MetadataRecord): List<ProductKeyword> =
-        mapKeywords(record) {
+    private fun mapNationalKeywords(
+        record: MetadataRecord,
+        language: Language,
+    ): List<ProductKeyword> =
+        mapKeywords(record, language) {
             it.thesaurus.equals("Nasjonal tematisk inndeling (DOK-kategori)", ignoreCase = true)
         }
 
@@ -185,41 +198,40 @@ class MetadataMapper(
             it.thesaurusHref?.contains("data.europa.eu/bna/", ignoreCase = true) == true
         }
 
-    private fun mapNationalInitiatives(collaborationKeywords: List<ProductKeyword>): List<String> {
+    private fun mapNationalInitiatives(
+        collaborationKeywords: List<ProductKeyword>,
+        language: Language,
+    ): List<String> {
         val matched =
             collaborationKeywords
                 .mapNotNull { it.keywordValue?.let(NationalInitiatives::find) }
                 .toSet()
         return NationalInitiatives.all
             .filter { it.showAsProductTag && it in matched }
-            .map { it.label }
+            .map { it.label(language) }
     }
 
-    private fun mapCollaboration(collaborationKeywords: List<ProductKeyword>): List<String> =
+    private fun mapCollaboration(
+        collaborationKeywords: List<ProductKeyword>,
+        language: Language,
+    ): List<String> =
         collaborationKeywords
             .mapNotNull { it.keywordValue?.takeIf(String::isNotBlank) }
-            .map { NationalInitiatives.find(it)?.label ?: it }
+            .map { NationalInitiatives.find(it)?.label(language) ?: it }
             .distinct()
 
-    private val languageLabels =
-        mapOf(
-            "nor" to "Norsk",
-            "nob" to "Norsk bokmål",
-            "nno" to "Norsk nynorsk",
-            "eng" to "Engelsk",
-            "sme" to "Nordsamisk",
-            "swe" to "Svensk",
-            "dan" to "Dansk",
-        )
-
-    private fun mapLanguage(code: String?): String? {
+    private fun mapLanguage(
+        code: String?,
+        language: Language,
+    ): String? {
         val value = code?.takeIf { it.isNotBlank() } ?: return null
-        return languageLabels[value.lowercase()] ?: value
+        return Labels.datasetLanguages[value.lowercase()]?.get(language) ?: value
     }
 
     private fun mapDokStatus(
         collaborationKeywords: List<ProductKeyword>,
         rawSpatialScope: String?,
+        language: Language,
     ): String? {
         val isDok =
             collaborationKeywords.any {
@@ -227,19 +239,10 @@ class MetadataMapper(
             }
         return when {
             !isDok -> null
-            rawSpatialScope.equals("Local", ignoreCase = true) -> "Lokalt DOK-datasett"
-            else -> "DOK-datasett"
+            rawSpatialScope.equals("Local", ignoreCase = true) -> Labels.localDokDataset[language]
+            else -> Labels.dokDataset[language]
         }
     }
-
-    private val spatialScopeTranslations =
-        mapOf(
-            "European" to "Europeisk",
-            "Global" to "Global",
-            "Local" to "Lokal",
-            "National" to "Nasjonal",
-            "Regional" to "Regional",
-        )
 
     private fun mapRawSpatialScope(record: MetadataRecord): String? =
         mapKeywords(record) {
@@ -247,11 +250,10 @@ class MetadataMapper(
                 it.thesaurusHref?.contains("SpatialScope", ignoreCase = true) == true
         }.firstOrNull()?.keywordValue
 
-    private fun mapSpatialScope(rawSpatialScope: String?): String? =
-        rawSpatialScope?.let { raw -> spatialScopeTranslations[raw] ?: raw }
-
+    /** Rå (norske) nøkkelordverdier brukes til matching; [language] styrer kun visningsverdien. */
     private fun mapKeywords(
         record: MetadataRecord,
+        language: Language = Language.NO,
         predicate: (KeywordGroup) -> Boolean,
     ): List<ProductKeyword> =
         record.keywordGroups
@@ -259,7 +261,7 @@ class MetadataMapper(
             .flatMap { group ->
                 group.keywords.map { keyword ->
                     ProductKeyword(
-                        keywordValue = keyword.value,
+                        keywordValue = language.pick(keyword.value, keyword.englishValue),
                         type = group.type,
                     )
                 }
@@ -269,7 +271,10 @@ class MetadataMapper(
         thesaurusHref?.contains("inspire.ec.europa.eu/theme", ignoreCase = true) == true ||
             thesaurus?.contains("INSPIRE themes", ignoreCase = true) == true
 
-    private suspend fun mapDistributionGroups(record: MetadataRecord): List<ProductDistributionGroup> =
+    private suspend fun mapDistributionGroups(
+        record: MetadataRecord,
+        language: Language,
+    ): List<ProductDistributionGroup> =
         record.distributionInfo
             ?.formats
             .orEmpty()
@@ -283,6 +288,7 @@ class MetadataMapper(
                     codeListTranslator.findItem(
                         CodeList.DISTRIBUTION_TYPES,
                         protocol,
+                        language,
                     )
                 ProductDistributionGroup(
                     protocol = protocol,
@@ -291,7 +297,9 @@ class MetadataMapper(
                     entries = mapDistributionEntries(contributions, record.uuid),
                     unitsOfDistribution =
                         contributions.firstNotNullOfOrNull {
-                            it.resource.unitsOfDistribution?.takeIf(String::isNotBlank)
+                            language
+                                .pick(it.resource.unitsOfDistribution, it.resource.englishUnitsOfDistribution)
+                                ?.takeIf(String::isNotBlank)
                         },
                 )
             }
@@ -332,9 +340,12 @@ class MetadataMapper(
             version = version,
         )
 
-    private suspend fun mapReferenceSystems(referenceSystems: List<ReferenceSystem>): List<ProductReferenceSystem> {
+    private suspend fun mapReferenceSystems(
+        referenceSystems: List<ReferenceSystem>,
+        language: Language,
+    ): List<ProductReferenceSystem> {
         if (referenceSystems.isEmpty()) return emptyList()
-        val items = codeListTranslator.getCodeListItems(CodeList.COORDINATE_SYSTEMS)
+        val items = codeListTranslator.getCodeListItems(CodeList.COORDINATE_SYSTEMS, language)
         return referenceSystems.map { rs ->
             val item =
                 codeListTranslator.findItem(items, rs.codeSpace)
@@ -355,19 +366,29 @@ class MetadataMapper(
             organizationEnglish = organizationEnglish,
         )
 
-    private suspend fun LegalConstraints.toProductConstraints(accessState: AccessState?) =
-        ProductConstraints(
-            accessConstraints = describeAccessConstraints(this.accessConstraints, accessState),
-            useConstraints =
-                describeUseConstraints(
-                    this.useConstraints,
-                    this.otherConstraintsLink,
-                ),
-            useLimitations = useLimitations,
-            otherConstraintsLink = otherConstraintsLink,
-            otherConstraintsLinkText = otherConstraintsLinkText,
-            otherConstraintsAccess = otherConstraintsAccess,
-        )
+    private suspend fun LegalConstraints.toProductConstraints(
+        accessState: AccessState?,
+        language: Language,
+    ) = ProductConstraints(
+        accessConstraints = describeAccessConstraints(this.accessConstraints, accessState, language),
+        useConstraints =
+            describeUseConstraints(
+                this.useConstraints,
+                this.otherConstraintsLink,
+                language,
+            ),
+        useLimitations =
+            if (language.isEnglish &&
+                englishUseLimitations.isNotEmpty()
+            ) {
+                englishUseLimitations
+            } else {
+                useLimitations
+            },
+        otherConstraintsLink = otherConstraintsLink,
+        otherConstraintsLinkText = otherConstraintsLinkText,
+        otherConstraintsAccess = otherConstraintsAccess,
+    )
 
     private fun findFairPercent(record: MetadataRecord): Int? =
         record.dataQualityMeasures

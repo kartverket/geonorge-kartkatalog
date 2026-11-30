@@ -1,5 +1,6 @@
 package no.kartverket.geonorge.kartkatalog.legacy
 
+import no.kartverket.geonorge.kartkatalog.i18n.Language
 import no.kartverket.geonorge.kartkatalog.integrations.register.CodeList
 import no.kartverket.geonorge.kartkatalog.integrations.register.RegisterClient
 import no.kartverket.geonorge.kartkatalog.integrations.register.RegisterCodeListItem
@@ -17,7 +18,7 @@ internal class LegacyAccessConstraintsTranslator(
 ) {
     private val log = LoggerFactory.getLogger(LegacyAccessConstraintsTranslator::class.java)
     private val cache =
-        TimedCache<Pair<String, String>, List<RegisterCodeListItem>>(
+        TimedCache<Pair<String, Language>, List<RegisterCodeListItem>>(
             "legacy_access_constraints",
             12 * 60 * 60 * 1000L,
         )
@@ -25,7 +26,7 @@ internal class LegacyAccessConstraintsTranslator(
     suspend fun translate(
         accessConstraints: String?,
         otherConstraintsAccess: String?,
-        language: String,
+        language: Language,
     ): String? {
         val restrictions = items(RESTRICTIONS_KEY, language) { registerClient.getCodeList(CodeList.RESTRICTIONS, it) }
         val inspire = items(INSPIRE_KEY, language) { registerClient.getCodeListByName(INSPIRE_KEY, it) }
@@ -48,25 +49,25 @@ internal class LegacyAccessConstraintsTranslator(
 
     private suspend fun items(
         key: String,
-        language: String,
+        language: Language,
         fetch: suspend (String) -> RegisterCodeListResponse,
     ): List<RegisterCodeListItem> =
         load(key, language, fetch)
-            ?: (if (language != "no") load(key, "no", fetch) else null)
+            ?: (if (language != Language.NO) load(key, Language.NO, fetch) else null)
             ?: emptyList()
 
     private suspend fun load(
         key: String,
-        language: String,
+        language: Language,
         fetch: suspend (String) -> RegisterCodeListResponse,
     ): List<RegisterCodeListItem>? =
         cache.getOrFetch(key to language) {
             try {
-                fetch(language).containedItems
+                fetch(language.code).containedItems
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                log.warn("Failed to fetch code list {} ({})", key, language, e)
+                log.warn("Failed to fetch code list {} ({})", key, language.code, e)
                 null
             }
         }

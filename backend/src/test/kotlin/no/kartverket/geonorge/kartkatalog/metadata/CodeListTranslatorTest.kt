@@ -10,6 +10,7 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.runBlocking
+import no.kartverket.geonorge.kartkatalog.i18n.Language
 import no.kartverket.geonorge.kartkatalog.integrations.register.CodeList
 import no.kartverket.geonorge.kartkatalog.integrations.register.RegisterClient
 import kotlin.test.Test
@@ -54,6 +55,39 @@ class CodeListTranslatorTest {
             val translated = translator.translate(CodeList.SPATIAL_REPRESENTATIONS, "vector")
 
             assertEquals("vector", translated)
+        }
+
+    @Test
+    fun `english uses the english code list and falls back to norwegian when it fails`() =
+        runBlocking {
+            val requested = mutableListOf<String?>()
+            var englishFails = false
+            val engine =
+                MockEngine { request ->
+                    val lang = request.url.parameters["lang"]
+                    requested += lang
+                    if (lang == "en" && englishFails) {
+                        respond("{}", HttpStatusCode.InternalServerError)
+                    } else {
+                        val label = if (lang == "en") "Continual" else "Kontinuerlig"
+                        respond(
+                            content = """{"containeditems": [{"label": "$label", "codevalue": "continual"}]}""",
+                            headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()),
+                        )
+                    }
+                }
+            val client = HttpClient(engine) { install(ContentNegotiation) { json() } }
+            val translator = CodeListTranslator(RegisterClient(client, registerBaseUrl))
+
+            assertEquals("Kontinuerlig", translator.translate(CodeList.MAINTENANCE_FREQUENCY, "continual"))
+            assertEquals("Continual", translator.translate(CodeList.MAINTENANCE_FREQUENCY, "continual", Language.EN))
+            assertEquals(listOf(null, "en"), requested)
+
+            englishFails = true
+            assertEquals(
+                "Kontinuerlig",
+                translator.translate(CodeList.SPATIAL_REPRESENTATIONS, "continual", Language.EN),
+            )
         }
 
     private fun createTranslator(

@@ -7,16 +7,18 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import no.kartverket.geonorge.kartkatalog.i18n.Labels
+import no.kartverket.geonorge.kartkatalog.i18n.Language
 import no.kartverket.geonorge.kartkatalog.search.SearchFacetCount
 import no.kartverket.geonorge.kartkatalog.search.SearchHit
 import no.kartverket.geonorge.kartkatalog.search.SearchHits
 
 internal class LegacySearchResponseMapper(
-    language: String,
+    private val language: Language,
     private val siteUrl: String,
     private val areas: Map<String, String>,
 ) {
-    private val english = language == "en"
+    private val english = language.isEnglish
 
     fun build(
         request: LegacySearchRequest,
@@ -197,16 +199,7 @@ internal class LegacySearchResponseMapper(
         }
     }
 
-    private fun translatedType(type: String?): String? =
-        when (type) {
-            "dataset" -> if (english) "Dataset" else "Datasett"
-            "software" -> if (english) "Application" else "Applikasjon"
-            "service" -> if (english) "Service" else "Tjeneste"
-            "servicelayer" -> if (english) "Service layer" else "Tjenestelag"
-            "series" -> if (english) "Dataset series" else "Datasettserie"
-            "dimensionGroup" -> if (english) "Data package" else "Datapakke"
-            else -> type
-        }
+    private fun translatedType(type: String?): String? = Labels.type(type, language)
 
     private fun facet(
         field: String,
