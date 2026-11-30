@@ -52,7 +52,7 @@ function parseHttpUrl(value: string): URL | null {
   }
 }
 
-function validatedUuid(uuid: string): string {
+export function validatedUuid(uuid: string): string {
   if (!UUID_PATTERN.test(uuid)) {
     throw new DownloadInputError("Invalid dataset UUID");
   }

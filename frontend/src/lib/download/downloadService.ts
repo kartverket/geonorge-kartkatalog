@@ -1,3 +1,5 @@
+import { findMetadata, HttpError } from "@/app/api";
+import { getGeonorgeDownloadUrl } from "@/app/metadata/[uuid]/_utils/distributions";
 import type { AuthProvider } from "@/lib/authProvider";
 import type {
   DownloadOptions,
@@ -12,10 +14,12 @@ import {
   type DownloadApiOrderLine,
   type DownloadApiOrderReceiptFile,
   type DownloadApiVersion,
+  DownloadInputError,
   getAreas,
   getCapabilities,
   orderUrl,
   placeOrder,
+  validatedUuid,
 } from "./downloadApi";
 
 // Kun for serverkode.
@@ -35,11 +39,35 @@ const SESSION_EXPIRED_MESSAGE =
 // v3 svarer med 500 og denne teksten når brukeren mangler rolle for et begrenset datasett
 const V3_MISSING_ROLE_MESSAGE = "does not have required role";
 
+/**
+ * Finner capabilities-URL-en for et datasett fra metadataen i backend, på samme
+ * måte som klienten gjør. Klienten får ikke bestemme URL-en selv, siden serveren
+ * da kunne blitt brukt til å sende forespørsler til vilkårlige verter (SSRF).
+ */
+async function resolveCapabilitiesUrl(uuid: string): Promise<string> {
+  const id = validatedUuid(uuid);
+  let metadata: Awaited<ReturnType<typeof findMetadata>>;
+  try {
+    metadata = await findMetadata(id);
+  } catch (error) {
+    throw new DownloadApiError(`Could not fetch metadata for dataset ${id}`, {
+      status: error instanceof HttpError ? error.status : null,
+      cause: error,
+    });
+  }
+
+  const url = metadata && getGeonorgeDownloadUrl(metadata.distributionGroups);
+  if (!url) {
+    throw new DownloadInputError(`Dataset ${id} has no download service`);
+  }
+  return url;
+}
+
 export async function getDownloadOptions(
   provider: AuthProvider | null,
   uuid: string,
-  capabilitiesUrl: string,
 ): Promise<DownloadOptions> {
+  const capabilitiesUrl = await resolveCapabilitiesUrl(uuid);
   const endpoint = capabilitiesEndpoint(provider, capabilitiesUrl, uuid);
   const capabilities = await getCapabilities(endpoint.url);
   const areasUrl = areaCodelistUrl(capabilities);
@@ -86,12 +114,9 @@ type OrderFile = OrderGroupResult["files"][number];
 async function resolveOrderLine(
   provider: AuthProvider | null,
   item: DownloadOrderRequest["items"][number],
+  capabilitiesUrl: string,
 ): Promise<ResolvedOrderLine> {
-  const endpoint = capabilitiesEndpoint(
-    provider,
-    item.capabilitiesUrl,
-    item.uuid,
-  );
+  const endpoint = capabilitiesEndpoint(provider, capabilitiesUrl, item.uuid);
   const capabilities = await getCapabilities(endpoint.url);
   const url = orderUrl(capabilities);
   if (!url) {
@@ -204,8 +229,22 @@ export async function orderDownloads(
   request: DownloadOrderRequest,
   getToken: () => Promise<string | null>,
 ): Promise<DownloadOrderResult> {
+  const uuids = [...new Set(request.items.map((item) => item.uuid))];
+  const capabilitiesUrls = new Map(
+    await Promise.all(
+      uuids.map(
+        async (uuid) => [uuid, await resolveCapabilitiesUrl(uuid)] as const,
+      ),
+    ),
+  );
   const resolved = await Promise.all(
-    request.items.map((item) => resolveOrderLine(provider, item)),
+    request.items.map((item) =>
+      resolveOrderLine(
+        provider,
+        item,
+        capabilitiesUrls.get(item.uuid) as string,
+      ),
+    ),
   );
 
   let token: string | null = null;

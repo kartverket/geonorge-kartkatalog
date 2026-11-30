@@ -221,6 +221,19 @@ export const getMetadata = cache(
   },
 );
 
+/** Som getMetadata, men gir null når posten ikke finnes (for route handlers). */
+export async function findMetadata(
+  uuid: string,
+): Promise<ProductMetadata | null> {
+  const url = `${API_BASE}/metadata/${encodeURIComponent(uuid)}`;
+  const body = await fetchJson(
+    url,
+    { method: "GET" },
+    { notFoundOn404: false },
+  );
+  return body === null ? null : parseProductMetadata(body);
+}
+
 /**
  * Fetch linked distributions (applications, view services,
  download services) for a dataset by UUID.

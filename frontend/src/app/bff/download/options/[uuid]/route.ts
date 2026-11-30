@@ -11,20 +11,10 @@ export async function GET(
   { params }: { params: Promise<{ uuid: string }> },
 ) {
   const { uuid } = await params;
-  const capabilitiesUrl = request.nextUrl.searchParams.get("capabilitiesUrl");
-
-  if (!capabilitiesUrl) {
-    return NextResponse.json(
-      { error: "Missing capabilitiesUrl" },
-      { status: 400 },
-    );
-  }
-
   try {
     const options = await getDownloadOptions(
       resolveAuthProvider(request),
       uuid,
-      capabilitiesUrl,
     );
     return NextResponse.json(options);
   } catch (error) {
