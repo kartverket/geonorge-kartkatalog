@@ -35,15 +35,6 @@ class CodeListTranslator(
         return findItem(codeListItems, codeValue)?.label ?: codeValue
     }
 
-    suspend fun findItem(
-        codeList: CodeList,
-        value: String?,
-        language: Language = Language.DEFAULT,
-    ): RegisterCodeListItem? {
-        val codeValue = value?.takeIf { it.isNotBlank() } ?: return null
-        return findItem(getCodeListItems(codeList, language), codeValue)
-    }
-
     fun findItem(
         codeListItems: List<RegisterCodeListItem>?,
         value: String?,

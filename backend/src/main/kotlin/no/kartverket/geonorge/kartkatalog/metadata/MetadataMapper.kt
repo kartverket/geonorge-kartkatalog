@@ -285,11 +285,12 @@ class MetadataMapper(
             }.groupBy { it.resource.protocol?.takeIf(String::isNotBlank) }
             .map { (protocol, contributions) ->
                 val distributionType =
-                    codeListTranslator.findItem(
-                        CodeList.DISTRIBUTION_TYPES,
-                        protocol,
-                        language,
-                    )
+                    protocol?.let {
+                        codeListTranslator.findItem(
+                            codeListTranslator.getCodeListItems(CodeList.DISTRIBUTION_TYPES, language),
+                            it,
+                        )
+                    }
                 ProductDistributionGroup(
                     protocol = protocol,
                     protocolName = distributionType?.label ?: protocol.orEmpty(),
