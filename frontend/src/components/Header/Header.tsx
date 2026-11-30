@@ -23,7 +23,6 @@ import { LOCATIONS, trackClick } from "@/posthog/posthog";
 import styles from "./Header.module.css";
 import { HeaderMenu } from "./HeaderMenu";
 import { HeaderProfile } from "./HeaderProfile";
-import { LanguageSwitcher } from "./LanguageSwitcher";
 import { LoginDropdown } from "./LoginDropdown";
 import { ProfileDropdown } from "./ProfileDropdown";
 
@@ -150,9 +149,6 @@ export function Header() {
                 Nedlasting
               </Link>
             </Button>
-            <LanguageSwitcher
-              onSwitch={(target) => trackHeaderClick(`language-${target}`)}
-            />
             {authReady &&
               (user ? (
                 <>

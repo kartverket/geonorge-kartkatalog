@@ -39,7 +39,7 @@ Run `npm run build` before opening a PR — it catches things `next dev` won't (
 
 ## Språk
 
-Sider ligger under `/no` og `/en`; uprefikserte URL-er videresendes til foretrukket språk. Bare søkesiden er oversatt foreløpig. Se [frontend-dokumentasjonen](docs/frontend.md#språk-i18n) for ordbøker, lenker og hvordan neste side oversettes.
+Sider ligger under `/no` og `/en`; uprefikserte URL-er videresendes alltid til norsk. `/en` kan brukes direkte til testing, men tilbys ikke i grensesnittet. Bare søkesiden er oversatt foreløpig. Se [frontend-dokumentasjonen](docs/frontend.md#språk-i18n) for ordbøker, lenker og hvordan neste side oversettes.
 
 ---
 

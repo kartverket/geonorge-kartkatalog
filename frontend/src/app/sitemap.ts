@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { cacheLife } from "next/cache";
 import { connection } from "next/server";
 import { getSearchResults } from "@/app/api";
-import { DEFAULT_LOCALE, LOCALES, localizedPath } from "@/lib/i18n";
+import { DEFAULT_LOCALE, localizedPath } from "@/lib/i18n";
 import { siteUrl } from "@/lib/siteUrl";
 
 const PAGE_SIZE = 1000;
@@ -41,13 +41,9 @@ async function getMetadataUrls(): Promise<MetadataRoute.Sitemap> {
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   await connection();
-  const languages = Object.fromEntries(
-    LOCALES.map((locale) => [locale, siteUrl(localizedPath(locale, "/"))]),
-  );
-  const staticUrls: MetadataRoute.Sitemap = LOCALES.map((locale) => ({
-    url: siteUrl(localizedPath(locale, "/")),
-    alternates: { languages },
-  }));
+  const staticUrls: MetadataRoute.Sitemap = [
+    { url: siteUrl(localizedPath(DEFAULT_LOCALE, "/")) },
+  ];
 
   return [...staticUrls, ...(await getMetadataUrls())];
 }

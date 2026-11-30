@@ -52,16 +52,14 @@ Arbeidsregler og konvensjoner (serverkomponenter først, CSS Modules, breakpoint
 
 ## Språk (i18n)
 
-Språkstøtten følger [Next.js-guiden](https://nextjs.org/docs/app/guides/internationalization). `no` og `en` er støttet, `no` er standard. Foreløpig er bare søkesiden og delte søkekomponenter oversatt; øvrige sider samt resten av Header og Footer kan vise norsk tekst også under `/en`. Titler, fasettverdier og andre data fra backend gjengis uten oversettelse. API-et endres ikke.
+Språkstøtten følger [Next.js-guiden](https://nextjs.org/docs/app/guides/internationalization). Bare norsk (`no`) tilbys i grensesnittet nå. Engelsk (`en`) er fortsatt tilgjengelig ved direkte URL for testing; foreløpig er bare søkesiden og delte søkekomponenter oversatt. Øvrige sider samt Header og Footer kan vise norsk tekst også under `/en`. Titler, fasettverdier og andre data fra backend gjengis uten oversettelse. API-et endres ikke.
 
-- `src/proxy.ts` videresender URL-er uten språksegment og beholder query-parametere. Språk velges fra `NEXT_LOCALE` (dersom gyldig), så `Accept-Language` (`no`, `nb`, `nn` → `no`; `en` → `en`), ellers `no`. `/bff`, `_next`, robots, sitemap og statiske filer er unntatt. Ugyldig språksegment gir 404.
+- `src/proxy.ts` videresender URL-er uten språksegment til `/no/...` og beholder query-parametere, uavhengig av cookies og `Accept-Language`. Et eksplisitt `/en/...` beholdes. `/bff`, `_next`, robots, sitemap og statiske filer er unntatt. Sitemap annonserer bare norske URL-er.
 - `src/app/[lang]/dictionaries/{no,en}.json` inneholder tekstene. Norsk ordbok definerer `Dictionary`-typen, slik at manglende engelske nøkler gir typefeil. Variabler i tekst bruker `{navn}` og `format()` fra `@/lib/i18n/dictionary`.
 - Serverkomponenter bruker `getDictionary()`/`getLocale()` fra `@/app/[lang]/dictionaries` (via `next/root-params`); klientkomponenter bruker `useDictionary()`/`useLocale()` fra `@/components/I18nProvider`. Provideren ligger i `[lang]/layout.tsx` og setter `<html lang>`.
-- Interne lenker bruker `localizedPath(locale, "/sti")` fra `@/lib/i18n`; denne opererer på app-stier uten `/beta`. `next/link` håndterer basePath, men vanlige form-actions og `<a href>` må selv prefikses med `basePath`. Språkvelgeren i Header beholder sti og søkeparametere og lagrer valget i `NEXT_LOCALE`.
+- Interne lenker bruker `localizedPath(locale, "/sti")` fra `@/lib/i18n`; denne opererer på app-stier uten `/beta`. `next/link` håndterer basePath, men vanlige form-actions og `<a href>` må selv prefikses med `basePath`. Språket bestemmes kun av URL-ens første stisegment; ingen språkcookie settes.
 
 For å oversette en ny side: legg til tilsvarende nøkler i begge JSON-filene; hent ordboken med `getDictionary()` på serveren eller `useDictionary()` i klientkomponenter; erstatt UI-tekster og tilpass interne lenker med `localizedPath()`. Hold API-identifikatorer og domenelogikk adskilt fra oversatte etiketter. For et nytt språk må `LOCALES`, språkforhandling, ordbokimport og språkvelger utvides. Kjør `npm run test:i18n`, `npm run ts-check`, `npm run lint` og `npm run build`.
-
-`NEXT_LOCALE` settes ved eksplisitt språkvalg slik POC-en i PR #408 gjør. Avklar om den er en nødvendig cookie etter gjeldende samtykkepolicy før produksjonsutrulling.
 
 ## BFF-endepunkt (`/bff/*`)
 

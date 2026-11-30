@@ -2,22 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { format } from "../src/lib/i18n/dictionary.ts";
-import {
-  isLocale,
-  localizedPath,
-  matchAcceptLanguage,
-  withLocale,
-} from "../src/lib/i18n/index.ts";
-
-test("locale negotiation respects quality, language variants and fallback", () => {
-  assert.equal(matchAcceptLanguage("en-US,en;q=0.8,nb;q=0.5"), "en");
-  assert.equal(matchAcceptLanguage("en;q=0.2,nn-NO;q=0.9"), "no");
-  assert.equal(matchAcceptLanguage("en;q=0,fr;q=1"), "no");
-  assert.equal(matchAcceptLanguage("fr,nb;q=0.5"), "no");
-  assert.equal(matchAcceptLanguage(null), "no");
-  assert.equal(isLocale("en"), true);
-  assert.equal(isLocale("fr"), false);
-});
+import { isLocale, localizedPath, withLocale } from "../src/lib/i18n/index.ts";
 
 test("locale paths retain route and change only the leading language", () => {
   assert.equal(localizedPath("en", "/"), "/en");
@@ -28,6 +13,8 @@ test("locale paths retain route and change only the leading language", () => {
   assert.equal(withLocale("/no/metadata/123", "en"), "/en/metadata/123");
   assert.equal(withLocale("/en", "no"), "/no");
   assert.equal(withLocale("/metadata/123", "no"), "/no/metadata/123");
+  assert.equal(isLocale("en"), true);
+  assert.equal(isLocale("fr"), false);
 });
 
 test("English dictionary has the same keys and interpolation placeholders", async () => {
