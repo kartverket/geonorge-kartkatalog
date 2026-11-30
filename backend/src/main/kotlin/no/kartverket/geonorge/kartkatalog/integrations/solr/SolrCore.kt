@@ -1,5 +1,7 @@
 package no.kartverket.geonorge.kartkatalog.integrations.solr
 
+import no.kartverket.geonorge.kartkatalog.i18n.Language
+
 /**
  * Solr-kjernene Kartkatalog leser fra. Målet er å kun bruke [METADATA_ALL] og [METADATA_ALL_EN].
  */
@@ -20,11 +22,14 @@ enum class SolrCore(
      * knyttet til et datasett må foreløpig bruke denne kjernen.
      */
     APPLICATIONS("applications"),
+    APPLICATIONS_EN("applications_en"),
     ;
 
     val path: String get() = "solr/$coreName/select"
 
     companion object {
-        fun metadataAll(english: Boolean): SolrCore = if (english) METADATA_ALL_EN else METADATA_ALL
+        fun metadataAll(language: Language): SolrCore = if (language.isEnglish) METADATA_ALL_EN else METADATA_ALL
+
+        fun applications(language: Language): SolrCore = if (language.isEnglish) APPLICATIONS_EN else APPLICATIONS
     }
 }

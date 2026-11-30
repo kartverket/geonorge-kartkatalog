@@ -28,6 +28,61 @@ class MetadataParserTest {
     }
 
     @Test
+    fun `parses english localizations of descriptive fields`() {
+        val parsed = recordWithNorwegianPreferredLocale
+        assertTrue(parsed.englishSpecificUsage!!.startsWith("The dataset provides valuable information"))
+        assertEquals(listOf("No conditions apply"), parsed.legalConstraints?.englishUseLimitations)
+        assertEquals(
+            "Municipality, County, Country",
+            parsed.distributionInfo
+                ?.formats
+                ?.flatMap { it.onlineResources }
+                ?.firstNotNullOfOrNull { it.englishUnitsOfDistribution },
+        )
+        // No English localization: the English field stays empty so callers fall back to Norwegian.
+        assertNull(parsed.englishPurpose)
+    }
+
+    @Test
+    fun `parses english purpose, supplemental information and lineage`() {
+        fun freeText(
+            tag: String,
+            norwegian: String,
+            english: String,
+        ) = """
+            <$tag>
+                <gco:CharacterString>$norwegian</gco:CharacterString>
+                <gmd:PT_FreeText><gmd:textGroup>
+                    <gmd:LocalisedCharacterString locale="#ENG">$english</gmd:LocalisedCharacterString>
+                </gmd:textGroup></gmd:PT_FreeText>
+            </$tag>
+            """.trimIndent()
+
+        val xml =
+            javaClass.classLoader
+                .getResourceAsStream("response.xml")!!
+                .readBytes()
+                .toString(Charsets.UTF_8)
+                .replace(Regex("<gmd:purpose>.*?</gmd:purpose>", RegexOption.DOT_MATCHES_ALL), "")
+                .replace(Regex("<gmd:statement>.*?</gmd:statement>", RegexOption.DOT_MATCHES_ALL), "")
+                .replace(
+                    "</srv:SV_ServiceIdentification>",
+                    freeText("gmd:purpose", "Formål", "Purpose") +
+                        freeText("gmd:supplementalInformation", "Tillegg", "Supplement") +
+                        "</srv:SV_ServiceIdentification>",
+                ).replace("<gmd:LI_Lineage>", "<gmd:LI_Lineage>" + freeText("gmd:statement", "Historikk", "History"))
+
+        val parsed = MetadataParser.parse(xml.byteInputStream())
+
+        assertEquals("Formål", parsed.purpose)
+        assertEquals("Purpose", parsed.englishPurpose)
+        assertEquals("Tillegg", parsed.supplementalDescription)
+        assertEquals("Supplement", parsed.englishSupplementalDescription)
+        assertEquals("Historikk", parsed.processHistory)
+        assertEquals("History", parsed.englishProcessHistory)
+    }
+
+    @Test
     fun `parses basic identity fields`() {
         assertEquals("c750a3f5-1cb8-46aa-a5eb-e13ee0cb9689", record.uuid)
         assertNull(record.parentIdentifier)
