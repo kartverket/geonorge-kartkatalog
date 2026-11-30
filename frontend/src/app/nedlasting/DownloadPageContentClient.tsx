@@ -250,14 +250,17 @@ export function DownloadPageContentClient({
       return;
     }
 
-    void submitOrder({
-      email: requiresEmail && email.trim() ? email.trim() : undefined,
-      usageGroup,
-      items: downloadableProducts.map((item) => ({
-        ...item,
-        usagePurpose,
-      })),
-    }).then((result) => {
+    void submitOrder(
+      {
+        email: requiresEmail && email.trim() ? email.trim() : undefined,
+        usageGroup,
+        items: downloadableProducts.map((item) => ({
+          ...item,
+          usagePurpose,
+        })),
+      },
+      authState.status === "authenticated" ? authState.provider : null,
+    ).then((result) => {
       if (!result) return;
       if (result.orders.every((order) => order.status === "failed")) return;
 

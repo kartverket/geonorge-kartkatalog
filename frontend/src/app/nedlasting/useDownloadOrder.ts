@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import type { AuthProvider } from "@/lib/authProvider";
 import { bffPath } from "@/lib/basePath";
 import {
   type DownloadOrderRequest,
@@ -53,6 +54,7 @@ export function useDownloadOrder() {
 
   async function submitOrder(
     request: DownloadOrderRequest,
+    provider: AuthProvider | null,
   ): Promise<DownloadOrderResult | null> {
     setIsOrdering(true);
     setOrderError(null);
@@ -61,8 +63,13 @@ export function useDownloadOrder() {
     try {
       const payload = parseDownloadOrderRequest(request);
 
+      const endpoint =
+        provider === "ansattporten" || provider === "mock"
+          ? "/download/order-restricted"
+          : "/download/order";
+
       const postOrder = () =>
-        fetch(`${bffPath}/download/order`, {
+        fetch(`${bffPath}${endpoint}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
