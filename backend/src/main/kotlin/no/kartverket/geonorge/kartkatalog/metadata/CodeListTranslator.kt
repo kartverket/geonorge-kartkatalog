@@ -43,14 +43,7 @@ class CodeListTranslator(
             value?.takeIf { it.isNotBlank() }
                 ?: return null
 
-        return codeListItems?.firstOrNull { item ->
-            item.effectiveCodeValue.equals(
-                codeValue,
-                ignoreCase = true,
-            ) ||
-                item.documentReference.equals(codeValue, ignoreCase = true) ||
-                item.label.equals(codeValue, ignoreCase = true)
-        }
+        return codeListItems?.firstOrNull { it.matches(codeValue) }
     }
 
     suspend fun getCodeListItems(
