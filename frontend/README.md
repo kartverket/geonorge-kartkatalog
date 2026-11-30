@@ -194,21 +194,12 @@ Use **[@navikt/aksel-icons](https://aksel.nav.no/ikoner)** for all icons. It's a
 - [React 19 docs](https://react.dev/)
 - [Biome docs](https://biomejs.dev/)
 
-## Local auth while talking to the download API
+## Local Ansattporten login
 
-`docker-compose.yml` runs the frontend behind a local ztoperator (`localhost:8000`, Ansattporten login) and supports a mock login against the mock auth server that runs alongside the nedlasting API.
+`docker-compose.yml` runs the frontend behind a local ztoperator on `http://localhost:8000`, which logs in against `test.ansattporten.no` (see `local/authpolicy.yaml`).
 
-1. Create the shared network (once). Compose fails if it does not exist:
+1. Create `local/ztoperator/.env` with the Ansattporten test client credentials (`CLIENT_ID`, `CLIENT_SECRET`).
+2. Set `ALLOWED_DOWNLOAD_CLIENTS` in `frontend/.env` to include the download API origin in the metadata (e.g. `https://nedlasting.test.geonorge.no`), so Ansattporten users order through v4 with their token.
+3. Run `docker compose up` and open `http://localhost:8000/beta`.
 
-   ```bash
-   docker network create geonorge-network
-   ```
-
-2. Create `local/ztoperator/.env` with the Ansattporten client credentials (`CLIENT_ID`, `CLIENT_SECRET`) referenced by `local/authpolicy.yaml`.
-3. Set the following in `frontend/.env`:
-   - `ALLOWED_DOWNLOAD_CLIENTS` – must include the download API origin in the metadata (e.g. `https://nedlasting.test.geonorge.no`) for v4 to be used
-   - `DOWNLOAD_API_V4_BASE_URL` – the local nedlasting API, e.g. `http://{service name in its compose file}:{port}`
-   - `AUTH_BASE_URL` – the mock auth server, e.g. `http://{service name in its compose file}:{port}`
-4. Start the nedlasting API project with compose, then this one with `docker compose up`.
-
-Mock login (shown in the login menu because compose builds with `NEXT_PUBLIC_MOCK_AUTH_ENABLED=true`) fetches a token from the mock auth server and stores it in the `BearerToken` cookie. Mock users are treated like Ansattporten users: they order through v4 with that token. Name and organization are read from the token claims, not from ztoperator headers.
+Name and organization are read from the token claims, since ztoperator's claim-to-header mapping does not work locally.

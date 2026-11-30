@@ -77,27 +77,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
 
         const session = AuthSessionSchema.parse(await geoIdResponse.json());
-        if (
-          !session.authenticated &&
-          process.env.NEXT_PUBLIC_MOCK_AUTH_ENABLED === "true"
-        ) {
-          const mockResponse = await fetch(
-            `${bffPath}/me/local`,
-            requestOptions,
-          );
-          const mockSession = mockResponse.ok
-            ? AuthSessionSchema.parse(await mockResponse.json())
-            : null;
-          if (mockSession?.authenticated) {
-            setState({
-              status: "authenticated",
-              user: mockSession.user,
-              provider: "mock",
-            });
-            return;
-          }
-        }
-
         setState(
           session.authenticated
             ? { status: "authenticated", user: session.user, provider: "geoid" }

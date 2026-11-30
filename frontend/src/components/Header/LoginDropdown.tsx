@@ -12,7 +12,6 @@ export function LoginDropdown({
   className,
   geoIdHref,
   ansattportenHref,
-  localLoginHref,
   onOpen,
   onNavigate,
 }: {
@@ -20,12 +19,9 @@ export function LoginDropdown({
   className?: string;
   geoIdHref: Route;
   ansattportenHref: Route;
-  localLoginHref: Route;
   onOpen: () => void;
   onNavigate: (provider: "geoid" | "ansattporten") => void;
 }) {
-  const isMockAuthEnabled =
-    process.env.NEXT_PUBLIC_MOCK_AUTH_ENABLED === "true";
   return (
     <>
       <Button
@@ -70,13 +66,6 @@ export function LoginDropdown({
               </a>
             </Dropdown.Button>
           </Dropdown.Item>
-          {isMockAuthEnabled && (
-            <Dropdown.Item>
-              <Dropdown.Button asChild>
-                <a href={localLoginHref}>Mock login</a>
-              </Dropdown.Button>
-            </Dropdown.Item>
-          )}
         </Dropdown.List>
       </Dropdown>
     </>

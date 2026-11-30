@@ -66,11 +66,10 @@ const ORDER_REL = "http://rel.geonorge.no/download/order";
  * Første capabilities-kall for et datasett. Resten (områder, bestilling) følger
  * lenkene (`rel`) i capabilities-svaret.
  *
- * v4 finnes kun hos Geonorge og brukes for Ansattporten- (og lokale mock-)
- * brukere når nedlastings-API-et er vårt eget (står i ALLOWED_DOWNLOAD_CLIENTS).
- * Da hardkodes inngangen til v4, og capabilitiesUrl fra metadata brukes kun for
- * origin, med mindre DOWNLOAD_API_V4_BASE_URL er satt (f.eks. lokalt
- * nedlastings-API). Alle andre (GeoID, anonyme og andre virksomheters nedlastings-API-er)
+ * v4 finnes kun hos Geonorge og brukes for Ansattporten-brukere når
+ * nedlastings-API-et er vårt eget (står i ALLOWED_DOWNLOAD_CLIENTS). Da
+ * hardkodes inngangen til v4, og capabilitiesUrl fra metadata brukes kun for
+ * origin. Alle andre (GeoID, anonyme og andre virksomheters nedlastings-API-er)
  * bruker capabilitiesUrl fra metadata, som følger v3-kontrakten.
  */
 export function capabilitiesEndpoint(
@@ -84,28 +83,14 @@ export function capabilitiesEndpoint(
   }
   const id = validatedUuid(uuid);
 
-  if (
-    (provider === "ansattporten" || provider === "mock") &&
-    isTokenDestinationAllowed(url.href)
-  ) {
-    const base = v4BaseUrlOverride()?.origin ?? url.origin;
+  if (provider === "ansattporten" && isTokenDestinationAllowed(url.href)) {
     return {
       version: "v4",
-      url: `${base}/api/v4/datasets/${id}/capabilities`,
+      url: `${url.origin}/api/v4/datasets/${id}/capabilities`,
     };
   }
 
   return { version: "v3", url: `${url.href.replace(/\/+$/, "")}/${id}` };
-}
-
-function v4BaseUrlOverride(): URL | null {
-  const value = process.env.DOWNLOAD_API_V4_BASE_URL?.trim();
-  if (!value) return null;
-  const url = parseHttpUrl(value);
-  if (!url) {
-    console.error(`Ignoring invalid DOWNLOAD_API_V4_BASE_URL: ${value}`);
-  }
-  return url;
 }
 
 function allowedTokenOrigins(): Set<string> {
@@ -125,16 +110,13 @@ function allowedTokenOrigins(): Set<string> {
   return origins;
 }
 
-/**
- * Brukerens token sendes kun til HTTPS-origins i ALLOWED_DOWNLOAD_CLIENTS, og
- * til DOWNLOAD_API_V4_BASE_URL når den er eksplisitt satt (kan være HTTP lokalt).
- */
+/** Brukerens token sendes kun til HTTPS-origins i ALLOWED_DOWNLOAD_CLIENTS. */
 export function isTokenDestinationAllowed(url: string): boolean {
   const parsed = parseHttpUrl(url);
-  if (!parsed) return false;
-  if (parsed.origin === v4BaseUrlOverride()?.origin) return true;
   return (
-    parsed.protocol === "https:" && allowedTokenOrigins().has(parsed.origin)
+    parsed !== null &&
+    parsed.protocol === "https:" &&
+    allowedTokenOrigins().has(parsed.origin)
   );
 }
 
