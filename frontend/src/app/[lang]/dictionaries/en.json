@@ -7,15 +7,17 @@
   "searchHero": {
     "heading": "Find data",
     "label": "Search the Map catalogue",
-    "placeholder": "Nature reserves, FKB-Building...",
+    "placeholder": "Protected sites, FKB-Building...",
     "button": "Search",
     "suggestions": "Search suggestions"
   },
   "searchResults": {
-    "showingCount": "Showing {shown} of {total} results",
+    "showingCountSingular": "Showing {shown} of {total} result",
+    "showingCountPlural": "Showing {shown} of {total} results",
     "showFilter": "Show filters",
     "hideFilter": "Hide filters",
-    "showResults": "Show {total} results",
+    "showResultsSingular": "Show {total} result",
+    "showResultsPlural": "Show {total} results",
     "page": "Page {page}",
     "toTop": "Back to top"
   },
@@ -30,10 +32,10 @@
       "score": "Most relevant",
       "newest": "Newest",
       "updated": "Last updated",
-      "title": "Title A-Z",
-      "title_desc": "Title Z-A",
-      "organization": "Organisation A-Z",
-      "organization_desc": "Organisation Z-A"
+      "title": "Title A-Å",
+      "title_desc": "Title Å-A",
+      "organization": "Organisation A-Å",
+      "organization_desc": "Organisation Å-A"
     }
   },
   "facets": {

@@ -12,10 +12,12 @@
     "suggestions": "Søkeforslag"
   },
   "searchResults": {
-    "showingCount": "Viser {shown} av {total} treff",
+    "showingCountSingular": "Viser {shown} av {total} treff",
+    "showingCountPlural": "Viser {shown} av {total} treff",
     "showFilter": "Vis filter",
     "hideFilter": "Skjul filter",
-    "showResults": "Vis {total} treff",
+    "showResultsSingular": "Vis {total} treff",
+    "showResultsPlural": "Vis {total} treff",
     "page": "Side {page}",
     "toTop": "Til toppen"
   },

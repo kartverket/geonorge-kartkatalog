@@ -108,7 +108,10 @@ export function SearchResults({
                 </div>
                 <div className={styles.header}>
                   <Heading level={2} data-size="sm">
-                    {format(t.showingCount, {
+                    {initialResults.length === 1 ? format(t.showingCountSingular, {
+                      shown: initialResults.length,
+                      total: totalCount,
+                    }) : format(t.showingCountPlural, {
                       shown: initialResults.length,
                       total: totalCount,
                     })}
@@ -144,7 +147,7 @@ export function SearchResults({
                   className={styles.showResultsButton}
                   onClick={() => setIsMobileFilterOpen(false)}
                 >
-                  {format(t.showResults, { total: totalCount })}
+                  {totalCount === 1 ? format(t.showResultsSingular, { total: totalCount }): format(t.showResultsPlural, { total: totalCount })}
                 </Button>
               </div>
               <div className={resultsClassName}>
