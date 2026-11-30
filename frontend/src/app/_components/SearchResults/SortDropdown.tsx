@@ -3,19 +3,11 @@
 import { Select } from "@kv-designsystem/react";
 import type { Route } from "next";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useDictionary } from "@/components/I18nProvider";
 import styles from "./SortDropdown.module.css";
 
-const SORT_OPTIONS = [
-  { value: "score", label: "Mest relevant" },
-  { value: "newest", label: "Nyeste" },
-  { value: "updated", label: "Sist oppdatert" },
-  { value: "title", label: "Tittel A-Å" },
-  { value: "title_desc", label: "Tittel Å-A" },
-  { value: "organization", label: "Organisasjon A-Å" },
-  { value: "organization_desc", label: "Organisasjon Å-A" },
-];
-
 export function SortDropdown({ value }: { value: string }) {
+  const t = useDictionary().sort;
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -30,13 +22,13 @@ export function SortDropdown({ value }: { value: string }) {
     <Select
       value={value}
       onChange={handleChange}
-      aria-label="Sorter søkeresultater"
+      aria-label={t.label}
       width="auto"
       className={styles.select}
     >
-      {SORT_OPTIONS.map((option) => (
-        <Select.Option key={option.value} value={option.value}>
-          {option.label}
+      {Object.entries(t.options).map(([key, label]) => (
+        <Select.Option key={key} value={key}>
+          {label}
         </Select.Option>
       ))}
     </Select>

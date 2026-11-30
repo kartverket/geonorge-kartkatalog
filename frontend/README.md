@@ -26,15 +26,20 @@ The dev server prints a local URL (usually `http://localhost:3000`).
 
 ### Everyday commands
 
-| Command          | What it does                                              |
-| ---------------- | --------------------------------------------------------- |
-| `npm run dev`    | Start dev server with hot reload.                         |
-| `npm run build`  | Production build. Fails on type errors or invalid routes. |
-| `npm run start`  | Serve the production build locally.                       |
-| `npm run lint`   | Biome check (lint + formatting).                          |
-| `npm run format` | Biome format `--write` — rewrites files in place.         |
+| Command             | What it does                                                           |
+| ------------------- | ---------------------------------------------------------------------- |
+| `npm run dev`       | Start dev server with hot reload.                                      |
+| `npm run build`     | Production build. Fails on type errors or invalid routes.              |
+| `npm run start`     | Serve the production build locally.                                    |
+| `npm run test:i18n` | Check locale routing helpers and dictionary consistency (Node 22.18+). |
+| `npm run lint`      | Biome check (lint + formatting).                                       |
+| `npm run format`    | Biome format `--write` — rewrites files in place.                      |
 
 Run `npm run build` before opening a PR — it catches things `next dev` won't (typed-route errors, unused imports, etc.).
+
+## Språk
+
+Sider ligger under `/no` og `/en`; uprefikserte URL-er videresendes til foretrukket språk. Bare søkesiden er oversatt foreløpig. Se [frontend-dokumentasjonen](docs/frontend.md#språk-i18n) for ordbøker, lenker og hvordan neste side oversettes.
 
 ---
 
@@ -56,18 +61,18 @@ frontend/
 ├── public/                       Static assets served at /
 ├── src/
 │   ├── app/                      App Router — folders here map to URLs
-│   │   ├── layout.tsx            Root layout: <html>, <body>, DS setup
-│   │   ├── page.tsx              /  (home — search results)
+│   │   ├── [lang]/               Locale routes: /no and /en
+│   │   │   ├── layout.tsx        Root layout: <html>, <body>, locale
+│   │   │   ├── dictionaries/     Norwegian and English UI text
+│   │   │   ├── page.tsx          /no or /en (search results)
+│   │   │   ├── metadata/[uuid]/  Dataset detail and coverage
+│   │   │   └── nedlasting/       Download ordering
 │   │   ├── globals.css           Global CSS + DS theme import
 │   │   ├── _components/          Route-level shared components
 │   │   │   ├── DatasetCard/
 │   │   │   └── SearchResults/
-│   │   └── metadata/[uuid]/      /metadata/<uuid>  (dataset detail)
-│   │       ├── page.tsx
-│   │       └── page.module.css
-│   └── mocks/                    Fixture JSON — swap for real API calls later
-│       ├── searchResult.json
-│       └── getData.json
+│   │   └── bff/                 API routes, without locale prefix
+│   └── proxy.ts                 Redirects unprefixed page URLs
 ├── next.config.ts
 ├── tsconfig.json                 Path alias: @/* → src/*
 ├── biome.json                    Formatter + linter config

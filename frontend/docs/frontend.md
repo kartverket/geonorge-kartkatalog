@@ -24,14 +24,18 @@ Versjoner: se `package.json`.
 ```
 src/
 ├── app/
-│   ├── page.tsx            Søkeside
-│   ├── metadata/[uuid]/    Detaljside (+ dekningskart)
-│   ├── nedlasting/         Nedlastingsbestilling
+│   ├── [lang]/             Sider under /no og /en
+│   │   ├── layout.tsx      Rot-layout, språk og I18nProvider
+│   │   ├── dictionaries/   no.json og en.json
+│   │   ├── page.tsx        Søkeside
+│   │   ├── metadata/[uuid]/ Detaljside (+ dekningskart)
+│   │   └── nedlasting/     Nedlastingsbestilling
 │   ├── bff/                Route handlers (proxy mot backend)
 │   ├── api.ts              Server-side klient mot backend
 │   └── _components/        Route-nære komponenter (private mapper)
 ├── components/             Gjenbrukbare komponenter (Header, Footer, AuthProvider …)
-├── lib/                    Hjelpere, Zod-skjemaer (`schemas/`), typer
+├── lib/                    Hjelpere, Zod-skjemaer (`schemas/`), typer, `i18n/`
+├── proxy.ts                Redirect for URL-er uten språksegment
 └── posthog/                Analyseoppsett
 ```
 
@@ -39,12 +43,25 @@ Arbeidsregler og konvensjoner (serverkomponenter først, CSS Modules, breakpoint
 
 ## Ruter
 
-| Rute                            | Beskrivelse                                     |
-| ------------------------------- | ----------------------------------------------- |
-| `/`                             | Søk med fasetter, sortering, kort-/listevisning |
-| `/metadata/[uuid]`              | Detaljvisning av metadata                       |
-| `/metadata/[uuid]/dekningskart` | Dekningskart                                    |
-| `/nedlasting`                   | Nedlastingsbestilling (stegvis)                 |
+| Rute                                   | Beskrivelse                                     |
+| -------------------------------------- | ----------------------------------------------- |
+| `/[lang]`                              | Søk med fasetter, sortering, kort-/listevisning |
+| `/[lang]/metadata/[uuid]`              | Detaljvisning av metadata                       |
+| `/[lang]/metadata/[uuid]/dekningskart` | Dekningskart                                    |
+| `/[lang]/nedlasting`                   | Nedlastingsbestilling (stegvis)                 |
+
+## Språk (i18n)
+
+Språkstøtten følger [Next.js-guiden](https://nextjs.org/docs/app/guides/internationalization). `no` og `en` er støttet, `no` er standard. Foreløpig er bare søkesiden og delte søkekomponenter oversatt; øvrige sider samt resten av Header og Footer kan vise norsk tekst også under `/en`. Titler, fasettverdier og andre data fra backend gjengis uten oversettelse. API-et endres ikke.
+
+- `src/proxy.ts` videresender URL-er uten språksegment og beholder query-parametere. Språk velges fra `NEXT_LOCALE` (dersom gyldig), så `Accept-Language` (`no`, `nb`, `nn` → `no`; `en` → `en`), ellers `no`. `/bff`, `_next`, robots, sitemap og statiske filer er unntatt. Ugyldig språksegment gir 404.
+- `src/app/[lang]/dictionaries/{no,en}.json` inneholder tekstene. Norsk ordbok definerer `Dictionary`-typen, slik at manglende engelske nøkler gir typefeil. Variabler i tekst bruker `{navn}` og `format()` fra `@/lib/i18n/dictionary`.
+- Serverkomponenter bruker `getDictionary()`/`getLocale()` fra `@/app/[lang]/dictionaries` (via `next/root-params`); klientkomponenter bruker `useDictionary()`/`useLocale()` fra `@/components/I18nProvider`. Provideren ligger i `[lang]/layout.tsx` og setter `<html lang>`.
+- Interne lenker bruker `localizedPath(locale, "/sti")` fra `@/lib/i18n`; denne opererer på app-stier uten `/beta`. `next/link` håndterer basePath, men vanlige form-actions og `<a href>` må selv prefikses med `basePath`. Språkvelgeren i Header beholder sti og søkeparametere og lagrer valget i `NEXT_LOCALE`.
+
+For å oversette en ny side: legg til tilsvarende nøkler i begge JSON-filene; hent ordboken med `getDictionary()` på serveren eller `useDictionary()` i klientkomponenter; erstatt UI-tekster og tilpass interne lenker med `localizedPath()`. Hold API-identifikatorer og domenelogikk adskilt fra oversatte etiketter. For et nytt språk må `LOCALES`, språkforhandling, ordbokimport og språkvelger utvides. Kjør `npm run test:i18n`, `npm run ts-check`, `npm run lint` og `npm run build`.
+
+`NEXT_LOCALE` settes ved eksplisitt språkvalg slik POC-en i PR #408 gjør. Avklar om den er en nødvendig cookie etter gjeldende samtykkepolicy før produksjonsutrulling.
 
 ## BFF-endepunkt (`/bff/*`)
 

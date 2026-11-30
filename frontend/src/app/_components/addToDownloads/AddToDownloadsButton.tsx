@@ -14,6 +14,7 @@ import { savePendingDownloads } from "@/app/_components/addToDownloads/pendingDo
 import { useAreAllItemsSelectedForDownload } from "@/app/_components/addToDownloads/useDownloads";
 import { useAuthInfo } from "@/components/AuthProvider";
 import { ConfirmDialog } from "@/components/ConfirmDialog/ConfirmDialog";
+import { useDictionary } from "@/components/I18nProvider";
 import { bffPath } from "@/lib/basePath";
 import { type Location, trackClick } from "@/posthog/posthog";
 
@@ -39,6 +40,7 @@ export default function AddToDownloadsButton({
   preventAccordionToggle?: boolean;
 }) {
   const authState = useAuthInfo();
+  const t = useDictionary().addToDownloads;
   const [showLoginDialog, setShowLoginDialog] = useState(false);
   const validItems = items.filter((i) => i.uuid && i.distributionUrl);
   const addableItems = validItems.filter(
@@ -47,12 +49,9 @@ export default function AddToDownloadsButton({
       authState.status === "authenticated",
   );
   const isMultiple = validItems.length > 1;
-  const resolvedAddLabel =
-    addLabel ??
-    (isMultiple ? "Legg alle til nedlasting" : "Legg til nedlasting");
+  const resolvedAddLabel = addLabel ?? (isMultiple ? t.addAll : t.add);
   const resolvedRemoveLabel =
-    removeLabel ??
-    (isMultiple ? "Fjern alle fra nedlasting" : "Fjern fra nedlasting");
+    removeLabel ?? (isMultiple ? t.removeAll : t.remove);
 
   const areAllValidItemsSelected =
     useAreAllItemsSelectedForDownload(validItems);
@@ -132,11 +131,11 @@ export default function AddToDownloadsButton({
         createPortal(
           <ConfirmDialog
             open
-            heading="Logg inn for å laste ned"
-            description="Dette datasettet krever at du har tilgang for å kunne legge det til i nedlasting."
-            cancelLabel="Gå tilbake"
+            heading={t.loginHeading}
+            description={t.loginDescription}
+            cancelLabel={t.loginCancel}
             onCancelAction={() => setShowLoginDialog(false)}
-            confirmLabel="Logg inn og legg til"
+            confirmLabel={t.loginConfirm}
             onConfirmAction={() => {
               savePendingDownloads(validItems);
               window.location.href = `${bffPath}/auth/geoid/login`;

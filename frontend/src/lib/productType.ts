@@ -1,19 +1,22 @@
+import type { Dictionary } from "@/lib/i18n/dictionary";
+
 export function getProductTypeString(
   hierarchyLevel: string | null | undefined,
+  labels?: Dictionary["productTypes"],
 ): string {
   switch (hierarchyLevel) {
     case "dataset":
-      return "Datasett";
+      return labels?.dataset ?? "Datasett";
     case "series":
-      return "Datasettserie";
+      return labels?.series ?? "Datasettserie";
     case "service":
-      return "Tjeneste";
+      return labels?.service ?? "Tjeneste";
     case "servicelayer":
-      return "Tjenestelag";
+      return labels?.servicelayer ?? "Tjenestelag";
     case "software":
-      return "Applikasjon";
+      return labels?.software ?? "Applikasjon";
     default:
-      return "Produkt";
+      return labels?.default ?? "Produkt";
   }
 }
 
