@@ -11,6 +11,6 @@ fun Application.configureHttp() {
         allowHeader(HttpHeaders.ContentType)
         allowHeader(HttpHeaders.Origin)
         exposeHeader("Deprecation")
-        exposeHeader(HttpHeaders.Link)
+        exposeHeader("Sunset")
     }
 }

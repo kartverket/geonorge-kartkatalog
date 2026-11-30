@@ -1,33 +1,44 @@
 package no.kartverket.geonorge.kartkatalog
 
-import io.ktor.http.HttpHeaders
 import io.ktor.server.application.createRouteScopedPlugin
-import io.ktor.server.request.uri
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.RouteSelector
 import io.ktor.server.routing.RouteSelectorEvaluation
 import io.ktor.server.routing.RoutingResolveContext
 import io.ktor.server.routing.openapi.describe
 import io.ktor.server.routing.route
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 import kotlin.time.Instant
+import kotlin.time.toJavaInstant
 
 const val API_V1 = "/api/v1"
 
 // When the unversioned public paths were superseded by API_V1.
 private val UNVERSIONED_DEPRECATED_AT = Instant.parse("2026-11-06T00:00:00Z")
 
-private class DeprecatedAliasConfig {
-    var oldPrefix: String = ""
-}
+// When the unversioned public paths may stop responding: three months after deprecation.
+private val UNVERSIONED_SUNSET_AT =
+    UNVERSIONED_DEPRECATED_AT
+        .toJavaInstant()
+        .atOffset(ZoneOffset.UTC)
+        .plusMonths(3)
 
-// Marks responses per RFC 9745 (Deprecation) and RFC 8288 (Link rel="successor-version").
+// IMF-fixdate (RFC 9110 section 5.6.7), the format the Sunset header requires.
+private val IMF_FIXDATE = DateTimeFormatter.ofPattern("EEE, dd MMM yyyy HH:mm:ss 'GMT'", Locale.US)
+
+// Response headers for deprecated paths: Deprecation per RFC 9745, Sunset per RFC 8594.
+private val DEPRECATED_ALIAS_HEADERS =
+    listOf(
+        "Deprecation" to "@${UNVERSIONED_DEPRECATED_AT.epochSeconds}",
+        "Sunset" to IMF_FIXDATE.format(UNVERSIONED_SUNSET_AT),
+    )
+
 private val DeprecatedAlias =
-    createRouteScopedPlugin("DeprecatedAlias", ::DeprecatedAliasConfig) {
-        val oldPrefix = pluginConfig.oldPrefix
+    createRouteScopedPlugin("DeprecatedAlias") {
         onCall { call ->
-            val successor = API_V1 + call.request.uri.removePrefix(oldPrefix)
-            call.response.headers.append("Deprecation", "@${UNVERSIONED_DEPRECATED_AT.epochSeconds}")
-            call.response.headers.append(HttpHeaders.Link, "<$successor>; rel=\"successor-version\"")
+            DEPRECATED_ALIAS_HEADERS.forEach { (name, value) -> call.response.headers.append(name, value) }
         }
     }
 
@@ -44,14 +55,15 @@ private data class DeprecatedAliasSelector(
 
 /**
  * Serves the routes in [build] at their pre-versioning location under [oldPrefix],
- * flagging every response as deprecated and pointing to the equivalent [API_V1] path.
+ * flagging every response as deprecated (with a sunset date) and every operation as `deprecated` in the OpenAPI docs.
  */
 fun Route.deprecatedAlias(
     oldPrefix: String,
     build: Route.() -> Unit,
 ) {
     val alias = createChild(DeprecatedAliasSelector(oldPrefix))
-    alias.install(DeprecatedAlias) { this.oldPrefix = oldPrefix }
+    alias.install(DeprecatedAlias)
+    alias.describe { deprecated = true }
     if (oldPrefix.isEmpty()) alias.build() else alias.route(oldPrefix, build)
 }
 

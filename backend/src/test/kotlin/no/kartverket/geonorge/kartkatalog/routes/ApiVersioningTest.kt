@@ -1,6 +1,7 @@
 package no.kartverket.geonorge.kartkatalog.routes
 
 import io.ktor.client.request.get
+import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
@@ -41,37 +42,34 @@ class ApiVersioningTest {
             assertEquals(HttpStatusCode.OK, response.status)
             assertEquals("thing 42", response.bodyAsText())
             assertNull(response.headers["Deprecation"])
+            assertNull(response.headers["Sunset"])
             assertNull(response.headers[HttpHeaders.Link])
         }
 
     @Test
-    fun `alias under old prefix serves same route and points to successor`() =
+    fun `alias under old prefix serves same route and is marked deprecated`() =
         versionedApp {
             val response = client.get("/api/things/42")
 
             assertEquals(HttpStatusCode.OK, response.status)
             assertEquals("thing 42", response.bodyAsText())
-            assertEquals("@1793923200", response.headers["Deprecation"])
-            assertEquals("</api/v1/things/42>; rel=\"successor-version\"", response.headers[HttpHeaders.Link])
+            assertDeprecated(response)
         }
 
     @Test
-    fun `successor link preserves the query string`() =
+    fun `alias at root serves same route and is marked deprecated`() =
         versionedApp {
-            val response = client.get("/api/things/42?url=a%26b&x=1")
-
-            assertEquals(
-                "</api/v1/things/42?url=a%26b&x=1>; rel=\"successor-version\"",
-                response.headers[HttpHeaders.Link],
-            )
-        }
-
-    @Test
-    fun `alias at root points to successor under versioned prefix`() =
-        versionedApp {
-            val response = client.get("/things/42")
+            val response = client.get("/things/42?url=a%26b&x=1")
 
             assertEquals(HttpStatusCode.OK, response.status)
-            assertEquals("</api/v1/things/42>; rel=\"successor-version\"", response.headers[HttpHeaders.Link])
+            assertDeprecated(response)
         }
+
+    private fun assertDeprecated(response: HttpResponse) {
+        // 2026-11-06T00:00:00Z
+        assertEquals("@1793923200", response.headers["Deprecation"])
+        // Three months after deprecation, as IMF-fixdate.
+        assertEquals("Sat, 06 Feb 2027 00:00:00 GMT", response.headers["Sunset"])
+        assertNull(response.headers[HttpHeaders.Link])
+    }
 }

@@ -64,32 +64,35 @@ src/main/kotlin/no/kartverket/geonorge/kartkatalog/
 
 ## Tilgjengeliggjorte endepunkt
 
+Det offentlige API-et ligger under `/api/v1` (se «API versioning» i [README](../README.md)).
+
 | Endepunkt | Beskrivelse | Brukes av |
 |---|---|---|
-| `GET /api/search` | Søk (JSON camelCase, eller CSV via `Accept`/`mediatype`) | Frontend (søk, autocomplete via `/bff/search`) |
+| `GET /api/v1/search` | Søk (JSON camelCase, eller CSV via `Accept`/`mediatype`) | Frontend (søk, autocomplete via `/bff/search`) |
 | `GET /search` | Legacy-kompatibelt søk (PascalCase, legacy-parametre) | Eksterne konsumenter av legacy `/api/search` |
 | `GET /api/datasets-simple` | Legacy-kompatibelt forenklet datasettsøk | Eksterne konsumenter |
 | `GET /api/metadata/{uuid}` | Legacy-kompatibelt oppslag av én post | MetadataEditor, Geonorge.ApiServices |
-| `GET /metadata/{uuid}` | Mappet metadatapost | Frontend (detaljside, nedlastingskurv) |
-| `GET /metadata/{uuid}/linked-distributions` | Tilknyttede distribusjoner | Frontend (detaljside) |
-| `GET /metadata/{uuid}/tegneregler`, `/produktark`, `/produktspesifikasjon` | Dokumentasjon knyttet til posten | Frontend (detaljside) |
-| `GET /api/distributions/{uuid}` | Distribusjoner for en post | Ikke funnet brukt i frontend |
-| `GET /api/download/options/{uuid}` | Nedlastingsalternativer (krever kapabilitets-URL) | Frontend (`/nedlasting`) |
-| `GET /api/download/insight-groups` | Innsiktsgrupper | Frontend (`/nedlasting`) |
-| `POST /api/download/order` | Bestill nedlasting (innlogging valgfritt) | Frontend (`/bff/download/order`) |
-| `POST /api/download/order-restricted` | Bestill begrenset nedlasting (Bearer GeoID-token) | Frontend (`/bff/download/order-restricted`) |
+| `GET /api/v1/metadata/{uuid}` | Mappet metadatapost | Frontend (detaljside, nedlastingskurv) |
+| `GET /api/v1/metadata/{uuid}/linked-distributions` | Tilknyttede distribusjoner | Frontend (detaljside) |
+| `GET /api/v1/metadata/{uuid}/tegneregler`, `/produktark`, `/produktspesifikasjon` | Dokumentasjon knyttet til posten | Frontend (detaljside) |
+| `GET /api/v1/distributions/{uuid}` | Distribusjoner for en post | Ikke funnet brukt i frontend |
+| `GET /api/v1/download/options/{uuid}` | Nedlastingsalternativer (krever kapabilitets-URL) | Frontend (`/nedlasting`) |
+| `GET /api/v1/download/insight-groups` | Innsiktsgrupper | Frontend (`/nedlasting`) |
+| `POST /api/v1/download/order` | Bestill nedlasting (innlogging valgfritt) | Frontend (`/bff/download/order`) |
+| `POST /api/v1/download/order-restricted` | Bestill begrenset nedlasting (Bearer GeoID-token) | Frontend (`/bff/download/order-restricted`) |
+| `/api/search`, `/api/distributions/*`, `/api/download/*`, `/metadata/*` | Utfasede stier fra før versjoneringen; samme ruter som under `/api/v1`, med `Deprecation`- og `Sunset`-header | Eksterne konsumenter som ikke har flyttet seg ennå |
 | `GET /api/me/geoid` | Innlogget GeoID-bruker | Frontend (`AuthProvider`) |
 | `GET /auth/geoid/login`, `/auth/geoid/logout` | Start innlogging / utlogging (OIDC-plugin) | Frontend (`/bff/auth/...`) |
 | `GET /` | Helsesjekk (Docker `HEALTHCHECK`) | Container |
 | `GET /swagger` | Swagger UI | Utviklere |
 
-Interne ruter (`/bff`, `/auth`, `/api/me`, `/api/download`) holdes utenfor Swagger.
+Interne ruter (`/`, legacy-rutene, `/api/me`, `…/download/*`, `…/metadata/{uuid}/linked-distributions`, OIDC-rutene og `/actuator`) holdes utenfor Swagger ved å registreres med `undocumented`. De utfasede stiene vises i Swagger med `deprecated: true`.
 
 ## Valg og beslutninger
 
 - **Ktor/Kotlin i stedet for ASP.NET** – modernisering av legacy Kartkatalog.
 - **Frontend går via BFF** – nettleseren snakker ikke direkte med backend (se frontend-dokumentasjonen).
-- **To søkekontrakter** – `/api/search` er ny; `/search` bevarer legacy-kontrakten slik at eksisterende konsumenter ikke brytes. De deler Solr-utførelse, men har egne spørringsbyggere.
+- **To søkekontrakter** – `/api/v1/search` er ny; `/search` bevarer legacy-kontrakten slik at eksisterende konsumenter ikke brytes. De deler Solr-utførelse, men har egne spørringsbyggere.
 - **OpenAPI fra KDoc** – `codeInferenceEnabled = false`; parametere og svar må dokumenteres eksplisitt og holdes i synk med handlerne.
 - **Vektorsøk er valgfritt** (`VECTOR_SEARCH_ENABLED`, default av). Feiler Vertex-klienten ved oppstart, logges en advarsel og vektorsøk slås av.
 - **Allowlist for token** – GeoID-token sendes kun til HTTPS-origins i `ALLOWED_DOWNLOAD_CLIENTS`.
@@ -98,11 +101,11 @@ Interne ruter (`/bff`, `/auth`, `/api/me`, `/api/download`) holdes utenfor Swagg
 
 ## Ting man kan stusse ved
 
-- **Både `/search` (legacy) og `/api/search` (ny)** finnes. Ulikt JSON-format (PascalCase vs camelCase) og ulik feilhåndtering: `/api/search` → 502 ved Solr-feil; `/search` → tomt 200-svar; `/api/datasets-simple` og `/api/metadata/{uuid}` → 204.
-- **Språk:** `lang` → `_culture`-cookie → `Accept-Language` → norsk. `/api/search` JSON er alltid norsk; CSV og legacy-ruter følger valget (engelsk bruker `metadata_all_en`).
+- **Både `/search` (legacy) og `/api/v1/search` (ny)** finnes. Ulikt JSON-format (PascalCase vs camelCase) og ulik feilhåndtering: `/api/v1/search` → 502 ved Solr-feil; `/search` → tomt 200-svar; `/api/datasets-simple` og `/api/metadata/{uuid}` → 204.
+- **Språk:** `lang` → `_culture`-cookie → `Accept-Language` → norsk. `/api/v1/search` JSON er alltid norsk; CSV og legacy-ruter følger valget (engelsk bruker `metadata_all_en`).
 - **CSV:** wildcard i `Accept` velger ikke CSV, `q=0` ekskluderer, `mediatype` overstyrer `Accept`. Kun etterspurt side eksporteres; tomt resultat gir tom body.
 - **`offset` er 1-basert**; `limit` klemmes til 1–1000.
-- **`/metadata/{uuid}` har ikke `/api`-prefiks**, i motsetning til de fleste andre.
+- **`/api/metadata/{uuid}` og `/api/v1/metadata/{uuid}` er to ulike ting**: den første er legacy-oppslaget (MetadataEditor, Geonorge.ApiServices), den andre er den nye mappede posten. Den utfasede `/metadata/{uuid}` er et alias for `/api/v1/metadata/{uuid}`.
 - **CORS er `anyHost()`.** Innlogging beskyttes av session-cookie + CSRF-origin, ikke CORS.
 - **Oppstart feiler uten påkrevde miljøvariabler**, og OIDC-discovery forsøkes 3 ganger (5 s mellomrom) – GeoID må være nåbar.
 - **`src/test/resources/response*.xml`** er CSW-eksempelsvar til `MetadataParserTest`.

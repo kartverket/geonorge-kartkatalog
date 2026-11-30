@@ -13,6 +13,7 @@ import io.ktor.server.routing.RoutingRoot
 import io.ktor.server.routing.getAllRoutes
 import io.ktor.server.testing.testApplication
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -160,6 +161,23 @@ class ServerTest {
             assertEquals(listOf("Search (deprecated)"), tags("/api/search"))
             assertEquals(listOf("Metadata (deprecated)"), tags("/metadata/{uuid}"))
             assertEquals(listOf("Distributions (deprecated)"), tags("/api/distributions/{uuid}"))
+
+            // Only the deprecated aliases carry OpenAPI's `deprecated: true`; every documented path outside API_V1 is one,
+            // apart from the routes the test OIDC provider registers under /oidc/.
+            val operations =
+                paths
+                    .filterKeys { !it.startsWith("/oidc/") }
+                    .flatMap { (path, item) -> item.jsonObject.values.map { path to it.jsonObject } }
+            val deprecatedFlags =
+                operations.map { (path, operation) ->
+                    path to (operation["deprecated"]?.jsonPrimitive?.boolean ?: false)
+                }
+            assertTrue(deprecatedFlags.any { (path, _) -> path == "/api/search" })
+            assertEquals(
+                emptyList(),
+                deprecatedFlags.filter { (path, deprecated) -> deprecated == path.startsWith("$API_V1/") },
+                "Paths with the wrong OpenAPI deprecated flag",
+            )
 
             val summary =
                 paths
