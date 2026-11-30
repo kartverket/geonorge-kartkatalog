@@ -15,6 +15,14 @@ export function DetailAccordion({
   children: ReactNode;
 }) {
   const onClick = (event: MouseEvent<HTMLElement>) => {
+    // Klikk i portaler (f.eks. dialoger) bobler gjennom React-treet,
+    // men skjer utenfor trekkspillet og skal ikke telles
+    if (
+      !(event.target instanceof Node) ||
+      !event.currentTarget.contains(event.target)
+    ) {
+      return;
+    }
     const detailsElement = event.currentTarget.closest("details");
 
     trackClick("toggle-accordion", LOCATIONS.MetadataPageTabs, {
