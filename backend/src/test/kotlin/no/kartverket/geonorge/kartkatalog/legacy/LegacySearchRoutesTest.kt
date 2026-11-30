@@ -352,7 +352,7 @@ class LegacySearchRoutesTest {
             assertEquals(HttpStatusCode.OK, modernJson.status)
             assertContains(modernJson.headers[HttpHeaders.ContentType].orEmpty(), "application/json")
             assertContains(modernJson.bodyAsText(), "\"numFound\":1")
-            assertTrue(modernJson.headers[HttpHeaders.ContentLanguage] == null)
+            assertEquals("en", modernJson.headers[HttpHeaders.ContentLanguage])
 
             val legacyJsonOverride =
                 client.get("/search?mediatype=json") {
@@ -375,7 +375,7 @@ class LegacySearchRoutesTest {
                     "/solr/metadata_all_en/select",
                     "/solr/metadata_all_en/select",
                     "/solr/metadata_all_en/select",
-                    "/solr/metadata_all/select",
+                    "/solr/metadata_all_en/select",
                     "/solr/metadata_all/select",
                     "/solr/metadata_all/select",
                 ),
@@ -592,6 +592,27 @@ class LegacySearchRoutesTest {
         }
 
     @Test
+    fun `datasets-simple uses the English Solr core and returns its English title`() =
+        testApplication {
+            val englishResponse =
+                solrResponse.replace("Kart; \\\"test\\\"", "Map; \\\"test\\\"")
+            simpleApp(upstream(solrBody = englishResponse))
+
+            val response = client.get("/api/datasets-simple?lang=en")
+            val result =
+                Json
+                    .parseToJsonElement(response.bodyAsText())
+                    .jsonObject
+                    .getValue("Results")
+                    .jsonArray
+                    .first()
+                    .jsonObject
+
+            assertEquals("Map; \"test\"", result.getValue("Title").jsonPrimitive.content)
+            assertTrue("/solr/metadata_all_en/select" in paths)
+        }
+
+    @Test
     fun `datasets-simple answers 204 without body when solr fails`() =
         testApplication {
             simpleApp(upstream(solrError = true))
@@ -626,17 +647,17 @@ class LegacySearchRoutesTest {
     }
 
     @Test
-    fun `api metadata uuid reads metadata_all and builds the legacy item`() =
+    fun `api metadata uuid reads the Norwegian metadata core by default and builds the legacy item`() =
         testApplication {
             metadataApp(upstream(solrBody = serviceDoc))
 
-            val response = client.get("/api/metadata/svc-1") { header(HttpHeaders.AcceptLanguage, "en") }
+            val response = client.get("/api/metadata/svc-1")
             val json = Json.parseToJsonElement(response.bodyAsText()).jsonObject
             assertEquals(HttpStatusCode.OK, response.status)
             assertEquals(listOf("/solr/metadata_all/select"), paths.toList())
             assertContains(searchForms.single(), "uuid:\"svc\\-1\"")
             assertEquals("svc-1", json.getValue("Uuid").jsonPrimitive.content)
-            assertEquals("Service", json.getValue("TypeTranslated").jsonPrimitive.content)
+            assertEquals("Tjeneste", json.getValue("TypeTranslated").jsonPrimitive.content)
             assertEquals("label-tjeneste", json.getValue("TypeCssClass").jsonPrimitive.content)
             assertEquals("//example.test/logos/kv.png?v=1", json.getValue("OrganizationLogoUrl").jsonPrimitive.content)
             val download = "#!?zoom=3&lon=306722&lat=7197864&wms=https://wms.example.test/wms&addLayers=layer1"
@@ -648,6 +669,23 @@ class LegacySearchRoutesTest {
             assertEquals("kart-and-data-aeoa", json.getValue("TitleSeo").jsonPrimitive.content)
             assertEquals("svc-1", json.getValue("ServiceUuid").jsonPrimitive.content)
             assertContains(json.getValue("MapTitleTag").jsonPrimitive.content, "krever spesiell tilgang")
+        }
+
+    @Test
+    fun `api metadata uuid uses the English metadata core and title for lang en`() =
+        testApplication {
+            val englishServiceDoc = serviceDoc.replace("Kart & Data Æøå", "Maps & Data")
+            metadataApp(upstream(solrBody = englishServiceDoc))
+
+            val response = client.get("/api/metadata/svc-1?lang=en")
+            val json = Json.parseToJsonElement(response.bodyAsText()).jsonObject
+
+            assertEquals(HttpStatusCode.OK, response.status)
+            assertEquals("en", response.headers[HttpHeaders.ContentLanguage])
+            assertEquals(listOf("/solr/metadata_all_en/select"), paths.toList())
+            assertEquals("Maps & Data", json.getValue("Title").jsonPrimitive.content)
+            assertEquals("Service", json.getValue("TypeTranslated").jsonPrimitive.content)
+            assertEquals("maps-and-data", json.getValue("TitleSeo").jsonPrimitive.content)
         }
 
     @Test

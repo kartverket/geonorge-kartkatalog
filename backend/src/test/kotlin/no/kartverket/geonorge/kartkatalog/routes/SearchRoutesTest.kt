@@ -141,6 +141,47 @@ class SearchRoutesTest {
         }
 
     @Test
+    fun `searches the english core and translates labels when english is requested`() =
+        testApplication {
+            val requestedUrls = CopyOnWriteArrayList<String>()
+            application {
+                configureSerialization()
+                configureStatusPages()
+                val client =
+                    HttpClient(
+                        MockEngine { request ->
+                            requestedUrls += request.url.encodedPathAndQuery
+                            respond(
+                                content = searchSolrJson,
+                                status = HttpStatusCode.OK,
+                                headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()),
+                            )
+                        },
+                    ) {
+                        install(ContentNegotiation) { json() }
+                    }
+                val searchService =
+                    SearchService(
+                        SearchEngine(SolrClient(client, "https://solr.example.test")),
+                        AreaResolver(RegisterClient(client, "https://register.example.test")),
+                        HvdResolver(RegisterClient(client, "https://register.example.test")),
+                    )
+                routing { searchRoutes(searchService) }
+            }
+
+            val response = client.get("/api/search?text=matrikkel&lang=en")
+            val body = response.bodyAsText()
+
+            assertEquals(HttpStatusCode.OK, response.status)
+            assertEquals("en", response.headers[HttpHeaders.ContentLanguage])
+            assertContains(response.headers[HttpHeaders.SetCookie].orEmpty(), "_culture=en")
+            assertEquals("/solr/metadata_all_en/select", requestedUrls.first())
+            assertContains(requestedUrls, "/api/metadata-kodelister/hvd-kategorier?lang=en")
+            assertContains(body, "\"typeTranslated\":\"Dataset\"")
+            assertContains(body, "\"label\":\"Publisher\"")
+        }
+
+    @Test
     fun `supports empty search`() =
         testApplication {
             application {

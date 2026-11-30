@@ -10,6 +10,7 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.runBlocking
+import no.kartverket.geonorge.kartkatalog.i18n.Language
 import no.kartverket.geonorge.kartkatalog.integrations.geonetwork.model.BoundingBox
 import no.kartverket.geonorge.kartkatalog.integrations.geonetwork.model.Contact
 import no.kartverket.geonorge.kartkatalog.integrations.geonetwork.model.DistributionFormat
@@ -50,6 +51,82 @@ class MetadataMapperTest {
 
             assertEquals(AccessState.OPEN, mapped.accessState)
             assertEquals("Åpne data", mapped.constraints?.accessConstraints)
+        }
+
+    @Test
+    fun `maps english values with per-field norwegian fallback`() =
+        runBlocking {
+            val requestedLanguages = mutableListOf<String?>()
+            val engine =
+                MockEngine { request ->
+                    requestedLanguages += request.url.parameters["lang"]
+                    respond(
+                        content = """{"containeditems": [{"label": "Open licence", "codevalue": "license"}]}""",
+                        headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()),
+                    )
+                }
+            val client = HttpClient(engine) { install(ContentNegotiation) { json() } }
+            val mapper = MetadataMapper(CodeListTranslator(RegisterClient(client, registerBaseUrl)))
+            val record =
+                minimalRecord(
+                    legalConstraints =
+                        LegalConstraints(
+                            otherConstraintsAccess = "åpne data",
+                            otherConstraintsLink = "https://example.com/license",
+                            useLimitations = listOf("Ingen begrensninger"),
+                            englishUseLimitations = listOf("No limitations"),
+                        ),
+                    keywordGroups =
+                        listOf(
+                            KeywordGroup(
+                                type = "place",
+                                keywords = listOf(Keyword("Norge", "Norway"), Keyword("Svalbard")),
+                            ),
+                            KeywordGroup(
+                                type = "theme",
+                                thesaurusHref = "https://register.geonorge.no/metadata-kodelister/samarbeid-og-lover",
+                                keywords = listOf(Keyword("Det offentlige kartgrunnlaget"), Keyword("geodataloven")),
+                            ),
+                            KeywordGroup(
+                                type = "theme",
+                                thesaurus = "Spatial scope",
+                                keywords = listOf(Keyword("Local")),
+                            ),
+                        ),
+                ).copy(
+                    englishTitle = "Test dataset EN",
+                    abstract = "Sammendrag",
+                    englishAbstract = "Summary",
+                    purpose = "Formål",
+                    metadataContact =
+                        Contact(role = "pointOfContact", organization = "Kartverket", organizationEnglish = "NMA"),
+                    resourceLanguages = listOf("nob"),
+                )
+
+            val english = mapper.toProductMetadata(record, Language.EN)
+
+            assertEquals("Test dataset EN", english.title)
+            assertEquals("NMA", english.organization)
+            assertEquals("Summary", english.abstractText)
+            assertEquals("Formål", english.purpose)
+            assertEquals(listOf("Norway", "Svalbard"), english.geographicAreas)
+            assertEquals("Local", english.spatialScope)
+            assertEquals("Local DOK dataset", english.dokStatus)
+            assertEquals("Norwegian Bokmål", english.datasetLanguage)
+            assertEquals(listOf("NSDI data", "Geodata Act"), english.collaborationAndLaws)
+            assertEquals("Open data", english.constraints?.accessConstraints)
+            assertEquals("Open licence", english.constraints?.useConstraints)
+            assertEquals(listOf("No limitations"), english.constraints?.useLimitations)
+            assertEquals(listOf("en"), requestedLanguages.distinct())
+
+            val norwegian = mapper.toProductMetadata(record)
+
+            assertEquals("Test dataset", norwegian.title)
+            assertEquals(listOf("Norge", "Svalbard"), norwegian.geographicAreas)
+            assertEquals("Lokal", norwegian.spatialScope)
+            assertEquals("Lokalt DOK-datasett", norwegian.dokStatus)
+            assertEquals("Åpne data", norwegian.constraints?.accessConstraints)
+            assertEquals(listOf("Ingen begrensninger"), norwegian.constraints?.useLimitations)
         }
 
     @Test

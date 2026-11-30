@@ -9,6 +9,7 @@ import io.ktor.http.Parameters
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.Json
+import no.kartverket.geonorge.kartkatalog.i18n.Language
 import no.kartverket.geonorge.kartkatalog.metrics.observeUpstream
 
 class SolrClient(
@@ -17,8 +18,11 @@ class SolrClient(
 ) {
     private val json = Json { ignoreUnknownKeys = true }
 
-    suspend fun getMetadataByUuid(uuid: String): SolrDocument? =
-        search(SolrCore.METADATA_ALL, SolrQueries.metadataByUuid(uuid)).response.docs.firstOrNull()
+    suspend fun getMetadataByUuid(
+        uuid: String,
+        language: Language = Language.DEFAULT,
+    ): SolrDocument? =
+        search(SolrCore.metadataAll(language), SolrQueries.metadataByUuid(uuid)).response.docs.firstOrNull()
 
     suspend fun getMetadataByUuids(uuids: List<String>): List<SolrDocument> {
         val distinctUuids = uuids.distinct()
@@ -27,9 +31,15 @@ class SolrClient(
         return search(SolrCore.METADATA_ALL, SolrQueries.metadataByUuids(distinctUuids)).response.docs
     }
 
-    /** Applikasjoner som peker på datasettet [datasetUuid]. Bruker [SolrCore.APPLICATIONS], se [SolrQueries.applicationsForDataset]. */
-    suspend fun searchApplicationsForDataset(datasetUuid: String): List<SolrDocument> =
-        search(SolrCore.APPLICATIONS, SolrQueries.applicationsForDataset(datasetUuid)).response.docs
+    /**
+     * Applikasjoner som peker på datasettet [datasetUuid]. Bruker [SolrCore.applications], se
+     * [SolrQueries.applicationsForDataset]. [language] avgjør kun språket på tittelen i treffene.
+     */
+    suspend fun searchApplicationsForDataset(
+        datasetUuid: String,
+        language: Language = Language.DEFAULT,
+    ): List<SolrDocument> =
+        search(SolrCore.applications(language), SolrQueries.applicationsForDataset(datasetUuid)).response.docs
 
     /** Kjører [query] mot [core]. Faste spørringer finnes i [SolrQueries]. */
     suspend fun search(
