@@ -274,36 +274,38 @@ class MetadataMapper(
     private suspend fun mapDistributionGroups(
         record: MetadataRecord,
         language: Language,
-    ): List<ProductDistributionGroup> =
-        record.distributionInfo
-            ?.formats
-            .orEmpty()
-            .flatMap { format ->
-                format.onlineResources.map { resource ->
-                    ResourceContribution(formatName = format.name, resource = resource)
-                }
-            }.groupBy { it.resource.protocol?.takeIf(String::isNotBlank) }
-            .map { (protocol, contributions) ->
-                val distributionType =
-                    protocol?.let {
-                        codeListTranslator.findItem(
-                            codeListTranslator.getCodeListItems(CodeList.DISTRIBUTION_TYPES, language),
-                            it,
-                        )
+    ): List<ProductDistributionGroup> {
+        val groups =
+            record.distributionInfo
+                ?.formats
+                .orEmpty()
+                .flatMap { format ->
+                    format.onlineResources.map { resource ->
+                        ResourceContribution(formatName = format.name, resource = resource)
                     }
-                ProductDistributionGroup(
-                    protocol = protocol,
-                    protocolName = distributionType?.label ?: protocol.orEmpty(),
-                    protocolDescription = distributionType?.description,
-                    entries = mapDistributionEntries(contributions, record.uuid),
-                    unitsOfDistribution =
-                        contributions.firstNotNullOfOrNull {
-                            language
-                                .pick(it.resource.unitsOfDistribution, it.resource.englishUnitsOfDistribution)
-                                ?.takeIf(String::isNotBlank)
-                        },
-                )
+                }.groupBy { it.resource.protocol?.takeIf(String::isNotBlank) }
+        val distributionTypes =
+            if (groups.keys.any { it != null }) {
+                codeListTranslator.getCodeListItems(CodeList.DISTRIBUTION_TYPES, language)
+            } else {
+                null
             }
+        return groups.map { (protocol, contributions) ->
+            val distributionType = protocol?.let { codeListTranslator.findItem(distributionTypes, it) }
+            ProductDistributionGroup(
+                protocol = protocol,
+                protocolName = distributionType?.label ?: protocol.orEmpty(),
+                protocolDescription = distributionType?.description,
+                entries = mapDistributionEntries(contributions, record.uuid),
+                unitsOfDistribution =
+                    contributions.firstNotNullOfOrNull {
+                        language
+                            .pick(it.resource.unitsOfDistribution, it.resource.englishUnitsOfDistribution)
+                            ?.takeIf(String::isNotBlank)
+                    },
+            )
+        }
+    }
 
     private fun mapDistributionEntries(
         contributions: List<ResourceContribution>,

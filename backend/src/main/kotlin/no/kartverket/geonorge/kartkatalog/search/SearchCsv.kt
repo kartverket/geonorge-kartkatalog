@@ -108,7 +108,7 @@ internal object SearchCsv {
                 "Atom-feed",
                 if (english) "Spatial scope" else "Dekningsområde",
                 if (english) "Distribution form" else "Distribusjonsform",
-                if (english) "Distribusjons url" else "Distribusjons-url",
+                if (english) "Distribution URL" else "Distribusjons-url",
             )
         return buildString {
             appendLine(headers.joinToString(";"))
