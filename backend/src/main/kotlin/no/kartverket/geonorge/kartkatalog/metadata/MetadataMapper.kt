@@ -167,10 +167,11 @@ class MetadataMapper(
                             ProductKeyword(
                                 keywordValue =
                                     if (group.isInspireTheme()) {
-                                        codeListTranslator.translate(
-                                            inspireCodeListItems,
-                                            keyword.value,
-                                        ) ?: keyword.value
+                                        codeListTranslator
+                                            .findItem(
+                                                inspireCodeListItems,
+                                                keyword.value,
+                                            )?.label ?: language.pick(keyword.value, keyword.englishValue)
                                     } else {
                                         language.pick(keyword.value, keyword.englishValue)
                                     },
