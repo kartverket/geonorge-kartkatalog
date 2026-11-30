@@ -6,6 +6,7 @@ import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
 import no.kartverket.geonorge.kartkatalog.i18n.negotiateLanguage
 
+// TODO: flytt alt i distribution-pakken til legacy-pakken, det er der den hører til
 fun Route.distributionsRoutes(distributionsService: DistributionsService) {
     /**
      * Returns distributions for a metadata record, its related records and, for datasets, related applications.
