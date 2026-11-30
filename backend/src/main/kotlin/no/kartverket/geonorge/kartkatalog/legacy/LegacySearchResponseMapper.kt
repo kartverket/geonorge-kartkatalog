@@ -9,6 +9,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import no.kartverket.geonorge.kartkatalog.i18n.Labels
 import no.kartverket.geonorge.kartkatalog.i18n.Language
+import no.kartverket.geonorge.kartkatalog.metadata.NationalInitiatives
 import no.kartverket.geonorge.kartkatalog.search.SearchFacetCount
 import no.kartverket.geonorge.kartkatalog.search.SearchHit
 import no.kartverket.geonorge.kartkatalog.search.SearchHits
@@ -125,7 +126,12 @@ internal class LegacySearchResponseMapper(
             put("AccessIsOpendata", isOpen)
             put("AccessIsRestricted", isRestricted)
             put("AccessIsProtected", isProtected)
-            put("IsDokData", doc.nationalinitiative.orEmpty().contains("Det offentlige kartgrunnlaget"))
+            put(
+                "IsDokData",
+                doc.nationalinitiative.orEmpty().any {
+                    NationalInitiatives.find(it)?.facetValue == "Det offentlige kartgrunnlaget"
+                },
+            )
             putNullable("LegendDescriptionUrl", doc.legendDescriptionUrl)
             putNullable("ProductSheetUrl", doc.productSheetUrl)
             putNullable("ProductSpecificationUrl", doc.productSpecificationUrl)
