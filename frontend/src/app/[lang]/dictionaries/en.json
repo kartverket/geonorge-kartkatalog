@@ -61,11 +61,7 @@
     "add": "Add to download",
     "addAll": "Add all to download",
     "remove": "Remove from download",
-    "removeAll": "Remove all from download",
-    "loginHeading": "Sign in to download",
-    "loginDescription": "Access to this dataset is required before it can be added to downloads.",
-    "loginCancel": "Go back",
-    "loginConfirm": "Sign in and add"
+    "removeAll": "Remove all from download"
   },
   "accessState": {
     "tilgang": {
@@ -106,5 +102,11 @@
     "servicelayer": "Service layer",
     "software": "Application",
     "default": "Product"
+  },
+  "login": {
+    "loginRequired": "Sign in to download",
+    "loginRequiredDescription": "Access to this dataset is required before it can be added to downloads.",
+    "loginCancel": "Go back",
+    "loginRequiredConfirm": "Sign in and add"
   }
 }

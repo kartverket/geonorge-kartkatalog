@@ -61,11 +61,7 @@
     "add": "Legg til nedlasting",
     "addAll": "Legg alle til nedlasting",
     "remove": "Fjern fra nedlasting",
-    "removeAll": "Fjern alle fra nedlasting",
-    "loginHeading": "Logg inn for å laste ned",
-    "loginDescription": "Dette datasettet krever at du har tilgang for å kunne legge det til i nedlasting.",
-    "loginCancel": "Gå tilbake",
-    "loginConfirm": "Logg inn og legg til"
+    "removeAll": "Fjern alle fra nedlasting"
   },
   "accessState": {
     "tilgang": {
@@ -106,5 +102,11 @@
     "servicelayer": "Tjenestelag",
     "software": "Applikasjon",
     "default": "Produkt"
+  },
+  "login": {
+    "loginRequired": "Logg inn for å laste ned",
+    "loginRequiredDescription": "Dette datasettet krever at du har tilgang for å kunne legge det til i nedlasting.",
+    "loginCancel": "Gå tilbake",
+    "loginRequiredConfirm": "Logg inn og legg til"
   }
 }

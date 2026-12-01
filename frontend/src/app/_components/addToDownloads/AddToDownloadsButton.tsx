@@ -40,7 +40,8 @@ export default function AddToDownloadsButton({
   preventAccordionToggle?: boolean;
 }) {
   const authState = useAuthInfo();
-  const t = useDictionary().addToDownloads;
+  const t = useDictionary();
+  const {tDownloads, tLogin} = {tDownloads: t.addToDownloads, tLogin: t.login};
   const [showLoginDialog, setShowLoginDialog] = useState(false);
   const validItems = items.filter((i) => i.uuid && i.distributionUrl);
   const addableItems = validItems.filter(
@@ -49,9 +50,9 @@ export default function AddToDownloadsButton({
       authState.status === "authenticated",
   );
   const isMultiple = validItems.length > 1;
-  const resolvedAddLabel = addLabel ?? (isMultiple ? t.addAll : t.add);
+  const resolvedAddLabel = addLabel ?? (isMultiple ? tDownloads.addAll : tDownloads.add);
   const resolvedRemoveLabel =
-    removeLabel ?? (isMultiple ? t.removeAll : t.remove);
+    removeLabel ?? (isMultiple ? tDownloads.removeAll : tDownloads.remove);
 
   const areAllValidItemsSelected =
     useAreAllItemsSelectedForDownload(validItems);
@@ -131,11 +132,11 @@ export default function AddToDownloadsButton({
         createPortal(
           <ConfirmDialog
             open
-            heading={t.loginHeading}
-            description={t.loginDescription}
-            cancelLabel={t.loginCancel}
+            heading={tLogin.loginRequired}
+            description={tLogin.loginRequiredDescription}
+            cancelLabel={tLogin.loginCancel}
             onCancelAction={() => setShowLoginDialog(false)}
-            confirmLabel={t.loginConfirm}
+            confirmLabel={tLogin.loginRequiredConfirm}
             onConfirmAction={() => {
               savePendingDownloads(validItems);
               window.location.href = `${bffPath}/auth/geoid/login`;
