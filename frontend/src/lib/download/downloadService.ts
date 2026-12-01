@@ -1,6 +1,7 @@
 import { findMetadata, HttpError } from "@/app/api";
 import { getGeonorgeDownloadUrl } from "@/app/metadata/[uuid]/_utils/distributions";
 import type { AuthProvider } from "@/lib/authProvider";
+import { bffPath } from "@/lib/basePath";
 import type {
   DownloadOptions,
   DownloadOrderRequest,
@@ -167,10 +168,19 @@ async function verifyFile(
     : file;
 }
 
-function toOrderFile(file: DownloadApiOrderReceiptFile): OrderFile {
+function toOrderFile(
+  file: DownloadApiOrderReceiptFile,
+  orderId: string,
+): OrderFile {
+  let url = file.downloadUrl ?? null;
+
+  if (file.isRestricted) {
+    url = `${bffPath}/download/order-restricted/${orderId}/${file.fileId}`;
+  }
+
   return {
     status: file.status ?? "Failed",
-    downloadUrl: file.downloadUrl ?? null,
+    downloadUrl: url,
     name: file.name ?? null,
     areaName: file.areaName ?? null,
     projectionName: file.projectionName ?? null,
@@ -200,9 +210,11 @@ async function orderGroup(
     );
     const files = await Promise.all((receipt.files ?? []).map(verifyFile));
 
+    const orderRefNumber = receipt.referenceNumber ?? "";
+
     return {
       status: "ordered",
-      files: files.map(toOrderFile),
+      files: files.map((file) => toOrderFile(file, orderRefNumber)),
       metadataUuids: [],
       message: null,
     };

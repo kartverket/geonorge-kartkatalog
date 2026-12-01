@@ -20,6 +20,7 @@ spec:
     - paths:
         - /beta/bff/me
         - /beta/bff/download/order-restricted
+        - /beta/bff/download/order-restricted/{**}
       denyRedirect: true
   acceptedResources:
     - http://localhost:8000
