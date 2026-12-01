@@ -529,9 +529,9 @@ class LegacyService(
     }
 
     /**
-    * Distribusjoner for posten, relaterte poster og applikasjoner. Titler og protokollnavn gis på [language],
-    * med fallback til norsk per felt.
-    */
+     * Distribusjoner for posten, relaterte poster og applikasjoner. Titler og protokollnavn gis på [language],
+     * med fallback til norsk per felt.
+     */
     internal suspend fun getDistributions(
         uuid: String,
         language: Language = Language.DEFAULT,
