@@ -12,7 +12,6 @@ import { UrlLink } from "@/app/[lang]/metadata/[uuid]/_components/shared/UrlLink
 import { isGeonorgeDownloadProtocol } from "@/app/[lang]/metadata/[uuid]/_utils/distributionProtocols";
 import { hasVisibleFields } from "@/app/[lang]/metadata/[uuid]/_utils/tableContent";
 import { formatDate } from "@/app/[lang]/metadata/[uuid]/_utils/utils";
-import { useDictionary } from "@/components/I18nProvider";
 import type { HierarchyLevel } from "@/lib/schemas/common";
 import type {
   DistributionGroup,

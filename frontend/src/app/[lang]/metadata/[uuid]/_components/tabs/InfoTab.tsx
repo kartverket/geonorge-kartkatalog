@@ -11,7 +11,6 @@ import {
   hasVisibleFields,
 } from "@/app/[lang]/metadata/[uuid]/_utils/tableContent";
 import { formatDateNumeric } from "@/app/[lang]/metadata/[uuid]/_utils/utils";
-import { useDictionary } from "@/components/I18nProvider";
 import { MarkdownText } from "@/components/MarkdownText/MarkdownText";
 import type { HierarchyLevel } from "@/lib/schemas/common";
 import type {
