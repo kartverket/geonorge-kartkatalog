@@ -62,10 +62,7 @@ export function DownloadPageContentClient({
     selectedDownloadUuids,
   );
   const optionsByUuid = useDownloadOptionsForCards(
-    cards.map((card) => ({
-      uuid: card.uuid,
-      capabilitiesUrl: card.distributionUrl,
-    })),
+    cards.map((card) => card.uuid),
   );
   const { isOrdering, orderError, orderResult, submitOrder, resetOrder } =
     useDownloadOrder();
@@ -196,12 +193,7 @@ export function DownloadPageContentClient({
   const downloadableProducts = cards.flatMap((card) => {
     const selection = selections[card.uuid] ?? EMPTY_DOWNLOAD_SELECTION;
     const options = optionsByUuid[card.uuid]?.options ?? null;
-    return createDownloadOrderItems(
-      card.uuid,
-      card.distributionUrl,
-      options,
-      selection,
-    );
+    return createDownloadOrderItems(card.uuid, options, selection);
   });
 
   const productsWithMissingFields = cards.flatMap((card) => {

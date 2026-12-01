@@ -113,6 +113,7 @@ class ServerTest {
                     "/(method:GET)",
                     "/search/(method:GET)",
                     "/api/me/geoid/(method:GET)",
+                    "/api/internal/auth/geoid/token/(method:GET)",
                     "/api/datasets-simple/(method:GET)",
                     "/api/datasets-namespace/(method:GET)",
                     "/api/metadata/{uuid}/(method:GET)",
@@ -183,6 +184,7 @@ class ServerTest {
                 listOf(
                     "/",
                     "/api/me/geoid",
+                    "/api/internal/auth/geoid/token",
                     "/api/v1/download/order",
                     "/api/download/order",
                     "/api/download/options/{uuid}",

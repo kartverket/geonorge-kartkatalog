@@ -3,15 +3,14 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { basePath } from "@/lib/basePath";
 import { type Alerts, parseAlert } from "@/lib/schemas/alerts";
-import { type AuthInfo, parseAuthInfo } from "@/lib/schemas/auth";
+import {
+  type AuthInfo,
+  parseAuthInfo,
+  parseGeoIdToken,
+} from "@/lib/schemas/auth";
 import {
   type DownloadInsightGroups,
-  type DownloadOptions,
-  type DownloadOrderRequest,
-  type DownloadOrderResult,
-  parseDownloadInsightGroups,
-  parseDownloadOptions,
-  parseDownloadOrderResult,
+  parseRegisterCodeListLabels,
 } from "@/lib/schemas/download";
 import {
   type LinkedDistributions,
@@ -118,6 +117,21 @@ export async function getGeoIdAuthInfo(cookie?: string): Promise<AuthInfo> {
   return parseAuthInfo(body);
 }
 
+/** Henter GeoID-tokenet til sesjonen fra backend. Tokenet skal aldri sendes til nettleseren. */
+export async function getGeoIdAccessToken(cookie: string): Promise<string> {
+  const body = await fetchJson(
+    `${API_BASE}/api/internal/auth/geoid/token`,
+    {
+      method: "GET",
+      cache: "no-store",
+      headers: { Origin: KATALOG_ORIGIN, Cookie: cookie },
+    },
+    { notFoundOn404: false },
+  );
+
+  return parseGeoIdToken(body).accessToken;
+}
+
 async function fetchText(
   url: string,
   options: RequestInit = {},
@@ -207,6 +221,19 @@ export const getMetadata = cache(
     return parseProductMetadata(body);
   },
 );
+
+/** Som getMetadata, men gir null når posten ikke finnes (for route handlers). */
+export async function findMetadata(
+  uuid: string,
+): Promise<ProductMetadata | null> {
+  const url = `${API_BASE}/metadata/${encodeURIComponent(uuid)}`;
+  const body = await fetchJson(
+    url,
+    { method: "GET" },
+    { notFoundOn404: false },
+  );
+  return body === null ? null : parseProductMetadata(body);
+}
 
 /**
  * Fetch linked distributions (applications, view services,
@@ -362,48 +389,37 @@ export async function getSearchResults({
   return parseSearchResult(body);
 }
 
-export async function getDownloadOptions(
-  uuid: string,
-  capabilitiesUrl: string,
-): Promise<DownloadOptions> {
-  if (!uuid) throw new Error("uuid is required");
-  const params = new URLSearchParams();
-  if (capabilitiesUrl) params.set("capabilitiesUrl", capabilitiesUrl);
-  const query = params.toString();
-  const url = `${API_V1}/download/options/${encodeURIComponent(uuid)}${query ? `?${query}` : ""}`;
-  const body = await fetchJson(url, { method: "GET" });
-  return parseDownloadOptions(body);
-}
-
-export async function orderDownload(
-  request: DownloadOrderRequest,
-  cookie?: string,
-  authorization?: string,
-): Promise<DownloadOrderResult> {
-  let url = `${API_V1}/download/order`;
-  if (authorization) url += `-restricted`;
-  const body = await fetchJson(url, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Origin: KATALOG_ORIGIN,
-      ...(cookie ? { Cookie: cookie } : {}),
-      ...(authorization ? { Authorization: authorization } : {}),
-    },
-    body: JSON.stringify(request),
-  });
-  return parseDownloadOrderResult(body);
-}
-
-export async function getDownloadInsightGroups(): Promise<DownloadInsightGroups> {
+async function getRegisterCodeListLabels(name: string): Promise<string[]> {
   "use cache";
   cacheLife("days");
 
-  const url = `${API_V1}/download/insight-groups`;
-  const body = await fetchJson(url, {
-    method: "GET",
-  });
-  return parseDownloadInsightGroups(body);
+  const url = `${REGISTER_BASE_URL}/api/metadata-kodelister/${encodeURIComponent(name)}`;
+  const body = await fetchJson(
+    url,
+    { method: "GET", headers: { "Accept-Language": "no" } },
+    { notFoundOn404: false },
+  );
+  return parseRegisterCodeListLabels(body);
+}
+
+// Feil caches ikke, slik at en midlertidig feil i registeret ikke gir tomme lister i et døgn
+async function getRegisterCodeListLabelsOrEmpty(
+  name: string,
+): Promise<string[]> {
+  try {
+    return await getRegisterCodeListLabels(name);
+  } catch (error) {
+    console.warn(`Failed to fetch code list ${name}`, error);
+    return [];
+  }
+}
+
+export async function getDownloadInsightGroups(): Promise<DownloadInsightGroups> {
+  const [formal, brukergrupper] = await Promise.all([
+    getRegisterCodeListLabelsOrEmpty("formal"),
+    getRegisterCodeListLabelsOrEmpty("brukergrupper"),
+  ]);
+  return { formal, brukergrupper };
 }
 
 export async function getCoverageData(url: string): Promise<string> {

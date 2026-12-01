@@ -404,7 +404,6 @@ function resolveOrderAreas(
 
 function createOrderItemForBlock(
   uuid: string,
-  capabilitiesUrl: string,
   options: DownloadOptions | null,
   block: DownloadAreaBlock,
 ): DownloadOrderItemInput | null {
@@ -424,7 +423,6 @@ function createOrderItemForBlock(
 
   return {
     uuid,
-    capabilitiesUrl,
     areas,
     projections: projections.map(toDownloadOrderProjection),
     formats: formats.map((format) => ({ name: format.name })),
@@ -434,12 +432,11 @@ function createOrderItemForBlock(
 
 export function createDownloadOrderItems(
   uuid: string,
-  capabilitiesUrl: string,
   options: DownloadOptions | null,
   selection: DownloadSelection,
 ): DownloadOrderItemInput[] {
   return selection.areaBlocks.flatMap((block) => {
-    const item = createOrderItemForBlock(uuid, capabilitiesUrl, options, block);
+    const item = createOrderItemForBlock(uuid, options, block);
     return item ? [item] : [];
   });
 }

@@ -193,3 +193,13 @@ Use **[@navikt/aksel-icons](https://aksel.nav.no/ikoner)** for all icons. It's a
 - [Next.js App Router docs](https://nextjs.org/docs/app)
 - [React 19 docs](https://react.dev/)
 - [Biome docs](https://biomejs.dev/)
+
+## Local Ansattporten login
+
+`docker-compose.yml` runs the frontend behind a local ztoperator on `http://localhost:8000`, which logs in against `test.ansattporten.no` (see `local/authpolicy.yaml`).
+
+1. Create `local/ztoperator/.env` with the Ansattporten test client credentials (`CLIENT_ID`, `CLIENT_SECRET`).
+2. Set `ALLOWED_DOWNLOAD_CLIENTS` in `frontend/.env` to include the download API origin in the metadata (e.g. `https://nedlasting.test.geonorge.no`), so Ansattporten users order through v4 with their token.
+3. Run `docker compose up` and open `http://localhost:8000/beta`.
+
+Name and organization are read from the token claims, since ztoperator's claim-to-header mapping does not work locally.
