@@ -52,11 +52,11 @@ Klientkomponenter bruker `bffPath` (`${basePath}/bff`) i stedet for å kalle bac
 
 | Endepunkt                             | Backend-kall                                  | Brukes av                              |
 | ------------------------------------- | --------------------------------------------- | -------------------------------------- |
-| `GET /bff/search`                     | `GET /api/search`                             | Autocomplete i søkefeltet              |
-| `GET /bff/metadata/[uuid]`            | `GET /metadata/{uuid}`                        | Nedlastingssiden                       |
-| `GET /bff/download/options/[uuid]`    | `GET /api/download/options/{uuid}`            | Nedlastingssiden                       |
-| `POST /bff/download/order`            | `POST /api/download/order`                    | Nedlastingssiden                       |
-| `POST /bff/download/order-restricted` | `POST /api/download/order-restricted`         | Begrensede nedlastinger (Bearer-token) |
+| `GET /bff/search`                     | `GET /api/v1/search`                          | Autocomplete i søkefeltet              |
+| `GET /bff/metadata/[uuid]`            | `GET /api/v1/metadata/{uuid}`                 | Nedlastingssiden                       |
+| `GET /bff/download/options/[uuid]`    | `GET /api/v1/download/options/{uuid}`         | Nedlastingssiden                       |
+| `POST /bff/download/order`            | `POST /api/v1/download/order`                 | Nedlastingssiden                       |
+| `POST /bff/download/order-restricted` | `POST /api/v1/download/order-restricted`      | Begrensede nedlastinger (Bearer-token) |
 | `GET /bff/me/geoid`                   | `GET /api/me/geoid`                           | `AuthProvider`                         |
 | `GET /bff/me`                         | – (leser autorisasjonsheader)                 | `AuthProvider` (Ansattporten)          |
 | `GET /bff/auth/geoid/login`           | `GET /auth/geoid/login`                       | Innloggingsknapp i header              |

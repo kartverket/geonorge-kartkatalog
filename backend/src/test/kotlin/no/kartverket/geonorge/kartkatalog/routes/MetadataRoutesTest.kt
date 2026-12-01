@@ -13,12 +13,14 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import io.ktor.serialization.kotlinx.json.json
+import io.ktor.server.routing.route
 import io.ktor.server.routing.routing
 import io.ktor.server.testing.testApplication
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import no.kartverket.geonorge.kartkatalog.API_V1
 import no.kartverket.geonorge.kartkatalog.config.configureHttp
 import no.kartverket.geonorge.kartkatalog.config.configureSerialization
 import no.kartverket.geonorge.kartkatalog.config.configureStatusPages
@@ -282,7 +284,7 @@ class MetadataRoutesTest {
             configureHttp()
             configureSerialization()
             configureStatusPages()
-            routing { metadataRoutes(metadataService, linkedDistributionsService) }
+            routing { route(API_V1) { metadataRoutes(metadataService, linkedDistributionsService) } }
         }
         block()
     }
@@ -293,7 +295,7 @@ class MetadataRoutesTest {
             createMetadataService(responseXml)
         testApp(metadataService, linkedDistributionsService) {
             val response =
-                client.get("/metadata/c750a3f5-1cb8-46aa-a5eb-e13ee0cb9689")
+                client.get("/api/v1/metadata/c750a3f5-1cb8-46aa-a5eb-e13ee0cb9689")
 
             assertEquals(HttpStatusCode.OK, response.status)
             assertContains(response.bodyAsText(), "Matrikkelen - Bygningspunkt WFS")
@@ -307,7 +309,7 @@ class MetadataRoutesTest {
 
         testApp(metadataService, linkedDistributionsService) {
             val response =
-                client.get("/metadata/c750a3f5-1cb8-46aa-a5eb-e13ee0cb9689")
+                client.get("/api/v1/metadata/c750a3f5-1cb8-46aa-a5eb-e13ee0cb9689")
 
             assertEquals(HttpStatusCode.OK, response.status)
             val body = response.bodyAsText()
@@ -323,7 +325,7 @@ class MetadataRoutesTest {
             createMetadataService(emptyGeonetworkXml)
 
         testApp(metadataService, linkedDistributionsService) {
-            val response = client.get("/metadata/00000000-0000-0000-0000-000000000000")
+            val response = client.get("/api/v1/metadata/00000000-0000-0000-0000-000000000000")
             assertEquals(HttpStatusCode.NotFound, response.status)
             assertContains(response.bodyAsText(), "error")
         }
@@ -336,7 +338,7 @@ class MetadataRoutesTest {
             createMetadataService(emptyGeonetworkXml, metXml = metXml)
 
         testApp(metadataService, linkedDistributionsService) {
-            val response = client.get("/metadata/no.met:8d0d15d7-aba6-46fa-93cd-d0322cab7252")
+            val response = client.get("/api/v1/metadata/no.met:8d0d15d7-aba6-46fa-93cd-d0322cab7252")
 
             assertEquals(HttpStatusCode.OK, response.status)
             assertContains(response.bodyAsText(), "\"organization\":\"Meteorologisk institutt\"")
@@ -350,7 +352,7 @@ class MetadataRoutesTest {
             createMetadataService(emptyGeonetworkXml, metXml = metXml)
 
         testApp(metadataService, linkedDistributionsService) {
-            val response = client.get("/metadata/no.met:9fbe6a04-279c-46b8-a582-bb08f4b11794")
+            val response = client.get("/api/v1/metadata/no.met:9fbe6a04-279c-46b8-a582-bb08f4b11794")
 
             assertEquals(HttpStatusCode.OK, response.status)
             assertContains(response.bodyAsText(), "Data fra norske værstasjoner")
@@ -363,7 +365,7 @@ class MetadataRoutesTest {
             createMetadataService(emptyGeonetworkXml)
 
         testApp(metadataService, linkedDistributionsService) {
-            val response = client.get("/metadata/not-a-uuid")
+            val response = client.get("/api/v1/metadata/not-a-uuid")
 
             assertEquals(HttpStatusCode.NotFound, response.status)
             assertContains(response.bodyAsText(), "error")
@@ -376,7 +378,7 @@ class MetadataRoutesTest {
             createMetadataService(responseXml)
 
         testApp(metadataService, linkedDistributionsService) {
-            val response = client.get("/metadata/%20")
+            val response = client.get("/api/v1/metadata/%20")
 
             assertEquals(HttpStatusCode.BadRequest, response.status)
             assertContains(response.bodyAsText(), "error")
@@ -389,7 +391,7 @@ class MetadataRoutesTest {
             createMetadataService(responseXml)
 
         testApp(metadataService, linkedDistributionsService) {
-            val response = client.get("/metadata/c750a3f5-1cb8-46aa-a5eb-e13ee0cb9689/linked-distributions")
+            val response = client.get("/api/v1/metadata/c750a3f5-1cb8-46aa-a5eb-e13ee0cb9689/linked-distributions")
 
             assertEquals(HttpStatusCode.OK, response.status)
             assertContains(response.bodyAsText(), "applications")
@@ -404,7 +406,7 @@ class MetadataRoutesTest {
             createMetadataService(responseXml)
 
         testApp(metadataService, linkedDistributionsService) {
-            val response = client.get("/metadata/c750a3f5-1cb8-46aa-a5eb-e13ee0cb9689/produktspesifikasjon")
+            val response = client.get("/api/v1/metadata/c750a3f5-1cb8-46aa-a5eb-e13ee0cb9689/produktspesifikasjon")
             val body = response.bodyAsText()
 
             assertEquals(HttpStatusCode.OK, response.status)
@@ -421,7 +423,7 @@ class MetadataRoutesTest {
             createMetadataService(responseXmlWithWms, solrDocJson = datasetWithViewServiceSolrJson)
 
         testApp(metadataService, linkedDistributionsService) {
-            val response = client.get("/metadata/c750a3f5-1cb8-46aa-a5eb-e13ee0cb9689/linked-distributions")
+            val response = client.get("/api/v1/metadata/c750a3f5-1cb8-46aa-a5eb-e13ee0cb9689/linked-distributions")
             val body = response.bodyAsText()
 
             assertEquals(HttpStatusCode.OK, response.status)
@@ -444,7 +446,7 @@ class MetadataRoutesTest {
             createMetadataService(responseXmlWithWms, solrDocJson = datasetWithViewServiceSolrJson)
 
         testApp(metadataService, linkedDistributionsService) {
-            val english = client.get("/metadata/c750a3f5-1cb8-46aa-a5eb-e13ee0cb9689?lang=en")
+            val english = client.get("/api/v1/metadata/c750a3f5-1cb8-46aa-a5eb-e13ee0cb9689?lang=en")
             assertEquals(HttpStatusCode.OK, english.status)
             assertEquals("en", english.headers[HttpHeaders.ContentLanguage])
             assertContains(
@@ -458,7 +460,7 @@ class MetadataRoutesTest {
             assertContains(english.bodyAsText(), "\"organization\":\"Norwegian Mapping Authority\"")
 
             val norwegian =
-                client.get("/metadata/c750a3f5-1cb8-46aa-a5eb-e13ee0cb9689?lang=invalid") {
+                client.get("/api/v1/metadata/c750a3f5-1cb8-46aa-a5eb-e13ee0cb9689?lang=invalid") {
                     headers.append(HttpHeaders.Cookie, "_culture=no")
                     headers.append(HttpHeaders.AcceptLanguage, "en")
                 }
@@ -466,7 +468,7 @@ class MetadataRoutesTest {
             assertContains(norwegian.bodyAsText(), "\"organization\":\"Kartverket\"")
 
             val linked =
-                client.get("/metadata/c750a3f5-1cb8-46aa-a5eb-e13ee0cb9689/linked-distributions") {
+                client.get("/api/v1/metadata/c750a3f5-1cb8-46aa-a5eb-e13ee0cb9689/linked-distributions") {
                     headers.append(HttpHeaders.AcceptLanguage, "en-GB")
                 }
             assertEquals(HttpStatusCode.OK, linked.status)
@@ -482,7 +484,7 @@ class MetadataRoutesTest {
 
         testApp(metadataService, linkedDistributionsService) {
             val response =
-                client.get("/metadata/%20/linked-distributions")
+                client.get("/api/v1/metadata/%20/linked-distributions")
 
             assertEquals(HttpStatusCode.BadRequest, response.status)
             assertContains(response.bodyAsText(), "error")
@@ -520,7 +522,10 @@ class MetadataRoutesTest {
             createMetadataService(responseXml, solrDocJson = timeSeriesSolrJson, metXml = metXml)
 
         testApp(metadataService, linkedDistributionsService) {
-            val response = client.get("/metadata/no.met:9fbe6a04-279c-46b8-a582-bb08f4b11794/linked-distributions")
+            val response =
+                client.get(
+                    "/api/v1/metadata/no.met:9fbe6a04-279c-46b8-a582-bb08f4b11794/linked-distributions",
+                )
 
             assertEquals(HttpStatusCode.OK, response.status)
             val members = seriesMembers(response.bodyAsText())
@@ -554,7 +559,7 @@ class MetadataRoutesTest {
             )
 
         testApp(metadataService, linkedDistributionsService) {
-            val response = client.get("/metadata/9fbe6a04-279c-46b8-a582-bb08f4b11794/linked-distributions")
+            val response = client.get("/api/v1/metadata/9fbe6a04-279c-46b8-a582-bb08f4b11794/linked-distributions")
 
             assertEquals(HttpStatusCode.OK, response.status)
             assertEquals(emptyList(), seriesMembers(response.bodyAsText()))
@@ -571,7 +576,10 @@ class MetadataRoutesTest {
             )
 
         testApp(metadataService, linkedDistributionsService) {
-            val response = client.get("/metadata/no.met:9fbe6a04-279c-46b8-a582-bb08f4b11794/linked-distributions")
+            val response =
+                client.get(
+                    "/api/v1/metadata/no.met:9fbe6a04-279c-46b8-a582-bb08f4b11794/linked-distributions",
+                )
 
             assertEquals(HttpStatusCode.OK, response.status)
             assertEquals(emptyList(), seriesMembers(response.bodyAsText()))
@@ -584,7 +592,7 @@ class MetadataRoutesTest {
             createMetadataService(responseXml, solrDocJson = serviceSolrJson)
 
         testApp(metadataService, linkedDistributionsService) {
-            val response = client.get("/metadata/c750a3f5-1cb8-46aa-a5eb-e13ee0cb9689/linked-distributions")
+            val response = client.get("/api/v1/metadata/c750a3f5-1cb8-46aa-a5eb-e13ee0cb9689/linked-distributions")
 
             assertEquals(HttpStatusCode.OK, response.status)
             assertContains(response.bodyAsText(), "relatedDatasets")
@@ -598,7 +606,7 @@ class MetadataRoutesTest {
             createMetadataService(responseXml, solrDocJson = servicelayerSolrJson)
 
         testApp(metadataService, linkedDistributionsService) {
-            val response = client.get("/metadata/c750a3f5-1cb8-46aa-a5eb-e13ee0cb9689/linked-distributions")
+            val response = client.get("/api/v1/metadata/c750a3f5-1cb8-46aa-a5eb-e13ee0cb9689/linked-distributions")
 
             assertEquals(HttpStatusCode.OK, response.status)
             assertContains(response.bodyAsText(), "relatedDatasets")
@@ -645,7 +653,7 @@ class MetadataRoutesTest {
             createMetadataService(softwareXml, solrDocJson = softwareSolrJson, relatedSolrJson = relatedSolrJson)
 
         testApp(metadataService, linkedDistributionsService) {
-            val response = client.get("/metadata/c750a3f5-1cb8-46aa-a5eb-e13ee0cb9689/linked-distributions")
+            val response = client.get("/api/v1/metadata/c750a3f5-1cb8-46aa-a5eb-e13ee0cb9689/linked-distributions")
 
             assertEquals(HttpStatusCode.OK, response.status)
             val relatedDataset =
@@ -667,7 +675,7 @@ class MetadataRoutesTest {
             createMetadataService(responseXml, solrFails = true)
 
         testApp(metadataService, linkedDistributionsService) {
-            val response = client.get("/metadata/c750a3f5-1cb8-46aa-a5eb-e13ee0cb9689/linked-distributions")
+            val response = client.get("/api/v1/metadata/c750a3f5-1cb8-46aa-a5eb-e13ee0cb9689/linked-distributions")
 
             assertEquals(HttpStatusCode.BadGateway, response.status)
             assertContains(response.bodyAsText(), "Upstream Solr error")
