@@ -1,5 +1,6 @@
 import type { Dictionary } from "@/lib/i18n/dictionary";
 
+// TODO: dette er vel nå mer dictionaries-mat
 export function getProductTypeString(
   hierarchyLevel: string | null | undefined,
   labels?: Dictionary["productTypes"],
@@ -20,6 +21,7 @@ export function getProductTypeString(
   }
 }
 
+// TODO: dette kan vel også flyttes til dictionaries nå
 export function getProductTypeDefiniteString(
   hierarchyLevel: string | null | undefined,
 ): string {

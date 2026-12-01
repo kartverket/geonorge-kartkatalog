@@ -64,32 +64,32 @@
     "removeAll": "Remove all from download"
   },
   "accessState": {
-    "tilgang": {
+    "access": {
       "open": "Open access",
       "restricted": "Restricted access",
       "protected": "Protected access"
     },
-    "datasett": {
+    "dataset": {
       "open": "Open dataset",
       "restricted": "Restricted dataset",
       "protected": "Protected dataset"
     },
-    "tjeneste": {
+    "service": {
       "open": "Open service",
       "restricted": "Restricted service",
       "protected": "Protected service"
     },
-    "tjenestelag": {
+    "servicelayer": {
       "open": "Open service layer",
       "restricted": "Restricted service layer",
       "protected": "Protected service layer"
     },
-    "applikasjon": {
+    "software": {
       "open": "Open application",
       "restricted": "Restricted application",
       "protected": "Protected application"
     },
-    "datasettserie": {
+    "series": {
       "open": "Open dataset series",
       "restricted": "Restricted dataset series",
       "protected": "Protected dataset series"

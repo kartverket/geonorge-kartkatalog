@@ -2,16 +2,10 @@
 
 import { PadlockLockedIcon, PadlockUnlockedIcon } from "@navikt/aksel-icons";
 import { useDictionary } from "@/components/I18nProvider";
-import type { AccessState } from "@/lib/schemas/product";
+import type { AccessState, HierarchyLevel } from "@/lib/schemas/common";
 import styles from "./AccessStateTag.module.css";
 
-export type AccessTagContext =
-  | "tilgang"
-  | "datasett"
-  | "tjeneste"
-  | "tjenestelag"
-  | "applikasjon"
-  | "datasettserie";
+export type AccessTagContext = HierarchyLevel | "access";
 
 const COLOR: Record<AccessState, string> = {
   open: "success",

@@ -1,3 +1,4 @@
+import type { HierarchyLevel } from "@/lib/schemas/common";
 import type {
   DownloadOptions,
   DownloadOrderAreaInput,
@@ -9,7 +10,7 @@ export type DownloadCard = {
   uuid: string;
   title: string;
   organization: string | null;
-  typeTranslated: string | null;
+  hierarchyLevel: HierarchyLevel | null;
   accessState: "restricted" | "open" | "protected" | null;
   distributionUrl: string;
 };

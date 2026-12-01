@@ -59,7 +59,7 @@ function toDownloadCard(
     uuid,
     title: product.title,
     organization: product.organization,
-    typeTranslated: "Datasett",
+    hierarchyLevel: product.hierarchyLevel,
     distributionUrl,
     accessState: product.accessState,
   };
@@ -73,7 +73,7 @@ function toDownloadCardFromStored(
     uuid,
     title: item.name,
     organization: item.organizationName,
-    typeTranslated: "Datasett",
+    hierarchyLevel: "dataset",
     distributionUrl: item.distributionUrl,
     accessState: item.accessIsOpendata
       ? "open"

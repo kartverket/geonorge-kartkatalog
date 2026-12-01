@@ -108,13 +108,15 @@ export function SearchResults({
                 </div>
                 <div className={styles.header}>
                   <Heading level={2} data-size="sm">
-                    {initialResults.length === 1 ? format(t.showingCountSingular, {
-                      shown: initialResults.length,
-                      total: totalCount,
-                    }) : format(t.showingCountPlural, {
-                      shown: initialResults.length,
-                      total: totalCount,
-                    })}
+                    {initialResults.length === 1
+                      ? format(t.showingCountSingular, {
+                          shown: initialResults.length,
+                          total: totalCount,
+                        })
+                      : format(t.showingCountPlural, {
+                          shown: initialResults.length,
+                          total: totalCount,
+                        })}
                   </Heading>
                   <div className={styles.headerControls}>
                     <ViewToggle value={viewMode} onChange={setViewMode} />
@@ -147,7 +149,9 @@ export function SearchResults({
                   className={styles.showResultsButton}
                   onClick={() => setIsMobileFilterOpen(false)}
                 >
-                  {totalCount === 1 ? format(t.showResultsSingular, { total: totalCount }): format(t.showResultsPlural, { total: totalCount })}
+                  {totalCount === 1
+                    ? format(t.showResultsSingular, { total: totalCount })
+                    : format(t.showResultsPlural, { total: totalCount })}
                 </Button>
               </div>
               <div className={resultsClassName}>

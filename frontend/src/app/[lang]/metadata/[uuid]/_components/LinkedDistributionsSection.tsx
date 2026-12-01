@@ -3,7 +3,6 @@
 import { Button, Heading } from "@kv-designsystem/react";
 import { useState } from "react";
 import { DatasetCard } from "@/app/_components/DatasetCard/DatasetCard";
-import { getProductTypeString } from "@/lib/productType";
 import type {
   LinkedDistribution,
   LinkedDistributions,
@@ -19,7 +18,6 @@ function toDatasetCardData(d: LinkedDistribution): DatasetCardData {
     uuid: d.uuid,
     title: d.title ?? "-",
     organization: d.organization,
-    typeTranslated: getProductTypeString(d.hierarchyLevel),
     thumbnailUrl: d.thumbnailUrl,
     distributionUrl: d.distributionUrl,
     distributionProtocol: d.distributionProtocol,

@@ -41,7 +41,10 @@ export default function AddToDownloadsButton({
 }) {
   const authState = useAuthInfo();
   const t = useDictionary();
-  const {tDownloads, tLogin} = {tDownloads: t.addToDownloads, tLogin: t.login};
+  const { tDownloads, tLogin } = {
+    tDownloads: t.addToDownloads,
+    tLogin: t.login,
+  };
   const [showLoginDialog, setShowLoginDialog] = useState(false);
   const validItems = items.filter((i) => i.uuid && i.distributionUrl);
   const addableItems = validItems.filter(
@@ -50,7 +53,8 @@ export default function AddToDownloadsButton({
       authState.status === "authenticated",
   );
   const isMultiple = validItems.length > 1;
-  const resolvedAddLabel = addLabel ?? (isMultiple ? tDownloads.addAll : tDownloads.add);
+  const resolvedAddLabel =
+    addLabel ?? (isMultiple ? tDownloads.addAll : tDownloads.add);
   const resolvedRemoveLabel =
     removeLabel ?? (isMultiple ? tDownloads.removeAll : tDownloads.remove);
 

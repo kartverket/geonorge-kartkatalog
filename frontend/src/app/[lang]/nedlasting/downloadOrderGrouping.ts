@@ -1,3 +1,4 @@
+import type { HierarchyLevel } from "@/lib/schemas/common";
 import type { DownloadOrderResult } from "@/lib/schemas/download";
 import type { DownloadCard } from "./downloadUtils";
 
@@ -23,7 +24,7 @@ export type GroupedProduct = {
   uuid: string;
   title: string;
   organization: string | null;
-  typeTranslated: string | null;
+  hierarchyLevel: HierarchyLevel | null;
   accessState: DownloadCard["accessState"];
   areas: GroupedArea[];
 };
@@ -89,7 +90,7 @@ export function groupOrderedProducts(
       uuid,
       title: card?.title ?? productFiles[0]?.metadataName ?? uuid,
       organization: card?.organization ?? null,
-      typeTranslated: card?.typeTranslated ?? null,
+      hierarchyLevel: card?.hierarchyLevel ?? null,
       accessState: card?.accessState ?? null,
       areas,
     };

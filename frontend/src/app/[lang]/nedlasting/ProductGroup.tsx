@@ -7,26 +7,21 @@ import {
   DownloadIcon,
 } from "@navikt/aksel-icons";
 import { useId, useState } from "react";
-import {
-  AccessStateTag,
-  type AccessTagContext,
-} from "@/components/AccessStateTag/AccessStateTag";
+import { AccessStateTag } from "@/components/AccessStateTag/AccessStateTag";
+import { useDictionary } from "@/components/I18nProvider";
+import { getProductTypeString } from "@/lib/productType";
 import { LOCATIONS, trackClick } from "@/posthog/posthog";
 import styles from "./DownloadOrderSummary.module.css";
 import type { GroupedProduct } from "./downloadOrderGrouping";
 
-const TYPE_TO_ACCESS_CONTEXT: Record<string, AccessTagContext> = {
-  Tjeneste: "tjeneste",
-  Tjenestelag: "tjenestelag",
-  Applikasjon: "applikasjon",
-  Datasettserie: "datasettserie",
-};
-
 export function ProductGroup({ product }: { product: GroupedProduct }) {
   const [expanded, setExpanded] = useState(true);
   const detailsId = useId();
-  const accessContext =
-    TYPE_TO_ACCESS_CONTEXT[product.typeTranslated ?? ""] ?? "datasett";
+  // TODO: kan man fjerne denne til fordel for dict?
+  const typeLabel = getProductTypeString(
+    product.hierarchyLevel,
+    useDictionary().productTypes,
+  );
 
   return (
     <Card className={styles.card}>
@@ -49,11 +44,13 @@ export function ProductGroup({ product }: { product: GroupedProduct }) {
           <div className={styles.badgeRow}>
             <AccessStateTag
               accessState={product.accessState}
-              context={accessContext}
+              // TODO: er dette en trygg fallback, det var den som
+              // var før i hvert fall
+              context={product.hierarchyLevel ?? "dataset"}
             />
-            {product.typeTranslated ? (
+            {product.hierarchyLevel ? (
               <Tag data-color="neutral" data-size="sm">
-                {product.organization ?? product.typeTranslated}
+                {product.organization ?? typeLabel}
               </Tag>
             ) : null}
           </div>

@@ -8,12 +8,11 @@ import {
 } from "@navikt/aksel-icons";
 import { useId, useState } from "react";
 import AddToDownloadsButton from "@/app/_components/addToDownloads/AddToDownloadsButton";
-import {
-  AccessStateTag,
-  type AccessTagContext,
-} from "@/components/AccessStateTag/AccessStateTag";
-import { useLocale } from "@/components/I18nProvider";
+import { AccessStateTag } from "@/components/AccessStateTag/AccessStateTag";
+import { useDictionary, useLocale } from "@/components/I18nProvider";
 import { localizedPath } from "@/lib/i18n";
+import { getProductTypeString } from "@/lib/productType";
+import type { HierarchyLevel } from "@/lib/schemas/common";
 import type { DownloadOptions } from "@/lib/schemas/download";
 import { LOCATIONS, trackClick } from "@/posthog/posthog";
 import { DownloadOptionsForm } from "./DownloadOptionsForm";
@@ -24,7 +23,7 @@ export type DownloadSelectionCardProps = {
   uuid: string;
   title: string;
   organization: string | null;
-  typeTranslated: string | null;
+  hierarchyLevel: HierarchyLevel | null;
   accessState: "restricted" | "open" | "protected" | null;
   distributionUrl: string;
   options: DownloadOptions | null;
@@ -36,18 +35,11 @@ export type DownloadSelectionCardProps = {
   defaultExpanded?: boolean;
 };
 
-const TYPE_TO_ACCESS_CONTEXT: Record<string, AccessTagContext> = {
-  Tjeneste: "tjeneste",
-  Tjenestelag: "tjenestelag",
-  Applikasjon: "applikasjon",
-  Datasettserie: "datasettserie",
-};
-
 export function DownloadSelectionCard({
   uuid,
   title,
   organization,
-  typeTranslated,
+  hierarchyLevel,
   accessState,
   distributionUrl,
   options,
@@ -61,9 +53,13 @@ export function DownloadSelectionCard({
   const [expanded, setExpanded] = useState(defaultExpanded);
   const locale = useLocale();
 
+  // TODO: skrive om til å bruke dict
+  const typeLabel = getProductTypeString(
+    hierarchyLevel,
+    useDictionary().productTypes,
+  );
+
   const detailsId = useId();
-  const accessContext =
-    TYPE_TO_ACCESS_CONTEXT[typeTranslated ?? ""] ?? "datasett";
 
   return (
     <Card className={styles.card}>
@@ -84,18 +80,18 @@ export function DownloadSelectionCard({
             )}
           </Button>
           <div className={styles.titleAndTags}>
-            {typeTranslated ? (
+            {hierarchyLevel ? (
               <div className={styles.badgeRow}>
                 <AccessStateTag
                   accessState={accessState}
-                  context={accessContext}
+                  context={hierarchyLevel}
                 />
                 <Tag
                   data-color="neutral"
                   data-size="sm"
                   className={styles.typeTag}
                 >
-                  {organization ?? typeTranslated}
+                  {organization ?? typeLabel}
                 </Tag>
               </div>
             ) : null}

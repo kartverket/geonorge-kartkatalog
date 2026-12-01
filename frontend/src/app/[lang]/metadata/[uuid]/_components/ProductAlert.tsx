@@ -3,6 +3,7 @@
 import { MarkdownText } from "@/components/MarkdownText/MarkdownText";
 import { getProductTypeString } from "@/lib/productType";
 import type { Alerts } from "@/lib/schemas/alerts";
+import type { HierarchyLevel } from "@/lib/schemas/common";
 
 type AlertWithDetailsUrl = Alerts[number] & { detailsUrl: string | null };
 
@@ -24,7 +25,7 @@ export default function ProductAlert({
   hierarchyLevel,
 }: {
   alerts: AlertWithDetailsUrl[];
-  hierarchyLevel: string;
+  hierarchyLevel: HierarchyLevel | null;
 }) {
   const alertsWithNotes = alerts.flatMap((alert) => {
     if (!alert.note) return [];
@@ -44,6 +45,7 @@ export default function ProductAlert({
     return null;
   }
 
+  // TODO: dict for product type string
   const productType =
     getProductTypeString(hierarchyLevel).toLocaleLowerCase("nb-NO");
 

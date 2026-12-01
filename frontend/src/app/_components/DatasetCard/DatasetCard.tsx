@@ -13,10 +13,7 @@ import type { ReactNode } from "react";
 import { useState } from "react";
 import AddToDownloadsButton from "@/app/_components/addToDownloads/AddToDownloadsButton";
 import AddToMapButton from "@/app/_components/addToMap/AddToMapButton";
-import {
-  AccessStateTag,
-  type AccessTagContext,
-} from "@/components/AccessStateTag/AccessStateTag";
+import { AccessStateTag } from "@/components/AccessStateTag/AccessStateTag";
 import { useDictionary, useLocale } from "@/components/I18nProvider";
 import { localizedPath } from "@/lib/i18n";
 import { isAllowedThumbnailUrl } from "@/lib/isAllowedThumbnailUrl";
@@ -32,13 +29,6 @@ export type DatasetCardProps = DatasetCardData & {
   downloadableSeriesMembers?: DownloadItem[] | null;
 };
 
-const TYPE_TO_ACCESS_CONTEXT: Record<string, AccessTagContext> = {
-  Tjeneste: "tjeneste",
-  Tjenestelag: "tjenestelag",
-  Applikasjon: "applikasjon",
-  Datasettserie: "datasettserie",
-};
-
 export function DatasetCard({ viewMode = "grid", ...p }: DatasetCardProps) {
   const [copied, setCopied] = useState(false);
   const dict = useDictionary();
@@ -48,7 +38,7 @@ export function DatasetCard({ viewMode = "grid", ...p }: DatasetCardProps) {
     p.organization ?? getProductTypeString(p.hierarchyLevel, dict.productTypes);
   const analyticsLocation = p.analyticsLocation ?? LOCATIONS.SearchPage;
 
-  const isService = p.typeTranslated === "Tjeneste";
+  const isService = p.hierarchyLevel === "service";
   const isDataset =
     p.hierarchyLevel === "dataset" ||
     (p.hierarchyLevel === "series" && p.seriesType === "series_thematic");
@@ -56,14 +46,11 @@ export function DatasetCard({ viewMode = "grid", ...p }: DatasetCardProps) {
   const canShowMap = !!p.showMapLink && !!p.mapCapabilitiesUrl;
   const canCopy = isService && !!p.getCapabilitiesUrl;
   const applicationUrl =
-    p.typeTranslated === "Applikasjon" ? p.distributionUrl : null;
+    p.hierarchyLevel === "software" ? p.distributionUrl : null;
   const fileDownloadUrl = p.fileDownloadUrl;
   const thumbnailUrl = isAllowedThumbnailUrl(p.thumbnailUrl)
     ? p.thumbnailUrl
     : null;
-
-  const accessContext =
-    TYPE_TO_ACCESS_CONTEXT[p.typeTranslated ?? ""] ?? "datasett";
 
   async function copyUrl() {
     if (!p.getCapabilitiesUrl) return;
@@ -95,11 +82,11 @@ export function DatasetCard({ viewMode = "grid", ...p }: DatasetCardProps) {
           )}
         </div>
         <div className={styles.contentWrapper}>
-          {p.typeTranslated && (
+          {p.hierarchyLevel && (
             <div className={styles.badgeRow}>
               <AccessStateTag
                 accessState={p.accessState}
-                context={accessContext}
+                context={p.hierarchyLevel}
               />
               <Tag
                 data-color="neutral"

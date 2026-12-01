@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { accessState, hierarchyLevel } from "@/lib/schemas/common";
 import { DownloadItemSchema } from "./search";
 
 export const ProductDistributionFormatSchema = z.object({
@@ -64,9 +65,6 @@ export type DistributionGroup = z.infer<typeof DistributionGroupSchema>;
 
 export type Contact = z.infer<typeof ProductMetadataContactSchema>;
 
-const accessState = ["restricted", "open", "protected"] as const;
-export type AccessState = (typeof accessState)[number];
-
 const ValidityPeriodSchema = z.object({
   from: z.string().nullable(),
   to: z.string().nullable(),
@@ -85,7 +83,7 @@ export type ProductBoundingBox = z.infer<typeof BoundingBoxSchema>;
 export const ProductMetadataSchema = z.object({
   title: z.string(),
   organization: z.string().nullable(),
-  hierarchyLevel: z.string(),
+  hierarchyLevel: z.enum(hierarchyLevel).nullable(),
   seriesType: z.string().nullable(),
   accessState: z.enum(accessState).nullable(),
   datePublished: z.string().nullable(),
@@ -232,7 +230,7 @@ export const LinkedDistributionSchema = z.object({
   getCapabilitiesUrl: z.string().nullable(),
   showMapLink: z.boolean(),
   mapCapabilitiesUrl: z.string().nullable(),
-  hierarchyLevel: z.string().nullable(),
+  hierarchyLevel: z.enum(hierarchyLevel).nullable(),
   seriesType: z.string().nullable(),
   accessState: z.enum(accessState).nullable(),
   thematicSeriesDownloadItem: DownloadItemSchema.nullable().default(null),

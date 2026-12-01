@@ -1,6 +1,6 @@
 import Breadcrumbs from "@/app/_components/Breadcrumbs/Breadcrumbs";
 import { AccessStateTag } from "@/components/AccessStateTag/AccessStateTag";
-import type { AccessState } from "@/lib/schemas/product";
+import type { AccessState } from "@/lib/schemas/common";
 import styles from "./ProductHeader.module.css";
 
 export function ProductHeader({
@@ -22,7 +22,7 @@ export function ProductHeader({
         ]}
       />
       <div className={styles.badgeRow}>
-        <AccessStateTag accessState={access} context="tilgang" />
+        <AccessStateTag accessState={access} context="access" />
         {organizations.map((organization) => (
           <span
             key={organization}

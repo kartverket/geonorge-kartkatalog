@@ -1,6 +1,5 @@
 import { z } from "zod";
-
-const accessState = ["restricted", "open", "protected"] as const;
+import { accessState, hierarchyLevel } from "@/lib/schemas/common";
 
 const SearchFacetValueSchema = z.object({
   name: z.string(),
@@ -27,6 +26,7 @@ const SearchResultItemSchema = z.object({
   uuid: z.string(),
   title: z.string(),
   organization: z.string().nullable(),
+  // TODO: kan typeTranslated fjernes?
   typeTranslated: z.string().nullable(),
   thumbnailUrl: z.string().nullable(),
   distributionUrl: z.string().nullable(),
@@ -35,7 +35,7 @@ const SearchResultItemSchema = z.object({
   showMapLink: z.boolean(),
   mapCapabilitiesUrl: z.string().nullable(),
   accessState: z.enum(accessState).nullable(),
-  hierarchyLevel: z.string().nullable(),
+  hierarchyLevel: z.enum(hierarchyLevel).nullable(),
   seriesType: z.string().nullable(),
   downloadableSeriesMembers: z.array(DownloadItemSchema).nullable(),
   thematicSeriesDownloadItem: DownloadItemSchema.nullable().default(null),
