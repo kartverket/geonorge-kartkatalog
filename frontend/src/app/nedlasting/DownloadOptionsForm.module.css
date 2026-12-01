@@ -32,10 +32,6 @@
   min-width: 12rem;
 }
 
-.hiddenTag {
-  visibility: hidden;
-}
-
 .customAreaSummary {
   display: flex;
   align-items: center;
@@ -53,4 +49,10 @@
 
 .addAreaBlockButton {
   align-self: flex-start;
+}
+
+@media (max-width: 800px) {
+  .areaInputButtons {
+    flex-direction: column;
+  }
 }

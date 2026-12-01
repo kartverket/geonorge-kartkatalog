@@ -2,6 +2,7 @@ package no.kartverket.geonorge.kartkatalog
 
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.cio.CIO
+import io.ktor.client.plugins.HttpTimeout
 import io.ktor.http.ContentType
 import io.ktor.openapi.OpenApiInfo
 import io.ktor.server.application.Application
@@ -18,16 +19,18 @@ import no.kartverket.geonorge.kartkatalog.auth.TokenExchangeClient
 import no.kartverket.geonorge.kartkatalog.auth.authRoutes
 import no.kartverket.geonorge.kartkatalog.config.AppConfig
 import no.kartverket.geonorge.kartkatalog.config.GeoIdAuthentication
-import no.kartverket.geonorge.kartkatalog.distribution.DistributionsService
-import no.kartverket.geonorge.kartkatalog.distribution.distributionsRoutes
 import no.kartverket.geonorge.kartkatalog.download.DownloadApiClient
 import no.kartverket.geonorge.kartkatalog.download.DownloadInsightGroupsResolver
 import no.kartverket.geonorge.kartkatalog.download.DownloadService
 import no.kartverket.geonorge.kartkatalog.download.downloadRoutes
 import no.kartverket.geonorge.kartkatalog.integrations.geonetwork.GeonetworkClient
+import no.kartverket.geonorge.kartkatalog.integrations.geonetwork.MetClient
+import no.kartverket.geonorge.kartkatalog.integrations.geonetwork.MetFallbackMetadataRecordSource
 import no.kartverket.geonorge.kartkatalog.integrations.register.RegisterClient
 import no.kartverket.geonorge.kartkatalog.integrations.solr.SolrClient
 import no.kartverket.geonorge.kartkatalog.integrations.vertex.VertexAIClient
+import no.kartverket.geonorge.kartkatalog.legacy.LegacyService
+import no.kartverket.geonorge.kartkatalog.legacy.legacyRoutes
 import no.kartverket.geonorge.kartkatalog.metadata.AreaResolver
 import no.kartverket.geonorge.kartkatalog.metadata.CodeListTranslator
 import no.kartverket.geonorge.kartkatalog.metadata.HvdResolver
@@ -36,27 +39,28 @@ import no.kartverket.geonorge.kartkatalog.metadata.MetadataMapper
 import no.kartverket.geonorge.kartkatalog.metadata.MetadataService
 import no.kartverket.geonorge.kartkatalog.metadata.metadataRoutes
 import no.kartverket.geonorge.kartkatalog.search.HybridSearchQueryBuilder
-import no.kartverket.geonorge.kartkatalog.search.LegacySearchService
 import no.kartverket.geonorge.kartkatalog.search.SearchEngine
 import no.kartverket.geonorge.kartkatalog.search.SearchService
-import no.kartverket.geonorge.kartkatalog.search.legacySearchRoutes
 import no.kartverket.geonorge.kartkatalog.search.searchRoutes
 
 fun Application.configureRouting(
     appConfig: AppConfig,
     authentication: GeoIdAuthentication,
 ) {
-    val httpClient = HttpClient(CIO)
-    val geonetworkClient = GeonetworkClient(httpClient, appConfig.geonetworkBaseUrl)
+    val httpClient = HttpClient(CIO) { install(HttpTimeout) }
+    val recordSource =
+        MetFallbackMetadataRecordSource(
+            primary = GeonetworkClient(httpClient, appConfig.geonetworkBaseUrl),
+            met = MetClient(httpClient, appConfig.metUrl),
+        )
     val registerClient = RegisterClient(httpClient, appConfig.registerBaseUrl)
     val codeListTranslator = CodeListTranslator(registerClient)
     val areaResolver = AreaResolver(registerClient)
     val hvdResolver = HvdResolver(registerClient)
     val metadataMapper = MetadataMapper(codeListTranslator)
-    val metadataService = MetadataService(geonetworkClient, metadataMapper, registerClient)
+    val metadataService = MetadataService(recordSource, metadataMapper, registerClient)
     val solrClient = SolrClient(httpClient, appConfig.solrBaseUrl)
-    val linkedDistributionsService = LinkedDistributionsService(solrClient, geonetworkClient)
-    val distributionsService = DistributionsService(solrClient, geonetworkClient, codeListTranslator)
+    val linkedDistributionsService = LinkedDistributionsService(solrClient, recordSource)
     val embeddingClient =
         appConfig.vertexAIConfig?.let {
             runCatching { VertexAIClient(it) }
@@ -74,8 +78,16 @@ fun Application.configureRouting(
             hybridQueryBuilder = hybridQueryBuilder,
         )
     val searchService = SearchService(searchEngine, areaResolver, hvdResolver)
-    val legacySearchService =
-        LegacySearchService(searchEngine, registerClient, appConfig.publicBaseUrl, appConfig.staticNorgeskartUrl)
+    val legacyService =
+        LegacyService(
+            searchEngine,
+            registerClient,
+            recordSource,
+            solrClient,
+            codeListTranslator,
+            appConfig.publicBaseUrl,
+            appConfig.staticNorgeskartUrl,
+        )
     val downloadApiClient = DownloadApiClient(httpClient, appConfig.allowedDownloadClients)
     val downloadInsightGroupsResolver = DownloadInsightGroupsResolver(registerClient)
     val downloadService = DownloadService(downloadApiClient, downloadInsightGroupsResolver)
@@ -106,13 +118,13 @@ fun Application.configureRouting(
             }
 
             // Copy of the old Kartkatalog search API; never versioned.
-            legacySearchRoutes(legacySearchService)
+            legacyRoutes(legacyService)
         }
 
         apiV1 {
             searchRoutes(searchService)
             metadataRoutes(metadataService, linkedDistributionsService)
-            distributionsRoutes(distributionsService)
+
             downloadRoutes(downloadService, tokenExchangeClient, authentication)
         }
 
@@ -124,7 +136,6 @@ fun Application.configureRouting(
         // Pre-versioning paths, kept until clients have moved to API_V1.
         deprecatedAlias("/api") {
             searchRoutes(searchService)
-            distributionsRoutes(distributionsService)
             downloadRoutes(downloadService, tokenExchangeClient, authentication)
         }
         deprecatedAlias("") {

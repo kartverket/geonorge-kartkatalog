@@ -1,0 +1,10 @@
+.headingGroup {
+  display: grid;
+  gap: var(--ds-size-1);
+}
+
+.helpLink {
+  justify-self: start;
+  text-decoration: underline;
+  color: inherit;
+}

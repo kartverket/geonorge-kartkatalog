@@ -1,6 +1,6 @@
 "use client";
 
-import Markdown from "react-markdown";
+import { MarkdownText } from "@/components/MarkdownText/MarkdownText";
 import { getProductTypeString } from "@/lib/productType";
 import type { Alerts } from "@/lib/schemas/alerts";
 
@@ -58,17 +58,15 @@ export default function ProductAlert({
           return (
             <li key={key}>
               {alert.alertType}
+              {effectiveDate && ` – gjelder fra ${effectiveDate}`}
               {alert.detailsUrl && (
                 <>
                   {" ("}
                   <a href={alert.detailsUrl}>Gå til varsel</a>
-                  {"). "}
+                  {")"}
                 </>
               )}
-              <Markdown components={{ p: ({ children }) => <>{children}</> }}>
-                {note}
-              </Markdown>
-              {effectiveDate && <em> Gjelder fra {effectiveDate}.</em>}
+              <MarkdownText>{note}</MarkdownText>
             </li>
           );
         })}

@@ -23,6 +23,11 @@ data class RegisterCodeListItem(
         codeValue?.takeIf {
             it.isNotBlank()
         } ?: label
+
+    fun matches(value: String): Boolean =
+        effectiveCodeValue.equals(value, ignoreCase = true) ||
+            documentReference.equals(value, ignoreCase = true) ||
+            label.equals(value, ignoreCase = true)
 }
 
 @Serializable

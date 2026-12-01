@@ -10,17 +10,22 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.runBlocking
+import no.kartverket.geonorge.kartkatalog.i18n.Language
+import no.kartverket.geonorge.kartkatalog.integrations.geonetwork.model.BoundingBox
 import no.kartverket.geonorge.kartkatalog.integrations.geonetwork.model.Contact
 import no.kartverket.geonorge.kartkatalog.integrations.geonetwork.model.DistributionFormat
 import no.kartverket.geonorge.kartkatalog.integrations.geonetwork.model.DistributionInfo
 import no.kartverket.geonorge.kartkatalog.integrations.geonetwork.model.Keyword
 import no.kartverket.geonorge.kartkatalog.integrations.geonetwork.model.KeywordGroup
 import no.kartverket.geonorge.kartkatalog.integrations.geonetwork.model.LegalConstraints
+import no.kartverket.geonorge.kartkatalog.integrations.geonetwork.model.MetadataDate
 import no.kartverket.geonorge.kartkatalog.integrations.geonetwork.model.MetadataRecord
 import no.kartverket.geonorge.kartkatalog.integrations.geonetwork.model.OnlineResource
 import no.kartverket.geonorge.kartkatalog.integrations.geonetwork.model.ReferenceSystem
+import no.kartverket.geonorge.kartkatalog.integrations.geonetwork.model.TemporalExtent
 import no.kartverket.geonorge.kartkatalog.integrations.register.RegisterClient
 import no.kartverket.geonorge.kartkatalog.metadata.models.AccessState
+import no.kartverket.geonorge.kartkatalog.metadata.models.ProductValidityPeriod
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -46,6 +51,117 @@ class MetadataMapperTest {
 
             assertEquals(AccessState.OPEN, mapped.accessState)
             assertEquals("Åpne data", mapped.constraints?.accessConstraints)
+        }
+
+    @Test
+    fun `maps english values with per-field norwegian fallback`() =
+        runBlocking {
+            val requestedLanguages = mutableListOf<String?>()
+            val engine =
+                MockEngine { request ->
+                    requestedLanguages += request.url.parameters["lang"]
+                    respond(
+                        content = """{"containeditems": [{"label": "Open licence", "codevalue": "license"}]}""",
+                        headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()),
+                    )
+                }
+            val client = HttpClient(engine) { install(ContentNegotiation) { json() } }
+            val mapper = MetadataMapper(CodeListTranslator(RegisterClient(client, registerBaseUrl)))
+            val record =
+                minimalRecord(
+                    legalConstraints =
+                        LegalConstraints(
+                            otherConstraintsAccess = "åpne data",
+                            otherConstraintsLink = "https://example.com/license",
+                            useLimitations = listOf("Ingen begrensninger"),
+                            englishUseLimitations = listOf("No limitations"),
+                        ),
+                    keywordGroups =
+                        listOf(
+                            KeywordGroup(
+                                type = "place",
+                                keywords = listOf(Keyword("Norge", "Norway"), Keyword("Svalbard")),
+                            ),
+                            KeywordGroup(
+                                type = "theme",
+                                thesaurusHref = "https://register.geonorge.no/metadata-kodelister/samarbeid-og-lover",
+                                keywords = listOf(Keyword("Det offentlige kartgrunnlaget"), Keyword("geodataloven")),
+                            ),
+                            KeywordGroup(
+                                type = "theme",
+                                thesaurus = "Spatial scope",
+                                keywords = listOf(Keyword("Local")),
+                            ),
+                        ),
+                ).copy(
+                    englishTitle = "Test dataset EN",
+                    abstract = "Sammendrag",
+                    englishAbstract = "Summary",
+                    purpose = "Formål",
+                    metadataContact =
+                        Contact(role = "pointOfContact", organization = "Kartverket", organizationEnglish = "NMA"),
+                    resourceLanguages = listOf("nob"),
+                )
+
+            val english = mapper.toProductMetadata(record, Language.EN)
+
+            assertEquals("Test dataset EN", english.title)
+            assertEquals("NMA", english.organization)
+            assertEquals("Summary", english.abstractText)
+            assertEquals("Formål", english.purpose)
+            assertEquals(listOf("Norway", "Svalbard"), english.geographicAreas)
+            assertEquals("Local", english.spatialScope)
+            assertEquals("Local DOK dataset", english.dokStatus)
+            assertEquals("Norwegian Bokmål", english.datasetLanguage)
+            assertEquals(listOf("NSDI data", "Geodata Act"), english.collaborationAndLaws)
+            assertEquals("Open data", english.constraints?.accessConstraints)
+            assertEquals("Open licence", english.constraints?.useConstraints)
+            assertEquals(listOf("No limitations"), english.constraints?.useLimitations)
+            assertEquals(listOf("en"), requestedLanguages.distinct())
+
+            val norwegian = mapper.toProductMetadata(record)
+
+            assertEquals("Test dataset", norwegian.title)
+            assertEquals(listOf("Norge", "Svalbard"), norwegian.geographicAreas)
+            assertEquals("Lokal", norwegian.spatialScope)
+            assertEquals("Lokalt DOK-datasett", norwegian.dokStatus)
+            assertEquals("Åpne data", norwegian.constraints?.accessConstraints)
+            assertEquals(listOf("Ingen begrensninger"), norwegian.constraints?.useLimitations)
+        }
+
+    @Test
+    fun `maps time and place parameters`() =
+        runBlocking {
+            val mapper = MetadataMapper(createTranslator(responseContent = """{"containeditems": []}"""))
+            val record =
+                minimalRecord(
+                    keywordGroups =
+                        listOf(
+                            KeywordGroup(
+                                type = "place",
+                                keywords = listOf(Keyword(value = "Norge"), Keyword(value = "Svalbard")),
+                            ),
+                        ),
+                ).copy(
+                    dates =
+                        listOf(
+                            MetadataDate(date = "2015-02-16", type = "publication"),
+                            MetadataDate(date = "2020-01-01", type = "revision"),
+                        ),
+                    temporalExtents = listOf(TemporalExtent(begin = "2010-01-01", end = "unknown")),
+                    boundingBox = BoundingBox(4.0, 31.0, 57.0, 71.0),
+                    cloudCoverPercentage = 0.0,
+                )
+
+            val mapped = mapper.toProductMetadata(record)
+
+            assertEquals("2015-02-16", mapped.datePublished)
+            assertEquals("2020-01-01", mapped.dateUpdated)
+            assertEquals("2024-01-01", mapped.dateMetadataUpdated)
+            assertEquals(ProductValidityPeriod(from = "2010-01-01", to = null), mapped.validityPeriod)
+            assertEquals(listOf("Norge", "Svalbard"), mapped.geographicAreas)
+            assertEquals(71.0, mapped.boundingBox?.northBoundLatitude)
+            assertEquals(0.0, mapped.cloudCoverPercentage)
         }
 
     @Test
@@ -205,6 +321,35 @@ class MetadataMapperTest {
             assertEquals("EUREF89 UTM33", mapped[0].title)
             assertEquals(null, mapped[1].title)
             assertEquals("EPSG:9999", mapped[1].code)
+        }
+
+    @Test
+    fun `maps collaboration keywords to labels and product tags`() =
+        runBlocking {
+            val mapper = MetadataMapper(createTranslator(responseContent = """{"containeditems": []}"""))
+            val record =
+                minimalRecord(
+                    keywordGroups =
+                        listOf(
+                            KeywordGroup(
+                                thesaurusHref = "https://register.geonorge.no/metadata-kodelister/samarbeid-og-lover",
+                                keywords =
+                                    listOf(
+                                        Keyword(value = "arealplanerPBL"),
+                                        Keyword(value = "Økologisk grunnkart"),
+                                        Keyword(value = "Ukjent samarbeid"),
+                                    ),
+                            ),
+                        ),
+                )
+
+            val mapped = mapper.toProductMetadata(record)
+
+            assertEquals(
+                listOf("Arealplaner underlagt PBL", "Økologisk grunnkart", "Ukjent samarbeid"),
+                mapped.collaborationAndLaws,
+            )
+            assertEquals(listOf("Økologisk grunnkart"), mapped.nationalInitiatives)
         }
 
     private fun minimalRecord(

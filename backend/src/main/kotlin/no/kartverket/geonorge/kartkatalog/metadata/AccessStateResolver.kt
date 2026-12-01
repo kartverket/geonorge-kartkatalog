@@ -1,5 +1,7 @@
 package no.kartverket.geonorge.kartkatalog.metadata
 
+import no.kartverket.geonorge.kartkatalog.i18n.Labels
+import no.kartverket.geonorge.kartkatalog.i18n.Language
 import no.kartverket.geonorge.kartkatalog.integrations.geonetwork.model.MetadataRecord
 import no.kartverket.geonorge.kartkatalog.metadata.models.AccessState
 
@@ -44,3 +46,14 @@ private fun containsAny(
     val normalized = value.lowercase()
     return searchTerms.any { term -> normalized.contains(term.lowercase()) }
 }
+
+fun describeAccessConstraints(
+    recordAccessConstraints: String?,
+    accessState: AccessState?,
+    language: Language = Language.DEFAULT,
+): String =
+    when {
+        accessState == AccessState.OPEN -> Labels.openData[language]
+        accessState == AccessState.RESTRICTED -> Labels.norwayDigitalRestricted[language]
+        else -> recordAccessConstraints ?: "-"
+    }

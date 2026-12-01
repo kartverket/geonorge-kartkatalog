@@ -9,95 +9,43 @@ import io.ktor.http.Parameters
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.Json
+import no.kartverket.geonorge.kartkatalog.i18n.Language
 import no.kartverket.geonorge.kartkatalog.metrics.observeUpstream
 
 class SolrClient(
     private val httpClient: HttpClient,
     private val baseUrl: String,
 ) {
-    private val metadataPath = "solr/metadata/select"
-    private val metadataAllPath = "solr/metadata_all/select"
-    private val metadataAllEnglishPath = "solr/metadata_all_en/select"
-    private val servicesPath = "solr/services/select"
-    private val applicationPath = "solr/applications/select"
-
     private val json = Json { ignoreUnknownKeys = true }
 
-    suspend fun getMetadataByUuid(uuid: String): SolrResponse {
-        val query = buildMetadataSolrQuery(uuid)
-
-        val metadataResult = querySolr(metadataPath, query)
-
-        if (metadataResult.response.docs.isNotEmpty()) return metadataResult
-
-        val servicesResult = querySolr(servicesPath, query)
-
-        if (servicesResult.response.docs.isNotEmpty()) return servicesResult
-
-        return querySolr(applicationPath, query)
-    }
+    suspend fun getMetadataByUuid(
+        uuid: String,
+        language: Language = Language.DEFAULT,
+    ): SolrDocument? =
+        search(SolrCore.metadataAll(language), SolrQueries.metadataByUuid(uuid)).response.docs.firstOrNull()
 
     suspend fun getMetadataByUuids(uuids: List<String>): List<SolrDocument> {
         val distinctUuids = uuids.distinct()
         if (distinctUuids.isEmpty()) return emptyList()
 
-        val found = mutableMapOf<String, SolrDocument>()
-        for (path in listOf(metadataPath, servicesPath, applicationPath)) {
-            val remaining = distinctUuids.filterNot { it in found }
-            if (remaining.isEmpty()) break
-            querySolr(path, buildMetadataSolrQuery(remaining)).response.docs.forEach { found[it.uuid] = it }
-        }
-        return found.values.toList()
+        return search(SolrCore.METADATA_ALL, SolrQueries.metadataByUuids(distinctUuids)).response.docs
     }
 
-    suspend fun searchApplicationsForDataset(uuid: String): List<SolrDocument> {
-        val query =
-            MetadataSolrQuery(
-                q = "applicationdataset:${escapeSolrSpecialChars(uuid)}*",
-                fl = "uuid,title,distribution_protocol",
-                rows = 100,
-                wt = "json",
-            )
+    /**
+     * Applikasjoner som peker på datasettet [datasetUuid]. Bruker [SolrCore.applications], se
+     * [SolrQueries.applicationsForDataset]. [language] avgjør kun språket på tittelen i treffene.
+     */
+    suspend fun searchApplicationsForDataset(
+        datasetUuid: String,
+        language: Language = Language.DEFAULT,
+    ): List<SolrDocument> =
+        search(SolrCore.applications(language), SolrQueries.applicationsForDataset(datasetUuid)).response.docs
 
-        return querySolr(applicationPath, query).response.docs
-    }
-
-    suspend fun searchMetadata(query: MetadataSolrQuery): SolrResponse = querySolr(metadataPath, query)
-
-    suspend fun getMetadataAllByUuid(uuid: String): SolrDocument? =
-        querySolr(
-            metadataAllPath,
-            MetadataSolrQuery(q = "uuid:\"${escapeSolrSpecialChars(uuid)}\"", fl = METADATA_ALL_ITEM_FL, rows = 1),
-        ).response.docs
-            .firstOrNull()
-
-    suspend fun findUuidByDatasetName(
-        datasetName: String,
-        excludeUuid: String,
-    ): String? =
-        querySolr(
-            metadataPath,
-            MetadataSolrQuery(
-                q =
-                    "resourceReferenceCodeName:\"${escapeSolrSpecialChars(datasetName)}\"" +
-                        " AND -uuid:\"${escapeSolrSpecialChars(excludeUuid)}\"",
-                fl = "uuid",
-                rows = 1,
-            ),
-        ).response.docs
-            .firstOrNull()
-            ?.uuid
-
-    suspend fun searchMetadataAll(
+    /** Kjører [query] mot [core]. Faste spørringer finnes i [SolrQueries]. */
+    suspend fun search(
+        core: SolrCore,
         query: MetadataSolrQuery,
-        english: Boolean = false,
-    ): SolrResponse = querySolr(if (english) metadataAllEnglishPath else metadataAllPath, query)
-
-    private suspend fun querySolr(
-        path: String,
-        query: MetadataSolrQuery,
-    ): SolrResponse =
-        observeUpstream("solr", path.removePrefix("solr/").removeSuffix("/select")) { executeQuery(path, query) }
+    ): SolrResponse = observeUpstream("solr", core.coreName) { executeQuery(core.path, query) }
 
     private suspend fun executeQuery(
         path: String,
@@ -124,60 +72,6 @@ class SolrClient(
             throw SolrException("Failed to parse Solr response from $path (q=${query.q})", e)
         }
     }
-
-    private fun buildMetadataSolrQuery(uuid: String): MetadataSolrQuery =
-        MetadataSolrQuery(
-            q = "uuid:${escapeSolrSpecialChars(uuid)}",
-            fl = METADATA_FL,
-            rows = 1,
-            wt = "json",
-        )
-
-    private fun buildMetadataSolrQuery(uuids: List<String>): MetadataSolrQuery =
-        MetadataSolrQuery(
-            q = "uuid:(${uuids.joinToString(" OR ") { escapeSolrSpecialChars(it) }})",
-            fl = METADATA_FL,
-            rows = uuids.size,
-            wt = "json",
-        )
-
-    fun parseDatasetServices(datasetService: List<String>?): List<RelatedServiceReference> =
-        datasetService.orEmpty().mapNotNull { entry ->
-            val parts = entry.split("|")
-            val uuid =
-                parts.getOrNull(DatasetServiceProperties.UUID.index)?.takeIf { it.isNotBlank() }
-                    ?: return@mapNotNull null
-            RelatedServiceReference(
-                uuid = uuid,
-                name = parts.getOrNull(DatasetServiceProperties.NAME.index),
-                organizationName = parts.getOrNull(DatasetServiceProperties.ORGANIZATION_NAME.index),
-                protocol =
-                    parts.getOrNull(DatasetServiceProperties.PROTOCOL.index),
-                distributionUrl = parts.getOrNull(DatasetServiceProperties.DISTRIBUTION_URL.index),
-                accessIsOpendata =
-                    parts
-                        .getOrNull(DatasetServiceProperties.ACCESS_IS_OPENDATA.index)
-                        ?.lowercase()
-                        ?.toBooleanStrictOrNull() ?: false,
-                accessIsRestricted =
-                    parts
-                        .getOrNull(DatasetServiceProperties.ACCESS_IS_RESTRICTED.index)
-                        ?.lowercase()
-                        ?.toBooleanStrictOrNull() ?: false,
-            )
-        }
-}
-
-private enum class DatasetServiceProperties(
-    val index: Int,
-) {
-    UUID(0),
-    NAME(1),
-    ORGANIZATION_NAME(4),
-    PROTOCOL(6),
-    DISTRIBUTION_URL(7),
-    ACCESS_IS_OPENDATA(14),
-    ACCESS_IS_RESTRICTED(15),
 }
 
 data class MetadataSolrQuery(
@@ -211,26 +105,6 @@ data class MetadataSolrQuery(
             append("wt", wt)
         }
 }
-
-private const val METADATA_ALL_ITEM_FL =
-    "uuid,title,abstract,purpose,type,theme,organization,organization_seo_lowercase,placegroups," +
-        "organizationgroup,topic_category,organization_logo_url,thumbnail_url,distribution_url," +
-        "distribution_protocol,distribution_name,product_page_url,date_published,date_updated," +
-        "nationalinitiative,score,ServiceDistributionProtocolForDataset,ServiceDistributionUrlForDataset," +
-        "ServiceDistributionNameForDataset,DistributionProtocols,legend_description_url,product_sheet_url," +
-        "product_specification_url,area,datasetservice,popularMetadata,bundle,servicelayers,accessconstraint," +
-        "servicedataset,otherconstraintsaccess,dataaccess,ServiceDistributionUuidForDataset," +
-        "ServiceDistributionAccessConstraint,parentidentifier"
-
-private val METADATA_FL =
-    "uuid,title,abstract,purpose,type,theme,organization,organizations,organization_seo_lowercase,placegroups," +
-        "organizationgroup,topic_category,organization_logo_url,thumbnail_url,distribution_url," +
-        "distribution_protocol,distribution_name,product_page_url,date_published,date_updated,nationalinitiative," +
-        "score,ServiceDistributionProtocolForDataset,ServiceDistributionUrlForDataset," +
-        "ServiceDistributionNameForDataset,DistributionProtocols,legend_description_url,product_sheet_url," +
-        "product_specification_url,area,datasetservice,popularMetadata,bundle,servicelayers,accessconstraint," +
-        "servicedataset,applicationdataset,otherconstraintsaccess,dataaccess,ServiceDistributionUuidForDataset," +
-        "ServiceDistributionAccessConstraint,parentidentifier,serie,seriedatasets,distributions"
 
 class SolrException(
     message: String,

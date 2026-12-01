@@ -8,11 +8,10 @@ import {
   Input,
   Label,
   Paragraph,
-  Tag,
   ValidationMessage,
 } from "@kv-designsystem/react";
-import { ArrowLeftIcon, ArrowRightIcon, TrashIcon } from "@navikt/aksel-icons";
-import Link from "next/link";
+import { ArrowRightIcon, TrashIcon } from "@navikt/aksel-icons";
+import { useRouter } from "next/navigation";
 import { type SubmitEventHandler, useEffect, useRef, useState } from "react";
 import { clearDownloads } from "@/app/_components/addToDownloads/downloadStorage";
 import { useSelectedDownloadUuids } from "@/app/_components/addToDownloads/useDownloads";
@@ -27,17 +26,18 @@ import {
 } from "@/app/nedlasting/downloadUtils";
 import { MultiSuggestion } from "@/app/nedlasting/MultiSuggestion";
 import { useAuthInfo } from "@/components/AuthProvider";
+import { ConfirmDialog } from "@/components/ConfirmDialog/ConfirmDialog";
 import {
   type DownloadInsightGroups,
   DownloadOrderEmailSchema,
 } from "@/lib/schemas/download";
 import { LOCATIONS, trackClick, trackEvent } from "@/posthog/posthog";
-import { ConfirmDialog } from "./ConfirmDialog";
 import { DownloadOrderSummary } from "./DownloadOrderSummary";
 import styles from "./DownloadPageContent.module.css";
 import { DownloadSelectionList } from "./DownloadSelectionList";
 import { type DownloadStep, DownloadStepper } from "./DownloadStepper";
 import { OverwriteConfirmDialog } from "./OverwriteConfirmDialog";
+import { RequiredTag } from "./RequiredTag";
 import { SingleSuggestion } from "./SingleSuggestion";
 import { useDownloadCards } from "./useDownloadCards";
 import { useDownloadOptionsForCards } from "./useDownloadOptionsForCards";
@@ -103,8 +103,8 @@ export function DownloadPageContentClient({
   const [pendingBulkSelection, setPendingBulkSelection] =
     useState<DownloadSelection | null>(null);
   const [showRemoveAllConfirm, setShowRemoveAllConfirm] = useState(false);
-  const [showStartNewOrderConfirm, setShowStartNewOrderConfirm] =
-    useState(false);
+  const [showFinishConfirm, setShowFinishConfirm] = useState(false);
+  const router = useRouter();
 
   function handleSelectionChange(uuid: string, selection: DownloadSelection) {
     setSelections((current) => ({ ...current, [uuid]: selection }));
@@ -288,16 +288,6 @@ export function DownloadPageContentClient({
     });
   };
 
-  function handleStartNewOrder() {
-    clearDownloads();
-    setSelections({});
-    setUsageGroup("");
-    setUsagePurpose([]);
-    setEmail("");
-    setOrderEmailProvided(false);
-    setStep("bestilling");
-    setShowStartNewOrderConfirm(false);
-  }
   const hasProcessingFiles = Boolean(
     orderResult?.orders.some(
       (order) =>
@@ -309,6 +299,9 @@ export function DownloadPageContentClient({
     ),
   );
 
+  // Kurven tømmes når bestillingen delvis lykkes, så på nedlastingssteget
+  // må navnene hentes fra det som ble bestilt
+  const cardsInOrder = step === "last-ned" ? orderedCards : cards;
   const failedOrderMessages =
     orderResult?.orders
       .filter((order) => order.status === "failed")
@@ -320,10 +313,11 @@ export function DownloadPageContentClient({
           Kunne ikke bestille{" "}
           {order.metadataUuids
             .map(
-              (uuid) => cards.find((card) => card.uuid === uuid)?.title ?? uuid,
+              (uuid) =>
+                cardsInOrder.find((card) => card.uuid === uuid)?.title ?? uuid,
             )
             .join(", ")}
-          : {order.message ?? "Ukjent feil"}. Du kan prøve på nytt.
+          : {order.message ?? "Ukjent feil."}
         </Paragraph>
       )) ?? [];
 
@@ -353,12 +347,19 @@ export function DownloadPageContentClient({
         onCancelAction={() => setShowRemoveAllConfirm(false)}
       />
       <ConfirmDialog
-        open={showStartNewOrderConfirm}
-        heading="Er du sikker?"
-        description="Dette tømmer kurven og alle valgene dine, og du blir sendt til en tom bestillingsside. Dette kan ikke angres."
-        confirmLabel="Ja, start ny bestilling"
-        onConfirmAction={handleStartNewOrder}
-        onCancelAction={() => setShowStartNewOrderConfirm(false)}
+        open={showFinishConfirm}
+        heading="Tøm nedlastingssiden og gå til Kartkatalogen"
+        description="Lenkene til filene på denne siden blir borte. Last ned det du trenger før du går videre."
+        confirmLabel="Ja, gå til Kartkatalogen"
+        onConfirmAction={() => {
+          // Siden beholder tilstanden når man navigerer bort og tilbake
+          // (cacheComponents), så den må nullstilles før vi går
+          setShowFinishConfirm(false);
+          setStep("bestilling");
+          resetOrder();
+          router.push("/");
+        }}
+        onCancelAction={() => setShowFinishConfirm(false)}
       />
 
       {step === "bestilling" ? (
@@ -391,16 +392,9 @@ export function DownloadPageContentClient({
                 <form onSubmit={handleSubmit}>
                   <div className={styles.userInputs}>
                     <Field>
-                      <Label className={styles.labelRow}>
+                      <Label>
                         Brukergruppe
-                        <Tag
-                          data-color="warning"
-                          className={
-                            usageGroup !== "" ? styles.hiddenTag : undefined
-                          }
-                        >
-                          Må fylles ut
-                        </Tag>
+                        <RequiredTag hidden={usageGroup !== ""} />
                       </Label>
                       <SingleSuggestion
                         selectedValue={usageGroup || null}
@@ -416,18 +410,9 @@ export function DownloadPageContentClient({
                       />
                     </Field>
                     <Field>
-                      <Label className={styles.labelRow}>
+                      <Label>
                         Formål
-                        <Tag
-                          data-color="warning"
-                          className={
-                            usagePurpose.length > 0
-                              ? styles.hiddenTag
-                              : undefined
-                          }
-                        >
-                          Må fylles ut
-                        </Tag>
+                        <RequiredTag hidden={usagePurpose.length > 0} />
                       </Label>
                       <MultiSuggestion
                         selectedValues={usagePurpose}
@@ -447,16 +432,9 @@ export function DownloadPageContentClient({
                   {requiresEmail ? (
                     <div className={styles.userInputs}>
                       <Field>
-                        <Label className={styles.labelRow}>
+                        <Label>
                           E-post
-                          <Tag
-                            data-color="warning"
-                            className={
-                              isValidEmail ? styles.hiddenTag : undefined
-                            }
-                          >
-                            Må fylles ut
-                          </Tag>
+                          <RequiredTag hidden={isValidEmail} />
                         </Label>
                         <Field.Description>
                           {cards.length > 1
@@ -542,16 +520,10 @@ export function DownloadPageContentClient({
             <div className={styles.finishButtonContainer}>
               <Button
                 type="button"
-                variant="secondary"
-                onClick={() => setShowStartNewOrderConfirm(true)}
+                variant="primary"
+                onClick={() => setShowFinishConfirm(true)}
               >
-                <ArrowLeftIcon aria-hidden />
-                Opprett en ny bestilling
-              </Button>
-              <Button type="button" variant="primary" asChild>
-                <Link href="/" className={styles.finishLink}>
-                  Avslutt og gå til kartkatalogen
-                </Link>
+                Avslutt og gå til kartkatalogen
               </Button>
             </div>
           </section>

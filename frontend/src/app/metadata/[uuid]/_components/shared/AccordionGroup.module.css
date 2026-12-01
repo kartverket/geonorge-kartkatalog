@@ -1,0 +1,33 @@
+.accordionGroup {
+  border: 1px solid var(--ds-color-neutral-border-subtle);
+  border-radius: var(--ds-border-radius-lg);
+  overflow: hidden;
+}
+
+.accordionGroup :global(.ds-details) {
+  border: none;
+  border-bottom: 1px solid var(--ds-color-neutral-border-subtle);
+}
+
+.accordionGroup :global(.ds-details:last-child) {
+  border-bottom: none;
+}
+
+.accordionGroup :global(.ds-details[open] summary) {
+  border-bottom: 1px solid var(--ds-color-neutral-border-subtle);
+}
+
+/* Tekst inne i trekkspillene. Egen klasse i stedet for alle <p>, så
+   avsnitt inne i markdown-tekst ikke får ekstra marg */
+.detailText {
+  display: grid;
+  gap: var(--ds-size-4);
+  margin: var(--ds-size-8);
+}
+
+@media (max-width: 800px) {
+  /* Reduser margin  */
+  .detailText {
+    margin: var(--ds-size-5) var(--ds-size-2);
+  }
+}

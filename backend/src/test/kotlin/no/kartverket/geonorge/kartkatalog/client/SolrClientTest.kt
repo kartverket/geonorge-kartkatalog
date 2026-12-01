@@ -14,12 +14,13 @@ import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
 import no.kartverket.geonorge.kartkatalog.integrations.solr.SolrClient
+import no.kartverket.geonorge.kartkatalog.integrations.solr.SolrDocument
 import no.kartverket.geonorge.kartkatalog.integrations.solr.SolrException
-import no.kartverket.geonorge.kartkatalog.integrations.solr.SolrResponse
 import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNotNull
 
 class SolrClientTest {
     private val minimalSolrResponse =
@@ -61,14 +62,12 @@ class SolrClientTest {
             try {
                 val response = solrClient.getMetadataByUuid(uuid)
 
-                assertEquals(1, response.response.numFound)
+                assertNotNull(response)
                 assertEquals(
                     "test-uuid",
-                    response.response.docs
-                        .first()
-                        .uuid,
+                    response.uuid,
                 )
-                assertEquals("/solr/metadata/select", capturedPath)
+                assertEquals("/solr/metadata_all/select", capturedPath)
                 assertEquals("https", capturedProtocol)
             } finally {
                 httpClient.close()
@@ -98,7 +97,7 @@ class SolrClientTest {
                 client.searchApplicationsForDataset("no.met:dataset/1")
             }
             assertEquals(
-                listOf("""uuid:no.met\:dataset\/1""", """applicationdataset:no.met\:dataset\/1*"""),
+                listOf("""uuid:"no.met\:dataset\/1"""", """applicationdataset:no.met\:dataset\/1*"""),
                 queries,
             )
             assertEquals("uuid,title,distribution_protocol", fields.last())
@@ -143,97 +142,12 @@ class SolrClientTest {
             val solrClient = SolrClient(httpClient, solrBaseUrl)
 
             httpClient.use { _ ->
-                val response: SolrResponse = solrClient.getMetadataByUuid(uuid)
-                assertEquals(1, response.response.numFound)
+                val response: SolrDocument? = solrClient.getMetadataByUuid(uuid)
+                assertNotNull(response)
                 assertEquals(
                     "test-uuid",
-                    response.response.docs
-                        .first()
-                        .uuid,
+                    response.uuid,
                 )
-            }
-        }
-
-    @Test
-    fun `falls back to services core when metadata core is empty`() =
-        runBlocking {
-            val requestedPaths = mutableListOf<String>()
-            val engine =
-                MockEngine { request ->
-                    requestedPaths.add(request.url.encodedPath)
-                    val content =
-                        if (request.url.encodedPath == "/solr/services/select") {
-                            minimalSolrResponse
-                        } else {
-                            emptySolrResponse
-                        }
-                    respond(
-                        content = content,
-                        status = HttpStatusCode.OK,
-                        headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()),
-                    )
-                }
-            val httpClient = HttpClient(engine) { install(ContentNegotiation) { json() } }
-            val solrClient = SolrClient(httpClient, solrBaseUrl)
-
-            httpClient.use {
-                val response = solrClient.getMetadataByUuid(UUID.randomUUID().toString())
-                assertEquals(1, response.response.numFound)
-                assertEquals(listOf("/solr/metadata/select", "/solr/services/select"), requestedPaths)
-            }
-        }
-
-    @Test
-    fun `falls back to applications core when metadata and services are both empty`() =
-        runBlocking {
-            val requestedPaths = mutableListOf<String>()
-            val engine =
-                MockEngine { request ->
-                    requestedPaths.add(request.url.encodedPath)
-                    val content =
-                        if (request.url.encodedPath == "/solr/applications/select") {
-                            minimalSolrResponse
-                        } else {
-                            emptySolrResponse
-                        }
-                    respond(
-                        content = content,
-                        status = HttpStatusCode.OK,
-                        headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()),
-                    )
-                }
-            val httpClient = HttpClient(engine) { install(ContentNegotiation) { json() } }
-            val solrClient = SolrClient(httpClient, solrBaseUrl)
-
-            httpClient.use {
-                val response = solrClient.getMetadataByUuid(UUID.randomUUID().toString())
-                assertEquals(1, response.response.numFound)
-                assertEquals(
-                    listOf("/solr/metadata/select", "/solr/services/select", "/solr/applications/select"),
-                    requestedPaths,
-                )
-            }
-        }
-
-    @Test
-    fun `does not query further cores once a result is found`() =
-        runBlocking {
-            val requestedPaths = mutableListOf<String>()
-            val engine =
-                MockEngine { request ->
-                    requestedPaths.add(request.url.encodedPath)
-                    respond(
-                        content = minimalSolrResponse,
-                        status = HttpStatusCode.OK,
-                        headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()),
-                    )
-                }
-            val httpClient = HttpClient(engine) { install(ContentNegotiation) { json() } }
-            val solrClient = SolrClient(httpClient, solrBaseUrl)
-
-            httpClient.use {
-                solrClient.getMetadataByUuid(UUID.randomUUID().toString())
-                assertEquals(listOf("/solr/metadata/select"), requestedPaths)
             }
         }
 
@@ -276,40 +190,4 @@ class SolrClientTest {
                 }
             }
         }
-
-    @Test
-    fun `parse related service good`() {
-        val engine = MockEngine { respond(content = "", status = HttpStatusCode.InternalServerError) }
-        val httpClient = HttpClient(engine) { install(ContentNegotiation) { json() } }
-        val solrClient = SolrClient(httpClient, solrBaseUrl)
-        val rightUuid = UUID.randomUUID().toString()
-        val serviceName = "Administrative enheter - historiske data 1997"
-        val protocol = "GEONORGE:DOWNLOAD"
-        val distUri = "https://nedlasting.geonorge.no/api/capabilities/"
-        val isOpen = true
-        val isClose = false
-
-        val datasetSerivceString =
-            "$rightUuid|" +
-                "$serviceName|" +
-                "${UUID.randomUUID()}|" +
-                "dataset|" +
-                "Kartverket||" +
-                "$protocol|" + "" +
-                "$distUri|" +
-                "Basis geodata|" +
-                "https://register.dev.geonorge.no/data/organizations/971040238_Kartverket_liten.png|" +
-                "https://editor.geonorge.no/thumbnails/${UUID.randomUUID()}_medium_adm1het.png|" +
-                "no restrictions|http://inspire.ec.europa.eu||$isOpen|$isClose"
-        val parsedServiceDetails = solrClient.parseDatasetServices(listOf(datasetSerivceString))
-
-        assertEquals(1, parsedServiceDetails.size)
-        val parsedService = parsedServiceDetails[0]
-        assertEquals(rightUuid, parsedService.uuid)
-        assertEquals(serviceName, parsedService.name)
-        assertEquals(protocol, parsedService.protocol)
-        assertEquals(distUri, parsedService.distributionUrl)
-        assertEquals(isOpen, parsedService.accessIsOpendata)
-        assertEquals(isClose, parsedService.accessIsRestricted)
-    }
 }

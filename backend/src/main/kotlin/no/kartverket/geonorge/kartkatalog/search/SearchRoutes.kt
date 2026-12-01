@@ -1,9 +1,10 @@
 package no.kartverket.geonorge.kartkatalog.search
 
-import io.ktor.http.HttpHeaders
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
 import io.ktor.server.routing.route
+import no.kartverket.geonorge.kartkatalog.i18n.applyLanguageHeaders
+import no.kartverket.geonorge.kartkatalog.i18n.resolveLanguage
 import no.kartverket.geonorge.kartkatalog.tagArea
 
 fun Route.searchRoutes(searchService: SearchService) {
@@ -22,9 +23,9 @@ fun Route.searchRoutes(searchService: SearchService) {
          * Query: facets[0]name [String] Facet field for indexed facet 0. Increment the index for each additional facet.
          * Query: facets[0]value [String] Facet value for indexed facet 0. Increment the index for each additional facet.
          * Query: mediatype [String] Select csv or a CSV media type; overrides Accept.
-         * Query: lang [String] CSV response language, en or Norwegian (no, nb, nn). JSON always uses Norwegian.
-         * Header: Accept-Language [String] CSV language preference used when neither lang nor _culture selects a supported language.
-         * Cookie: _culture [String] Remembered CSV response language, used when lang does not select a supported language.
+         * Query: lang [String] Response language, en or Norwegian (no, nb, nn). English searches the English index and translates labels; missing English values fall back to Norwegian.
+         * Header: Accept-Language [String] Language preference used when neither lang nor _culture selects a supported language.
+         * Cookie: _culture [String] Remembered response language, used when lang does not select a supported language. Set when lang is supplied or no cookie exists.
          * Header: Accept [String] Request text/csv or application/csv to receive a CSV export.
          * Response: 200 text/csv [String] Search results as CSV.
          * Response: 200 application/json [SearchResponse] Search results as JSON, or CSV when requested.
@@ -40,17 +41,14 @@ fun Route.searchRoutes(searchService: SearchService) {
                     listHidden = call.request.queryParameters["listhidden"]?.toBooleanStrictOrNull() ?: false,
                     facets = call.request.queryParameters.toFacetInputs(),
                 )
+            // resolveSearchCsvContentType sets Vary for Accept, Accept-Language and Cookie.
             val csvContentType = call.resolveSearchCsvContentType()
+            val language = call.resolveLanguage()
+            call.applyLanguageHeaders(language)
             if (csvContentType != null) {
-                val language = call.resolveSearchLanguage()
-                call.response.headers.append(HttpHeaders.ContentLanguage, language)
-                call.respondSearchCsv(
-                    searchService.searchHits(request, language == "en"),
-                    language,
-                    csvContentType,
-                )
+                call.respondSearchCsv(searchService.searchHits(request, language), language, csvContentType)
             } else {
-                call.respondSearchJson(searchService.search(request))
+                call.respondSearchJson(searchService.search(request, language))
             }
         }
     }

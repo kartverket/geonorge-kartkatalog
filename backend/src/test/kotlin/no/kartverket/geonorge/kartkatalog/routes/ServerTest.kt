@@ -116,6 +116,8 @@ class ServerTest {
                     "/api/datasets-simple/(method:GET)",
                     "/api/datasets-namespace/(method:GET)",
                     "/api/metadata/{uuid}/(method:GET)",
+                    "/api/getdata/{uuid}/(method:GET)",
+                    "/api/distributions/{uuid}/(method:GET)",
                     "/api/valid-dataset-name/(method:GET)",
                 )
             val stray =
@@ -157,10 +159,8 @@ class ServerTest {
 
             assertEquals(listOf("Search (v1)"), tags("/api/v1/search"))
             assertEquals(listOf("Metadata (v1)"), tags("/api/v1/metadata/{uuid}"))
-            assertEquals(listOf("Distributions (v1)"), tags("/api/v1/distributions/{uuid}"))
             assertEquals(listOf("Search (deprecated)"), tags("/api/search"))
             assertEquals(listOf("Metadata (deprecated)"), tags("/metadata/{uuid}"))
-            assertEquals(listOf("Distributions (deprecated)"), tags("/api/distributions/{uuid}"))
 
             // Only the deprecated aliases carry OpenAPI's `deprecated: true`; every documented path outside API_V1 is one,
             // apart from the routes the test OIDC provider registers under /oidc/.
@@ -177,24 +177,6 @@ class ServerTest {
                 emptyList(),
                 deprecatedFlags.filter { (path, deprecated) -> deprecated == path.startsWith("$API_V1/") },
                 "Paths with the wrong OpenAPI deprecated flag",
-            )
-
-            val summary =
-                paths
-                    .getValue("/api/v1/distributions/{uuid}")
-                    .jsonObject
-                    .getValue("get")
-                    .jsonObject
-                    .getValue("summary")
-                    .jsonPrimitive.content
-            assertTrue(summary.startsWith("Returns the distributions"), "Unexpected summary: $summary")
-            println(
-                paths.entries.map { (p, v) ->
-                    p to
-                        v.jsonObject.values
-                            .first()
-                            .jsonObject["tags"]
-                },
             )
 
             val hidden =

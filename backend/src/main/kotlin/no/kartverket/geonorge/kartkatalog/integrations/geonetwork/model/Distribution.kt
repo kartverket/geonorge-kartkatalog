@@ -7,6 +7,9 @@ data class DistributionFormat(
     val name: String,
     val version: String? = null,
     val onlineResources: List<OnlineResource> = emptyList(),
+    val distributorOrganization: String? = null,
+    val distributorFirstResource: OnlineResource? = null,
+    val distributorUnitsOfDistribution: String? = null,
 )
 
 @Serializable
@@ -16,6 +19,7 @@ data class OnlineResource(
     val name: String? = null,
     val description: String? = null,
     val unitsOfDistribution: String? = null,
+    val englishUnitsOfDistribution: String? = null,
     val applicationProfile: String? = null,
     val function: String? = null,
 )

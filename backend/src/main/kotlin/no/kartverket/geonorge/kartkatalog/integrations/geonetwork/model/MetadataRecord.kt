@@ -59,13 +59,19 @@ data class MetadataRecord(
     // Identification — common to dataset and service
     val title: String,
     val abstract: String? = null,
+    val englishTitle: String? = null,
+    val englishAbstract: String? = null,
+    val englishSpecificUsage: String? = null,
     val purpose: String? = null,
+    val englishPurpose: String? = null,
     val status: String? = null,
     val maintenanceFrequency: String? = null,
     val resolutionScale: String? = null,
     val specificUsage: String? = null,
     val supplementalDescription: String? = null,
+    val englishSupplementalDescription: String? = null,
     val processHistory: String? = null,
+    val englishProcessHistory: String? = null,
     val contacts: List<Contact> = emptyList(),
     val dates: List<MetadataDate> = emptyList(),
     val thumbnails: List<Thumbnail> = emptyList(),
@@ -74,10 +80,15 @@ data class MetadataRecord(
     val securityConstraints: SecurityConstraints? = null,
     val boundingBox: BoundingBox? = null,
     val temporalExtents: List<TemporalExtent> = emptyList(),
+    val cloudCoverPercentage: Double? = null,
     // Identification — dataset specific
     val resourceLanguages: List<String> = emptyList(),
+    val resourceIdentifierCode: String? = null,
+    val resourceIdentifierCodeSpace: String? = null,
     val topicCategories: List<String> = emptyList(),
     val spatialRepresentationTypes: List<String> = emptyList(),
+    // UUIDs of related datasets from gmd:aggregationInfo (used e.g. by applications)
+    val aggregateDataSetIdentifiers: List<String> = emptyList(),
     // Distribution
     val distributionInfo: DistributionInfo? = null,
     // Data quality

@@ -3,7 +3,9 @@ package no.kartverket.geonorge.kartkatalog.routes
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
+import io.ktor.client.engine.mock.toByteArray
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.client.request.forms.FormDataContent
 import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
@@ -14,11 +16,17 @@ import io.ktor.serialization.kotlinx.json.json
 import io.ktor.server.routing.route
 import io.ktor.server.routing.routing
 import io.ktor.server.testing.testApplication
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import no.kartverket.geonorge.kartkatalog.API_V1
 import no.kartverket.geonorge.kartkatalog.config.configureHttp
 import no.kartverket.geonorge.kartkatalog.config.configureSerialization
 import no.kartverket.geonorge.kartkatalog.config.configureStatusPages
 import no.kartverket.geonorge.kartkatalog.integrations.geonetwork.GeonetworkClient
+import no.kartverket.geonorge.kartkatalog.integrations.geonetwork.MetClient
+import no.kartverket.geonorge.kartkatalog.integrations.geonetwork.MetFallbackMetadataRecordSource
 import no.kartverket.geonorge.kartkatalog.integrations.register.CodeList
 import no.kartverket.geonorge.kartkatalog.integrations.register.RegisterClient
 import no.kartverket.geonorge.kartkatalog.integrations.solr.SolrClient
@@ -126,12 +134,14 @@ class MetadataRoutesTest {
             "docs": [{
               "uuid": "c750a3f5-1cb8-46aa-a5eb-e13ee0cb9689",
               "title": "Test-applikasjon",
-              "type": "software",
-              "applicationdataset": ["11111111-1111-1111-1111-111111111111|Datasett||dataset|Org||GEONORGE:DOWNLOAD|https://example.com|Tema"]
+              "type": "software"
             }]
           }
         }
         """.trimIndent()
+
+    private val emptySolrJson =
+        """{"responseHeader": {"status": 0, "QTime": 1}, "response": {"numFound": 0, "start": 0, "docs": []}}"""
 
     private val geonetworkBaseUrl = "https://test.example.com/geonetwork"
     private val registerBaseUrl = "https://test.example.com/register"
@@ -140,14 +150,20 @@ class MetadataRoutesTest {
         xml: String,
         solrDocJson: String = solrJson,
         solrFails: Boolean = false,
+        metXml: String = emptyGeonetworkXml,
+        relatedSolrJson: String = emptySolrJson,
     ): Pair<MetadataService, LinkedDistributionsService> {
         val client =
             HttpClient(
                 MockEngine { request ->
                     when {
+                        request.url.host == "met.example.test" -> {
+                            respond(content = metXml, status = HttpStatusCode.OK)
+                        }
+
                         request.url.encodedPath.endsWith("/srv/nor/csw") -> {
                             respond(
-                                content = xml,
+                                content = xml.withFileIdentifierFrom(request.body.toByteArray().decodeToString()),
                                 status = HttpStatusCode.OK,
                                 headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Xml.toString()),
                             )
@@ -189,12 +205,15 @@ class MetadataRoutesTest {
                             )
                         }
 
-                        request.url.encodedPath == "/solr/metadata/select" -> {
+                        request.url.encodedPath == "/solr/metadata_all/select" -> {
+                            val isBulkLookup =
+                                (request.body as FormDataContent).formData["q"]?.matches(Regex("""uuid:\([^)]*\)""")) ==
+                                    true
                             if (solrFails) {
                                 respond(content = "", status = HttpStatusCode.ServiceUnavailable)
                             } else {
                                 respond(
-                                    content = solrDocJson,
+                                    content = if (isBulkLookup) relatedSolrJson else solrDocJson,
                                     status = HttpStatusCode.OK,
                                     headers =
                                         headersOf(
@@ -203,21 +222,6 @@ class MetadataRoutesTest {
                                         ),
                                 )
                             }
-                        }
-
-                        request.url.encodedPath == "/solr/services/select" -> {
-                            respond(
-                                content =
-                                    """{"responseHeader": {"status": 0, "QTime": 1},
-                                    |"response": {"numFound": 0, "start": 0, "docs": []}}
-                                    """.trimMargin(),
-                                status = HttpStatusCode.OK,
-                                headers =
-                                    headersOf(
-                                        HttpHeaders.ContentType,
-                                        ContentType.Application.Json.toString(),
-                                    ),
-                            )
                         }
 
                         request.url.encodedPath == "/solr/applications/select" -> {
@@ -252,7 +256,10 @@ class MetadataRoutesTest {
 
         val metadataService =
             MetadataService(
-                GeonetworkClient(client, geonetworkBaseUrl),
+                MetFallbackMetadataRecordSource(
+                    GeonetworkClient(client, geonetworkBaseUrl),
+                    MetClient(client, "https://met.example.test/?"),
+                ),
                 metadataMapper,
                 registerClient,
             )
@@ -318,6 +325,34 @@ class MetadataRoutesTest {
             val response = client.get("/api/v1/metadata/00000000-0000-0000-0000-000000000000")
             assertEquals(HttpStatusCode.NotFound, response.status)
             assertContains(response.bodyAsText(), "error")
+        }
+    }
+
+    @Test
+    fun `returns MET metadata for no_met uuid missing from our GeoNetwork`() {
+        val metXml = javaClass.classLoader.getResource("met-response.xml")!!.readText()
+        val (metadataService, linkedDistributionsService) =
+            createMetadataService(emptyGeonetworkXml, metXml = metXml)
+
+        testApp(metadataService, linkedDistributionsService) {
+            val response = client.get("/api/v1/metadata/no.met:8d0d15d7-aba6-46fa-93cd-d0322cab7252")
+
+            assertEquals(HttpStatusCode.OK, response.status)
+            assertContains(response.bodyAsText(), "\"organization\":\"Meteorologisk institutt\"")
+        }
+    }
+
+    @Test
+    fun `returns MET metadata for a record with an empty contact`() {
+        val metXml = javaClass.classLoader.getResource("met-empty-contact-response.xml")!!.readText()
+        val (metadataService, linkedDistributionsService) =
+            createMetadataService(emptyGeonetworkXml, metXml = metXml)
+
+        testApp(metadataService, linkedDistributionsService) {
+            val response = client.get("/api/v1/metadata/no.met:9fbe6a04-279c-46b8-a582-bb08f4b11794")
+
+            assertEquals(HttpStatusCode.OK, response.status)
+            assertContains(response.bodyAsText(), "Data fra norske værstasjoner")
         }
     }
 
@@ -403,6 +438,43 @@ class MetadataRoutesTest {
     }
 
     @Test
+    fun `negotiates english for metadata and linked distributions`() {
+        val (metadataService, linkedDistributionsService) =
+            createMetadataService(responseXmlWithWms, solrDocJson = datasetWithViewServiceSolrJson)
+
+        testApp(metadataService, linkedDistributionsService) {
+            val english = client.get("/api/v1/metadata/c750a3f5-1cb8-46aa-a5eb-e13ee0cb9689?lang=en")
+            assertEquals(HttpStatusCode.OK, english.status)
+            assertEquals("en", english.headers[HttpHeaders.ContentLanguage])
+            assertContains(
+                english.headers
+                    .getAll(HttpHeaders.Vary)
+                    .orEmpty()
+                    .joinToString(),
+                "Accept-Language",
+            )
+            assertContains(english.headers[HttpHeaders.SetCookie].orEmpty(), "_culture=en")
+            assertContains(english.bodyAsText(), "\"organization\":\"Norwegian Mapping Authority\"")
+
+            val norwegian =
+                client.get("/api/v1/metadata/c750a3f5-1cb8-46aa-a5eb-e13ee0cb9689?lang=invalid") {
+                    headers.append(HttpHeaders.Cookie, "_culture=no")
+                    headers.append(HttpHeaders.AcceptLanguage, "en")
+                }
+            assertEquals("no", norwegian.headers[HttpHeaders.ContentLanguage])
+            assertContains(norwegian.bodyAsText(), "\"organization\":\"Kartverket\"")
+
+            val linked =
+                client.get("/api/v1/metadata/c750a3f5-1cb8-46aa-a5eb-e13ee0cb9689/linked-distributions") {
+                    headers.append(HttpHeaders.AcceptLanguage, "en-GB")
+                }
+            assertEquals(HttpStatusCode.OK, linked.status)
+            assertEquals("en", linked.headers[HttpHeaders.ContentLanguage])
+            assertContains(linked.bodyAsText(), "\"organization\":\"Norwegian Mapping Authority\"")
+        }
+    }
+
+    @Test
     fun `returns 400 for linked-distributions when id is blank`() {
         val (metadataService, linkedDistributionsService) =
             createMetadataService(responseXml)
@@ -446,14 +518,56 @@ class MetadataRoutesTest {
 
     @Test
     fun `returns relatedDatasets for software`() {
+        val relatedUuid = "11111111-1111-1111-1111-111111111111"
+        // The related dataset has several links and none of them is GEONORGE:DOWNLOAD
+        val softwareXml =
+            responseXml
+                .replace(
+                    "</gmd:MD_DigitalTransferOptions>",
+                    """
+                    <gmd:onLine>
+                        <gmd:CI_OnlineResource>
+                            <gmd:linkage><gmd:URL>https://example.com/atom</gmd:URL></gmd:linkage>
+                            <gmd:protocol><gco:CharacterString>W3C:AtomFeed</gco:CharacterString></gmd:protocol>
+                        </gmd:CI_OnlineResource>
+                    </gmd:onLine>
+                    </gmd:MD_DigitalTransferOptions>
+                    """.trimIndent(),
+                ).replace(
+                    "</srv:SV_ServiceIdentification>",
+                    """
+                    <gmd:aggregationInfo>
+                        <gmd:MD_AggregateInformation>
+                            <gmd:aggregateDataSetIdentifier>
+                                <gmd:MD_Identifier>
+                                    <gmd:code><gco:CharacterString>$relatedUuid</gco:CharacterString></gmd:code>
+                                </gmd:MD_Identifier>
+                            </gmd:aggregateDataSetIdentifier>
+                        </gmd:MD_AggregateInformation>
+                    </gmd:aggregationInfo>
+                    </srv:SV_ServiceIdentification>
+                    """.trimIndent(),
+                )
+        val relatedSolrJson =
+            """{"responseHeader": {"status": 0, "QTime": 1}, "response": {"numFound": 1, "start": 0,
+               "docs": [{"uuid": "$relatedUuid", "type": "dataset", "distribution_protocol": "W3C:AtomFeed"}]}}"""
         val (metadataService, linkedDistributionsService) =
-            createMetadataService(responseXml, solrDocJson = softwareSolrJson)
+            createMetadataService(softwareXml, solrDocJson = softwareSolrJson, relatedSolrJson = relatedSolrJson)
 
         testApp(metadataService, linkedDistributionsService) {
             val response = client.get("/api/v1/metadata/c750a3f5-1cb8-46aa-a5eb-e13ee0cb9689/linked-distributions")
 
             assertEquals(HttpStatusCode.OK, response.status)
-            assertContains(response.bodyAsText(), "relatedDatasets")
+            val relatedDataset =
+                Json
+                    .parseToJsonElement(response.bodyAsText())
+                    .jsonObject["relatedDatasets"]!!
+                    .jsonArray
+                    .single()
+                    .jsonObject
+            assertEquals(relatedUuid, relatedDataset["uuid"]?.jsonPrimitive?.content)
+            assertEquals("W3C:AtomFeed", relatedDataset["distributionProtocol"]?.jsonPrimitive?.content)
+            assertEquals("https://example.com/atom", relatedDataset["distributionUrl"]?.jsonPrimitive?.content)
         }
     }
 
@@ -468,5 +582,14 @@ class MetadataRoutesTest {
             assertEquals(HttpStatusCode.BadGateway, response.status)
             assertContains(response.bodyAsText(), "Upstream Solr error")
         }
+    }
+
+    // GeoNetwork returns the record that was asked for, so the fixture's fileIdentifier follows the requested csw:Id.
+    private fun String.withFileIdentifierFrom(cswRequest: String): String {
+        val requestedUuid = Regex("<csw:Id>([^<]*)</csw:Id>").find(cswRequest)?.groupValues?.get(1) ?: return this
+        return replaceFirst(
+            Regex("(<gmd:fileIdentifier>\\s*<gco:CharacterString>)[^<]*"),
+            "$1$requestedUuid",
+        )
     }
 }

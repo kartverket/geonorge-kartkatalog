@@ -47,6 +47,7 @@ object MetadataParser {
         fun parse(): MetadataRecord {
             val idInfo = md.node("gmd:identificationInfo/*")
             val titleNode = idInfo?.node("gmd:citation/gmd:CI_Citation/gmd:title")
+            val resourceIdentifier = idInfo?.node("gmd:citation/gmd:CI_Citation/gmd:identifier/*")
             return MetadataRecord(
                 uuid = md.text("gmd:fileIdentifier/gco:CharacterString") ?: "",
                 parentIdentifier = md.text("gmd:parentIdentifier/gco:CharacterString"),
@@ -63,13 +64,23 @@ object MetadataParser {
                     md.text("gmd:dateStamp/gco:Date")
                         ?: md.text("gmd:dateStamp/gco:DateTime")
                         ?: "",
-                metadataContact = parseContact(md.node("gmd:contact/gmd:CI_ResponsibleParty")!!),
+                // Some harvested records (e.g. from MET) have an empty <gmd:contact/>.
+                metadataContact =
+                    md.node("gmd:contact/gmd:CI_ResponsibleParty")?.let(::parseContact)
+                        ?: Contact(role = "pointOfContact"),
                 referenceSystems = parseReferenceSystems(),
                 extensionResources = parseExtensionResources(),
                 applicationSchemaInfos = parseApplicationSchemaInfos(),
                 title = titleNode?.preferredText(anchorExpr = "gmx:Anchor") ?: "",
                 abstract = idInfo?.node("gmd:abstract")?.preferredText(),
+                englishTitle = titleNode?.englishText(),
+                englishAbstract = idInfo?.node("gmd:abstract")?.englishText(),
+                englishSpecificUsage =
+                    idInfo
+                        ?.node("gmd:resourceSpecificUsage/gmd:MD_Usage/gmd:specificUsage")
+                        ?.englishText(),
                 purpose = idInfo?.node("gmd:purpose")?.preferredText(),
+                englishPurpose = idInfo?.node("gmd:purpose")?.englishText(),
                 status = idInfo?.attr("gmd:status/gmd:MD_ProgressCode", "codeListValue"),
                 maintenanceFrequency =
                     idInfo?.attr(
@@ -85,12 +96,9 @@ object MetadataParser {
                                 "/gmd:specificUsage",
                         )?.preferredText(),
                 supplementalDescription = idInfo?.node("gmd:supplementalInformation")?.preferredText(),
-                processHistory =
-                    md
-                        .node(
-                            "gmd:dataQualityInfo/gmd:DQ_DataQuality/gmd:lineage" +
-                                "/gmd:LI_Lineage/gmd:statement",
-                        )?.preferredText(),
+                englishSupplementalDescription = idInfo?.node("gmd:supplementalInformation")?.englishText(),
+                processHistory = md.node(LINEAGE_STATEMENT)?.preferredText(),
+                englishProcessHistory = md.node(LINEAGE_STATEMENT)?.englishText(),
                 contacts =
                     idInfo
                         ?.nodes("gmd:pointOfContact/gmd:CI_ResponsibleParty")
@@ -109,12 +117,21 @@ object MetadataParser {
                 keywordGroups =
                     idInfo
                         ?.nodes("gmd:descriptiveKeywords/gmd:MD_Keywords")
-                        ?.map { parseKeywordGroup(it) }
+                        ?.map {
+                            parseKeywordGroup(
+                                it,
+                                md.attr("gmd:language/gmd:LanguageCode", "codeListValue") == "eng",
+                            )
+                        }
                         ?: emptyList(),
                 legalConstraints = parseLegalConstraints(idInfo),
                 securityConstraints = parseSecurityConstraints(idInfo),
                 boundingBox = parseBoundingBox(idInfo),
                 temporalExtents = parseTemporalExtents(idInfo),
+                cloudCoverPercentage =
+                    md.text("gmd:contentInfo//gmd:cloudCoverPercentage/gco:Real")?.toDoubleOrNull(),
+                resourceIdentifierCode = resourceIdentifier?.let(::identifierCode),
+                resourceIdentifierCodeSpace = resourceIdentifier?.let(::identifierCodeSpace),
                 resourceLanguages =
                     idInfo
                         ?.nodes("gmd:language")
@@ -135,6 +152,7 @@ object MetadataParser {
                                 "/gmd:MD_SpatialRepresentationTypeCode",
                         )?.mapNotNull { it.attr("codeListValue") }
                         ?: emptyList(),
+                aggregateDataSetIdentifiers = parseAggregateDataSetIdentifiers(idInfo),
                 distributionInfo = parseDistributionInfo(),
                 qualitySpecifications = parseQualitySpecifications(),
                 dataQualityMeasures = parseDataQualityMeasures(),
@@ -176,6 +194,32 @@ object MetadataParser {
                                 ?: "",
                         codeSpace = anchor?.attr("xlink:href"),
                     )
+                }
+
+        // Every aggregateDataSetIdentifier is treated as a related dataset regardless of associationType
+        // (in practice these are "crossReference").
+        private fun parseAggregateDataSetIdentifiers(idInfo: Node?): List<String> =
+            idInfo
+                ?.nodes("gmd:aggregationInfo/gmd:MD_AggregateInformation/gmd:aggregateDataSetIdentifier/*")
+                ?.mapNotNull { identifierCode(it)?.takeIf { code -> code.isNotBlank() } }
+                ?.distinct()
+                ?: emptyList()
+
+        private fun identifierCode(identifier: Node): String? =
+            identifier
+                .node("gmd:code/gmx:Anchor")
+                ?.textContent
+                ?.trim()
+                ?.takeIf { it.isNotEmpty() }
+                ?: identifier.text("gmd:code/gco:CharacterString")
+
+        // Falls back to the Anchor href minus the code when no explicit codeSpace is given.
+        private fun identifierCodeSpace(identifier: Node): String? =
+            identifier.text("gmd:codeSpace/gco:CharacterString")
+                ?: identifier.attr("gmd:code/gmx:Anchor", "xlink:href")?.let { href ->
+                    identifierCode(identifier)
+                        ?.let { code -> href.removeSuffix(code).trimEnd('/') }
+                        ?.takeIf { it.isNotEmpty() }
                 }
 
         private fun parseExtensionResources(): List<ExtensionResource> =
@@ -243,14 +287,17 @@ object MetadataParser {
                 type = node.text("gmd:fileDescription/gco:CharacterString"),
             )
 
-        private fun parseKeywordGroup(node: Node): KeywordGroup {
+        private fun parseKeywordGroup(
+            node: Node,
+            englishMetadata: Boolean,
+        ): KeywordGroup {
             val keywords =
                 node.nodes("gmd:keyword").map { kw ->
                     val anchor = kw.node("gmx:Anchor")
                     val value = kw.preferredText(anchorExpr = "gmx:Anchor") ?: ""
                     val href = anchor?.attr("xlink:href")
-                    val english =
-                        kw.text("gmd:PT_FreeText/gmd:textGroup/gmd:LocalisedCharacterString")
+                    // Like legacy: only an English localization counts, or the main text for English metadata.
+                    val english = if (englishMetadata) value.takeIf { it.isNotEmpty() } else kw.englishText()
                     Keyword(value = value, englishValue = english, href = href)
                 }
             val thesaurusTitleNode = node.node("gmd:thesaurusName/gmd:CI_Citation/gmd:title")
@@ -271,13 +318,17 @@ object MetadataParser {
             var accessConstraints: String? = null
             var useConstraints: String? = null
             val useLimitations = mutableListOf<String>()
+            val englishUseLimitations = mutableListOf<String>()
             var otherConstraintsLink: String? = null
             var otherConstraintsLinkText: String? = null
             var otherConstraintsAccess: String? = null
+            var otherConstraintsAccessText: String? = null
+            var otherConstraintsAccessCode: String? = null
 
             idInfo.nodes("gmd:resourceConstraints/gmd:MD_Constraints").forEach { c ->
                 c.nodes("gmd:useLimitation").forEach { n ->
                     n.preferredText()?.let { useLimitations.add(it) }
+                    n.englishText()?.let { englishUseLimitations.add(it) }
                 }
             }
             idInfo.nodes("gmd:resourceConstraints/gmd:MD_LegalConstraints").forEach { c ->
@@ -287,6 +338,12 @@ object MetadataParser {
                 if (ac != null) {
                     accessConstraints = ac
                     otherConstraintsAccess = anchor?.attr("xlink:href")
+                    otherConstraintsAccessText = anchor?.textContent?.trim()?.takeIf { it.isNotEmpty() }
+                    otherConstraintsAccessCode =
+                        c
+                            .nodes("gmd:otherConstraints/gco:CharacterString")
+                            .map { it.textContent.trim() }
+                            .firstOrNull { it in ACCESS_CODES }
                 }
                 if (uc != null) {
                     useConstraints = uc
@@ -303,9 +360,12 @@ object MetadataParser {
                 accessConstraints = accessConstraints,
                 useConstraints = useConstraints,
                 useLimitations = useLimitations,
+                englishUseLimitations = englishUseLimitations,
                 otherConstraintsLink = otherConstraintsLink,
                 otherConstraintsLinkText = otherConstraintsLinkText,
                 otherConstraintsAccess = otherConstraintsAccess,
+                otherConstraintsAccessText = otherConstraintsAccessText,
+                otherConstraintsAccessCode = otherConstraintsAccessCode,
             )
         }
 
@@ -387,10 +447,24 @@ object MetadataParser {
                                     "erOptions/gmd:MD_DigitalTransferOptions",
                             ).flatMap { parseOnlineResources(it) }
 
+                    val distributor = f.nodes("gmd:formatDistributor/gmd:MD_Distributor").firstOrNull()
+                    val distributorTransfer =
+                        distributor
+                            ?.nodes("gmd:distributorTransferOptions/gmd:MD_DigitalTransferOptions")
+                            ?.firstOrNull()
+                    val distributorResource = distributorTransfer?.let { parseOnlineResources(it) }?.firstOrNull()
+
                     DistributionFormat(
                         name = f.text("gmd:name/gco:CharacterString") ?: "",
                         version = f.text("gmd:version/gco:CharacterString"),
                         onlineResources = ownOnlineResources.ifEmpty { sharedOnlineResources },
+                        distributorOrganization =
+                            distributor?.text(
+                                "gmd:distributorContact/gmd:CI_ResponsibleParty/gmd:organisationName/gco:CharacterString",
+                            ),
+                        distributorFirstResource = distributorResource,
+                        distributorUnitsOfDistribution =
+                            distributorTransfer?.node("gmd:unitsOfDistribution")?.preferredText(),
                     )
                 }
             val fallbackFormats =
@@ -407,8 +481,9 @@ object MetadataParser {
         }
 
         private fun parseOnlineResources(dto: Node): List<OnlineResource> {
-            val units =
-                dto.node("gmd:unitsOfDistribution")?.preferredText()
+            val unitsNode = dto.node("gmd:unitsOfDistribution")
+            val units = unitsNode?.preferredText()
+            val englishUnits = unitsNode?.englishText()
             return dto.nodes("gmd:onLine/gmd:CI_OnlineResource").map { or ->
                 OnlineResource(
                     url = or.text("gmd:linkage/gmd:URL") ?: "",
@@ -418,6 +493,7 @@ object MetadataParser {
                     description =
                         or.node("gmd:description")?.preferredText(),
                     unitsOfDistribution = units,
+                    englishUnitsOfDistribution = englishUnits,
                     applicationProfile =
                         or.node("gmd:applicationProfile")?.preferredText(),
                     function =
@@ -555,6 +631,15 @@ object MetadataParser {
                 ?.trim()
                 ?.takeIf { it.isNotEmpty() }
 
+        private fun Node.englishText(
+            localizedExpr: String = "gmd:PT_FreeText/gmd:textGroup/gmd:LocalisedCharacterString",
+        ): String? =
+            nodes(localizedExpr)
+                .firstOrNull { it.attr("locale").isEnglishLocale() }
+                ?.textContent
+                ?.trim()
+                ?.takeIf { it.isNotEmpty() }
+
         private fun Node.preferredText(
             baseExpr: String = "gco:CharacterString",
             localizedExpr: String = "gmd:PT_FreeText/gmd:textGroup/gmd:LocalisedCharacterString",
@@ -620,6 +705,9 @@ object MetadataParser {
         )
 
         private companion object {
+            val ACCESS_CODES = setOf("no restrictions", "norway digital restricted")
+            const val LINEAGE_STATEMENT =
+                "gmd:dataQualityInfo/gmd:DQ_DataQuality/gmd:lineage/gmd:LI_Lineage/gmd:statement"
             private val norwegianLocales =
                 setOf(
                     "locale-nor",

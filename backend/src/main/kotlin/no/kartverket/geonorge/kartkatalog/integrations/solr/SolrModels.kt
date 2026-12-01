@@ -4,7 +4,6 @@ import kotlinx.datetime.Instant
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonArray
-import no.kartverket.geonorge.kartkatalog.distribution.MapCapabilityFields
 
 @Serializable
 data class SolrResponse(
@@ -96,7 +95,6 @@ data class SolrDocument(
     val servicelayers: List<String>? = null,
     val accessconstraint: String? = null,
     val servicedataset: List<String>? = null,
-    val applicationdataset: List<String>? = null,
     val otherconstraintsaccess: String? = null,
     val dataaccess: String? = null,
     val parentidentifier: String? = null,
@@ -116,4 +114,5 @@ data class RelatedServiceReference(
     val distributionUrl: String?,
     val organizationName: String?,
     val protocol: String?,
+    val type: String? = null,
 )

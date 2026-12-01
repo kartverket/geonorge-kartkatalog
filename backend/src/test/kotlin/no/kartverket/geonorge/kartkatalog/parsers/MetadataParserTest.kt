@@ -21,6 +21,68 @@ class MetadataParserTest {
     }
 
     @Test
+    fun `only exposes an English localization as englishValue`() {
+        val keywords = recordWithNorwegianPreferredLocale.keywordGroups.flatMap { it.keywords }
+        assertNull(keywords.first { it.value == "geodataloven" }.englishValue)
+        assertEquals("NSDI data", keywords.first { it.value == "Det offentlige kartgrunnlaget" }.englishValue)
+    }
+
+    @Test
+    fun `parses english localizations of descriptive fields`() {
+        val parsed = recordWithNorwegianPreferredLocale
+        assertTrue(parsed.englishSpecificUsage!!.startsWith("The dataset provides valuable information"))
+        assertEquals(listOf("No conditions apply"), parsed.legalConstraints?.englishUseLimitations)
+        assertEquals(
+            "Municipality, County, Country",
+            parsed.distributionInfo
+                ?.formats
+                ?.flatMap { it.onlineResources }
+                ?.firstNotNullOfOrNull { it.englishUnitsOfDistribution },
+        )
+        // No English localization: the English field stays empty so callers fall back to Norwegian.
+        assertNull(parsed.englishPurpose)
+    }
+
+    @Test
+    fun `parses english purpose, supplemental information and lineage`() {
+        fun freeText(
+            tag: String,
+            norwegian: String,
+            english: String,
+        ) = """
+            <$tag>
+                <gco:CharacterString>$norwegian</gco:CharacterString>
+                <gmd:PT_FreeText><gmd:textGroup>
+                    <gmd:LocalisedCharacterString locale="#ENG">$english</gmd:LocalisedCharacterString>
+                </gmd:textGroup></gmd:PT_FreeText>
+            </$tag>
+            """.trimIndent()
+
+        val xml =
+            javaClass.classLoader
+                .getResourceAsStream("response.xml")!!
+                .readBytes()
+                .toString(Charsets.UTF_8)
+                .replace(Regex("<gmd:purpose>.*?</gmd:purpose>", RegexOption.DOT_MATCHES_ALL), "")
+                .replace(Regex("<gmd:statement>.*?</gmd:statement>", RegexOption.DOT_MATCHES_ALL), "")
+                .replace(
+                    "</srv:SV_ServiceIdentification>",
+                    freeText("gmd:purpose", "Formål", "Purpose") +
+                        freeText("gmd:supplementalInformation", "Tillegg", "Supplement") +
+                        "</srv:SV_ServiceIdentification>",
+                ).replace("<gmd:LI_Lineage>", "<gmd:LI_Lineage>" + freeText("gmd:statement", "Historikk", "History"))
+
+        val parsed = MetadataParser.parse(xml.byteInputStream())
+
+        assertEquals("Formål", parsed.purpose)
+        assertEquals("Purpose", parsed.englishPurpose)
+        assertEquals("Tillegg", parsed.supplementalDescription)
+        assertEquals("Supplement", parsed.englishSupplementalDescription)
+        assertEquals("Historikk", parsed.processHistory)
+        assertEquals("History", parsed.englishProcessHistory)
+    }
+
+    @Test
     fun `parses basic identity fields`() {
         assertEquals("c750a3f5-1cb8-46aa-a5eb-e13ee0cb9689", record.uuid)
         assertNull(record.parentIdentifier)
@@ -274,6 +336,68 @@ class MetadataParserTest {
         assertEquals(87, fairMeasure.value)
         assertTrue(measure.valueUnit?.contains("percent") == true)
         assertTrue(measure.measureDescription!!.contains("FAIR", ignoreCase = true))
+    }
+
+    @Test
+    fun `parses a record with an empty metadata contact`() {
+        val parsed = parseFixture("met-empty-contact-response.xml")
+
+        assertEquals("no.met:9fbe6a04-279c-46b8-a582-bb08f4b11794", parsed.uuid)
+        assertNull(parsed.metadataContact.organization)
+    }
+
+    @Test
+    fun `parses aggregate dataset identifiers regardless of association type`() {
+        fun aggregationInfo(
+            code: String,
+            associationType: String,
+        ) = """
+            <gmd:aggregationInfo>
+                <gmd:MD_AggregateInformation>
+                    <gmd:aggregateDataSetIdentifier>
+                        <gmd:MD_Identifier>
+                            <gmd:code>$code</gmd:code>
+                        </gmd:MD_Identifier>
+                    </gmd:aggregateDataSetIdentifier>
+                    <gmd:associationType>
+                        <gmd:DS_AssociationTypeCode codeList="http://standards.iso.org/ittf/PubliclyAvailableStandards/ISO_19139_Schemas/resources/codelist/gmxCodelists.xml" codeListValue="$associationType"/>
+                    </gmd:associationType>
+                </gmd:MD_AggregateInformation>
+            </gmd:aggregationInfo>
+            """.trimIndent()
+
+        val xml =
+            javaClass.classLoader
+                .getResourceAsStream("response.xml")!!
+                .readBytes()
+                .toString(Charsets.UTF_8)
+                .replace(
+                    "</srv:SV_ServiceIdentification>",
+                    listOf(
+                        aggregationInfo(
+                            "<gco:CharacterString> f297e948-8a34-4e6c-9740-54b3a657f8d5 </gco:CharacterString>",
+                            "crossReference",
+                        ),
+                        aggregationInfo(
+                            "<gmx:Anchor xlink:href=\"https://example.com/dddbb667-1303-4ac5-8640-7ec04c0e3918\">" +
+                                "dddbb667-1303-4ac5-8640-7ec04c0e3918</gmx:Anchor>",
+                            "largerWorkCitation",
+                        ),
+                        aggregationInfo(
+                            "<gco:CharacterString>f297e948-8a34-4e6c-9740-54b3a657f8d5</gco:CharacterString>",
+                            "crossReference",
+                        ),
+                        aggregationInfo("<gco:CharacterString> </gco:CharacterString>", "crossReference"),
+                    ).joinToString("\n") + "</srv:SV_ServiceIdentification>",
+                )
+
+        val parsed = MetadataParser.parse(xml.byteInputStream())
+
+        assertEquals(
+            listOf("f297e948-8a34-4e6c-9740-54b3a657f8d5", "dddbb667-1303-4ac5-8640-7ec04c0e3918"),
+            parsed.aggregateDataSetIdentifiers,
+        )
+        assertTrue(record.aggregateDataSetIdentifiers.isEmpty())
     }
 
     @Test
