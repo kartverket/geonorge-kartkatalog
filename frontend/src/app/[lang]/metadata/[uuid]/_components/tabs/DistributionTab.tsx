@@ -1,6 +1,7 @@
 import { Heading } from "@kv-designsystem/react";
 import AddToDownloadsButton from "@/app/_components/addToDownloads/AddToDownloadsButton";
 import type { DownloadItem } from "@/app/_components/addToDownloads/downloadStorage";
+import { getDictionary } from "@/app/[lang]/dictionaries";
 import { DistributionDetailActionButton } from "@/app/[lang]/metadata/[uuid]/_components/DistributionDetailActionButton";
 import { LinkedDistributionsSection } from "@/app/[lang]/metadata/[uuid]/_components/LinkedDistributionsSection";
 import accordionGroupStyles from "@/app/[lang]/metadata/[uuid]/_components/shared/AccordionGroup.module.css";
@@ -11,6 +12,8 @@ import { UrlLink } from "@/app/[lang]/metadata/[uuid]/_components/shared/UrlLink
 import { isGeonorgeDownloadProtocol } from "@/app/[lang]/metadata/[uuid]/_utils/distributionProtocols";
 import { hasVisibleFields } from "@/app/[lang]/metadata/[uuid]/_utils/tableContent";
 import { formatDate } from "@/app/[lang]/metadata/[uuid]/_utils/utils";
+import { useDictionary } from "@/components/I18nProvider";
+import type { HierarchyLevel } from "@/lib/schemas/common";
 import type {
   DistributionGroup,
   LinkedDistributions,
@@ -18,8 +21,6 @@ import type {
 } from "@/lib/schemas/product";
 import { LOCATIONS } from "@/posthog/posthog";
 import styles from "./DistributionTab.module.css";
-import {useDictionary} from "@/components/I18nProvider";
-import {HierarchyLevel} from "@/lib/schemas/common";
 
 type ProductInfo = {
   uuid: string;
@@ -38,7 +39,7 @@ type SeriesDownloads = {
   downloadableSeriesMembers: DownloadItem[];
 };
 
-export function DistributionTab({
+export async function DistributionTab({
   product,
   groups,
   linkedDistributions,
@@ -52,7 +53,9 @@ export function DistributionTab({
   const hasOwnGeonorgeDownloadGroup = groups.some((group) =>
     isGeonorgeDownloadProtocol(group.protocol),
   );
-  const productTypesDefinite = useDictionary().productTypesDefinite;
+  const productTypesDefinite = await getDictionary().then(
+    (dict) => dict.productTypesDefinite,
+  );
   const productTypeDefinite = product.hierarchyLevel
     ? productTypesDefinite[product.hierarchyLevel]
     : productTypesDefinite.default;

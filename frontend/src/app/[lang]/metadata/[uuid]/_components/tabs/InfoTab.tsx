@@ -1,4 +1,5 @@
 import { Heading } from "@kv-designsystem/react";
+import { getDictionary } from "@/app/[lang]/dictionaries";
 import accordionGroupStyles from "@/app/[lang]/metadata/[uuid]/_components/shared/AccordionGroup.module.css";
 import { DetailAccordion } from "@/app/[lang]/metadata/[uuid]/_components/shared/DetailAccordion";
 import type { Field } from "@/app/[lang]/metadata/[uuid]/_components/shared/FieldList";
@@ -10,14 +11,14 @@ import {
   hasVisibleFields,
 } from "@/app/[lang]/metadata/[uuid]/_utils/tableContent";
 import { formatDateNumeric } from "@/app/[lang]/metadata/[uuid]/_utils/utils";
+import { useDictionary } from "@/components/I18nProvider";
 import { MarkdownText } from "@/components/MarkdownText/MarkdownText";
+import type { HierarchyLevel } from "@/lib/schemas/common";
 import type {
   ProductBoundingBox,
   ProductConstraints,
   ProductValidityPeriod,
 } from "@/lib/schemas/product";
-import {HierarchyLevel} from "@/lib/schemas/common";
-import {useDictionary} from "@/components/I18nProvider";
 
 type InfoTabProps = {
   hierarchyLevel: HierarchyLevel | null;
@@ -41,7 +42,7 @@ type InfoTabProps = {
   datasetId: string | null;
 };
 
-export function InfoTab({
+export async function InfoTab({
   hierarchyLevel,
   abstract,
   specificUsage,
@@ -62,12 +63,14 @@ export function InfoTab({
   namespace,
   datasetId,
 }: InfoTabProps) {
-  const t = useDictionary().productTypesDefinite
+  const t = await getDictionary().then((dict) => dict.productTypesDefinite);
   return (
     <TabPanel value="info">
       {abstract && (
         <div className={styles.headingGroup}>
-          <Heading data-size="xs">Om {hierarchyLevel ? t[hierarchyLevel] : t.default}</Heading>
+          <Heading data-size="xs">
+            Om {hierarchyLevel ? t[hierarchyLevel] : t.default}
+          </Heading>
           <MarkdownText>{abstract}</MarkdownText>
         </div>
       )}

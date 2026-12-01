@@ -1,9 +1,9 @@
 "use client";
 
+import { useDictionary } from "@/components/I18nProvider";
 import { MarkdownText } from "@/components/MarkdownText/MarkdownText";
 import type { Alerts } from "@/lib/schemas/alerts";
 import type { HierarchyLevel } from "@/lib/schemas/common";
-import {useDictionary} from "@/components/I18nProvider";
 
 type AlertWithDetailsUrl = Alerts[number] & { detailsUrl: string | null };
 
@@ -46,9 +46,7 @@ export default function ProductAlert({
     return null;
   }
 
-  const typeLabel = hierarchyLevel
-    ? t[hierarchyLevel]
-    : t.default;
+  const typeLabel = hierarchyLevel ? t[hierarchyLevel] : t.default;
 
   return (
     <div className="ds-alert" data-color="info">

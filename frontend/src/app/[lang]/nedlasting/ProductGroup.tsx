@@ -17,7 +17,9 @@ export function ProductGroup({ product }: { product: GroupedProduct }) {
   const [expanded, setExpanded] = useState(true);
   const detailsId = useId();
   const t = useDictionary().productTypes;
-  const typeLabel = product.hierarchyLevel ? t[product.hierarchyLevel] : t.default;
+  const typeLabel = product.hierarchyLevel
+    ? t[product.hierarchyLevel]
+    : t.default;
 
   return (
     <Card className={styles.card}>

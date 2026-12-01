@@ -20,7 +20,6 @@ export function SearchHero({ initialValue = "" }: { initialValue?: string }) {
   const showSuggestions = isFocused && suggestions.length > 0;
   const productLabels = dict.productTypes;
 
-
   return (
     <section className={styles.hero}>
       <div className={styles.background} aria-hidden="true">
@@ -88,7 +87,9 @@ export function SearchHero({ initialValue = "" }: { initialValue?: string }) {
                       >
                         <span>{suggestion.title}</span>
                         <Tag className={styles.hierarchyTag}>
-                          {suggestion.hierarchyLevel ? productLabels[suggestion.hierarchyLevel] : productLabels.default}
+                          {suggestion.hierarchyLevel
+                            ? productLabels[suggestion.hierarchyLevel]
+                            : productLabels.default}
                         </Tag>
                       </Link>
                     </li>

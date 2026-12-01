@@ -33,7 +33,9 @@ export function DatasetCard({ viewMode = "grid", ...p }: DatasetCardProps) {
   const dict = useDictionary();
   const locale = useLocale();
   const t = dict.datasetCard;
-  const productLabel = p.hierarchyLevel ? dict.productTypes[p.hierarchyLevel] : dict.productTypes.default
+  const productLabel = p.hierarchyLevel
+    ? dict.productTypes[p.hierarchyLevel]
+    : dict.productTypes.default;
   const analyticsLocation = p.analyticsLocation ?? LOCATIONS.SearchPage;
 
   const isService = p.hierarchyLevel === "service";
@@ -92,7 +94,9 @@ export function DatasetCard({ viewMode = "grid", ...p }: DatasetCardProps) {
                 className={styles.typeTag}
                 title={p.organization ?? productLabel}
               >
-                <span className={styles.typeTagText}>{p.organization ?? productLabel}</span>
+                <span className={styles.typeTagText}>
+                  {p.organization ?? productLabel}
+                </span>
               </Tag>
             </div>
           )}
