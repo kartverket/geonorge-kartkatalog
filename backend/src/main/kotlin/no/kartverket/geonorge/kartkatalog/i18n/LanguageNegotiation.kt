@@ -1,36 +1,33 @@
-package no.kartverket.geonorge.kartkatalog.search
+package no.kartverket.geonorge.kartkatalog.i18n
 
 import io.ktor.http.Cookie
 import io.ktor.http.HttpHeaders
 import io.ktor.http.parseHeaderValue
 import io.ktor.server.application.ApplicationCall
+import no.kartverket.geonorge.kartkatalog.search.validQuality
 
 internal const val CULTURE_COOKIE = "_culture"
 private const val CULTURE_COOKIE_MAX_AGE_SECONDS = 365 * 24 * 60 * 60
-private val languageTag = Regex("""^[a-zA-Z]{2,8}(?:-[a-zA-Z0-9]{1,8})*$""")
 
-internal fun searchLanguage(
+internal fun resolveLanguage(
     lang: String?,
     cookie: String?,
     acceptLanguage: String?,
-): String {
+): Language {
     // An unsupported lang/cookie value falls through to the next priority instead of forcing Norwegian.
-    listOf(lang, cookie)
-        .firstNotNullOfOrNull { it?.trim()?.takeIf(String::isNotEmpty)?.let(::supportedLanguage) }
-        ?.let { return it }
+    listOf(lang, cookie).firstNotNullOfOrNull(Language::fromTag)?.let { return it }
 
     return parseHeaderValue(acceptLanguage)
         .mapNotNull { preference ->
             val quality = preference.validQuality()?.takeIf { it > 0.0 } ?: return@mapNotNull null
-            supportedLanguage(preference.value)?.let { it to quality }
+            Language.fromTag(preference.value)?.let { it to quality }
         }.maxByOrNull { it.second }
-        ?.first ?: "no"
+        ?.first ?: Language.DEFAULT
 }
 
-// Shared by /api/search, /search and the legacy-compatible endpoints: resolves the request's language
-// using the same lang/cookie/Accept-Language priority.
-internal fun ApplicationCall.resolveSearchLanguage(): String =
-    searchLanguage(
+/** Resolves the request's language: supported `lang` query parameter, then `_culture` cookie, then Accept-Language. */
+internal fun ApplicationCall.resolveLanguage(): Language =
+    resolveLanguage(
         request.queryParameters["lang"],
         request.cookies[CULTURE_COOKIE],
         request.headers[HttpHeaders.AcceptLanguage],
@@ -38,20 +35,18 @@ internal fun ApplicationCall.resolveSearchLanguage(): String =
 
 // Sets Content-Language and remembers the language in the _culture cookie when lang is given or no cookie exists.
 // Callers set Vary themselves because it depends on what else the endpoint negotiates.
-internal fun ApplicationCall.applyLanguageHeaders(language: String) {
-    response.headers.append(HttpHeaders.ContentLanguage, language)
+internal fun ApplicationCall.applyLanguageHeaders(language: Language) {
+    response.headers.append(HttpHeaders.ContentLanguage, language.code)
     if (!request.queryParameters["lang"].isNullOrBlank() || request.cookies[CULTURE_COOKIE] == null) {
         response.cookies.append(
-            Cookie(name = CULTURE_COOKIE, value = language, path = "/", maxAge = CULTURE_COOKIE_MAX_AGE_SECONDS),
+            Cookie(name = CULTURE_COOKIE, value = language.code, path = "/", maxAge = CULTURE_COOKIE_MAX_AGE_SECONDS),
         )
     }
 }
 
-private fun supportedLanguage(tag: String): String? {
-    if (!languageTag.matches(tag)) return null
-    return when (tag.substringBefore('-').lowercase()) {
-        "en" -> "en"
-        "no", "nb", "nn" -> "no"
-        else -> null
+/** Resolves the language, sets Content-Language/_culture, and marks the response as varying on the inputs used. */
+internal fun ApplicationCall.negotiateLanguage(): Language =
+    resolveLanguage().also {
+        applyLanguageHeaders(it)
+        response.headers.append(HttpHeaders.Vary, "Accept-Language, Cookie")
     }
-}

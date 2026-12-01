@@ -18,8 +18,6 @@ import no.kartverket.geonorge.kartkatalog.auth.TokenExchangeClient
 import no.kartverket.geonorge.kartkatalog.auth.authRoutes
 import no.kartverket.geonorge.kartkatalog.config.AppConfig
 import no.kartverket.geonorge.kartkatalog.config.GeoIdAuthentication
-import no.kartverket.geonorge.kartkatalog.distribution.DistributionsService
-import no.kartverket.geonorge.kartkatalog.distribution.distributionsRoutes
 import no.kartverket.geonorge.kartkatalog.download.DownloadApiClient
 import no.kartverket.geonorge.kartkatalog.download.DownloadInsightGroupsResolver
 import no.kartverket.geonorge.kartkatalog.download.DownloadService
@@ -69,7 +67,6 @@ fun Application.configureRouting(
     val metadataService = MetadataService(recordSource, metadataMapper, registerClient)
     val solrClient = SolrClient(httpClient, appConfig.solrBaseUrl)
     val linkedDistributionsService = LinkedDistributionsService(solrClient, recordSource, metClient)
-    val distributionsService = DistributionsService(solrClient, recordSource, codeListTranslator)
     val embeddingClient =
         appConfig.vertexAIConfig?.let {
             runCatching { VertexAIClient(it) }
@@ -125,7 +122,6 @@ fun Application.configureRouting(
         searchRoutes(searchService)
         legacyRoutes(legacyService)
         metadataRoutes(metadataService, linkedDistributionsService)
-        distributionsRoutes(distributionsService)
         downloadRoutes(downloadService, tokenExchangeClient, authentication)
         authRoutes(authentication)
     }

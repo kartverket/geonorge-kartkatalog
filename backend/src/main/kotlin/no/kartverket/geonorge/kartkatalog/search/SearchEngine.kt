@@ -3,7 +3,8 @@ package no.kartverket.geonorge.kartkatalog.search
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonPrimitive
-import no.kartverket.geonorge.kartkatalog.distribution.MapCapabilityFields
+import no.kartverket.geonorge.kartkatalog.i18n.Language
+import no.kartverket.geonorge.kartkatalog.integrations.solr.MapCapabilityFields
 import no.kartverket.geonorge.kartkatalog.integrations.solr.MetadataSolrQuery
 import no.kartverket.geonorge.kartkatalog.integrations.solr.SolrClient
 import no.kartverket.geonorge.kartkatalog.integrations.solr.SolrCore
@@ -77,25 +78,25 @@ class SearchEngine(
     internal suspend fun search(
         query: MetadataSolrQuery,
         text: String? = null,
-        english: Boolean = false,
+        language: Language = Language.DEFAULT,
     ): SearchHits {
         val text = text?.trim().orEmpty()
         val hybridQuery = buildHybridQuery(query, text)
         var engine = "solr"
         val response =
             if (hybridQuery == null) {
-                solrClient.search(SolrCore.metadataAll(english), query)
+                solrClient.search(SolrCore.metadataAll(language), query)
             } else {
                 try {
                     solrClient
-                        .search(SolrCore.metadataAll(english), hybridQuery)
+                        .search(SolrCore.metadataAll(language), hybridQuery)
                         .also { engine = "hybrid" }
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
                     log.warn("Vector search failed, falling back to plain Solr search", e)
                     recordVectorFallback("solr_query_failed")
-                    solrClient.search(SolrCore.metadataAll(english), query)
+                    solrClient.search(SolrCore.metadataAll(language), query)
                 }
             }
         countEvent("search.requests", "Searches by engine used", "engine" to engine)

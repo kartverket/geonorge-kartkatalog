@@ -2,13 +2,15 @@ package no.kartverket.geonorge.kartkatalog.legacy
 
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
+import io.ktor.server.response.respond
 import io.ktor.server.response.respondText
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
 import kotlinx.coroutines.CancellationException
-import no.kartverket.geonorge.kartkatalog.search.applyLanguageHeaders
+import no.kartverket.geonorge.kartkatalog.i18n.applyLanguageHeaders
+import no.kartverket.geonorge.kartkatalog.i18n.negotiateLanguage
+import no.kartverket.geonorge.kartkatalog.i18n.resolveLanguage
 import no.kartverket.geonorge.kartkatalog.search.resolveSearchCsvContentType
-import no.kartverket.geonorge.kartkatalog.search.resolveSearchLanguage
 import no.kartverket.geonorge.kartkatalog.search.respondSearchCsv
 import no.kartverket.geonorge.kartkatalog.search.respondSearchJson
 import org.slf4j.LoggerFactory
@@ -35,7 +37,7 @@ fun Route.legacyRoutes(service: LegacyService) {
      */
     get("/search") {
         val params = call.request.queryParameters
-        val language = call.resolveSearchLanguage()
+        val language = call.resolveLanguage()
         call.applyLanguageHeaders(language)
         val csvContentType = call.resolveSearchCsvContentType()
         val request = LegacySearchRequest.fromQuery(params)
@@ -71,7 +73,7 @@ fun Route.legacyRoutes(service: LegacyService) {
      * Response: 204 The request failed (legacy returns no body on errors).
      */
     get("/api/datasets-simple") {
-        val language = call.resolveSearchLanguage()
+        val language = call.resolveLanguage()
         call.applyLanguageHeaders(language)
         call.response.headers.append(HttpHeaders.Vary, "Accept-Language, Cookie")
         try {
@@ -113,7 +115,7 @@ fun Route.legacyRoutes(service: LegacyService) {
 
     /**
      * Legacy-compatible single metadata lookup (used by MetadataEditor and Geonorge.ApiServices to check that
-     * a record exists in the catalogue). Reads the metadata_all core and returns one flat item.
+     * a record exists in the catalogue). Reads the language-specific metadata core and returns one flat item.
      *
      * Path: uuid [String] Metadata uuid.
      * Query: lang [String] Response language, en or Norwegian; takes precedence over the _culture cookie.
@@ -124,7 +126,7 @@ fun Route.legacyRoutes(service: LegacyService) {
      */
     get("/api/metadata/{uuid}") {
         val uuid = call.parameters["uuid"].orEmpty()
-        val language = call.resolveSearchLanguage()
+        val language = call.resolveLanguage()
         call.applyLanguageHeaders(language)
         call.response.headers.append(HttpHeaders.Vary, "Accept-Language, Cookie")
         try {
@@ -166,7 +168,7 @@ fun Route.legacyRoutes(service: LegacyService) {
      */
     get("/api/getdata/{uuid}") {
         val uuid = call.parameters["uuid"].orEmpty()
-        val language = call.resolveSearchLanguage()
+        val language = call.resolveLanguage()
         call.applyLanguageHeaders(language)
         call.response.headers.append(HttpHeaders.Vary, "Accept-Language, Cookie")
         try {
@@ -185,5 +187,21 @@ fun Route.legacyRoutes(service: LegacyService) {
                 HttpStatusCode.InternalServerError,
             )
         }
+    }
+    /**
+     * Returns distributions for a metadata record, its related records and, for datasets, related applications.
+     *
+     * Path: uuid [String] Metadata record UUID.
+     * Query: lang [String] Response language, en or Norwegian (no, nb, nn). Missing English values fall back to Norwegian per field.
+     * Header: Accept-Language [String] Language preference used when neither lang nor _culture selects a supported language.
+     * Cookie: _culture [String] Remembered response language, used when lang does not select a supported language. Set when lang is supplied or no cookie exists.
+     * Response: 200 application/json List of distributions with Uuid, Protocol and Title.
+     * Response: 400 Missing UUID.
+     */
+    get("/api/distributions/{uuid}") {
+        val uuid =
+            call.parameters["uuid"]?.takeIf { it.isNotBlank() }
+                ?: return@get call.respond(HttpStatusCode.BadRequest, mapOf("error" to "Missing id"))
+        call.respond(service.getDistributions(uuid, call.negotiateLanguage()))
     }
 }

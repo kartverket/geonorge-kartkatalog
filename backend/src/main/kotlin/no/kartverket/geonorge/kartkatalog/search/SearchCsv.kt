@@ -9,6 +9,7 @@ import io.ktor.http.parseHeaderValue
 import io.ktor.server.application.ApplicationCall
 import io.ktor.server.response.respondText
 import no.kartverket.geonorge.kartkatalog.config.searchJson
+import no.kartverket.geonorge.kartkatalog.i18n.Language
 
 private val textCsv = ContentType.parse("text/csv")
 private val applicationCsv = ContentType.parse("application/csv")
@@ -78,7 +79,7 @@ internal fun Parameters.searchCsvContentType(accept: String?): ContentType? {
 
 internal suspend fun ApplicationCall.respondSearchCsv(
     hits: SearchHits,
-    language: String,
+    language: Language,
     contentType: ContentType,
 ) {
     response.headers.append(HttpHeaders.ContentDisposition, "attachment; filename=kartkatalogen.csv")
@@ -88,11 +89,11 @@ internal suspend fun ApplicationCall.respondSearchCsv(
 internal object SearchCsv {
     fun render(
         hits: SearchHits,
-        language: String,
+        language: Language,
     ): String {
         // CsvFormatter writes no header for a SearchResult without Type == "search".
         if (hits.documents.isEmpty()) return ""
-        val english = language == "en"
+        val english = language.isEnglish
         val headers =
             listOf(
                 if (english) "Title" else "Tittel",
@@ -107,7 +108,7 @@ internal object SearchCsv {
                 "Atom-feed",
                 if (english) "Spatial scope" else "Dekningsområde",
                 if (english) "Distribution form" else "Distribusjonsform",
-                if (english) "Distribusjons url" else "Distribusjons-url",
+                if (english) "Distribution URL" else "Distribusjons-url",
             )
         return buildString {
             appendLine(headers.joinToString(";"))

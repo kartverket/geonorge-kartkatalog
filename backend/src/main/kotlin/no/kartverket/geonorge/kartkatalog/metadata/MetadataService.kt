@@ -1,5 +1,6 @@
 package no.kartverket.geonorge.kartkatalog.metadata
 
+import no.kartverket.geonorge.kartkatalog.i18n.Language
 import no.kartverket.geonorge.kartkatalog.integrations.geonetwork.MetadataRecordSource
 import no.kartverket.geonorge.kartkatalog.integrations.register.RegisterClient
 import no.kartverket.geonorge.kartkatalog.metadata.models.ProductMetadata
@@ -15,11 +16,14 @@ class MetadataService(
     private val metadataMapper: MetadataMapper,
     private val registerClient: RegisterClient,
 ) {
-    suspend fun getMetadata(uuid: String): ProductMetadata {
+    suspend fun getMetadata(
+        uuid: String,
+        language: Language = Language.DEFAULT,
+    ): ProductMetadata {
         val record =
             recordSource.getRecordByUuid(uuid)
                 ?: throw MetadataRecordNotFoundException(uuid)
-        return metadataMapper.toProductMetadata(record)
+        return metadataMapper.toProductMetadata(record, language)
     }
 
     suspend fun getTegneregler(uuid: String): TegnereglerItem? {

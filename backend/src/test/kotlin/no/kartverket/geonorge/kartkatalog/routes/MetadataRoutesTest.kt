@@ -439,6 +439,43 @@ class MetadataRoutesTest {
     }
 
     @Test
+    fun `negotiates english for metadata and linked distributions`() {
+        val (metadataService, linkedDistributionsService) =
+            createMetadataService(responseXmlWithWms, solrDocJson = datasetWithViewServiceSolrJson)
+
+        testApp(metadataService, linkedDistributionsService) {
+            val english = client.get("/metadata/c750a3f5-1cb8-46aa-a5eb-e13ee0cb9689?lang=en")
+            assertEquals(HttpStatusCode.OK, english.status)
+            assertEquals("en", english.headers[HttpHeaders.ContentLanguage])
+            assertContains(
+                english.headers
+                    .getAll(HttpHeaders.Vary)
+                    .orEmpty()
+                    .joinToString(),
+                "Accept-Language",
+            )
+            assertContains(english.headers[HttpHeaders.SetCookie].orEmpty(), "_culture=en")
+            assertContains(english.bodyAsText(), "\"organization\":\"Norwegian Mapping Authority\"")
+
+            val norwegian =
+                client.get("/metadata/c750a3f5-1cb8-46aa-a5eb-e13ee0cb9689?lang=invalid") {
+                    headers.append(HttpHeaders.Cookie, "_culture=no")
+                    headers.append(HttpHeaders.AcceptLanguage, "en")
+                }
+            assertEquals("no", norwegian.headers[HttpHeaders.ContentLanguage])
+            assertContains(norwegian.bodyAsText(), "\"organization\":\"Kartverket\"")
+
+            val linked =
+                client.get("/metadata/c750a3f5-1cb8-46aa-a5eb-e13ee0cb9689/linked-distributions") {
+                    headers.append(HttpHeaders.AcceptLanguage, "en-GB")
+                }
+            assertEquals(HttpStatusCode.OK, linked.status)
+            assertEquals("en", linked.headers[HttpHeaders.ContentLanguage])
+            assertContains(linked.bodyAsText(), "\"organization\":\"Norwegian Mapping Authority\"")
+        }
+    }
+
+    @Test
     fun `returns 400 for linked-distributions when id is blank`() {
         val (metadataService, linkedDistributionsService) =
             createMetadataService(responseXml)

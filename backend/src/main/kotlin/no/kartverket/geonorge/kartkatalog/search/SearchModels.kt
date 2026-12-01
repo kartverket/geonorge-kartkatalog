@@ -2,6 +2,7 @@ package no.kartverket.geonorge.kartkatalog.search
 
 import kotlinx.serialization.Serializable
 import no.kartverket.geonorge.kartkatalog.download.DownloadItem
+import no.kartverket.geonorge.kartkatalog.i18n.Labels
 
 data class SearchRequest(
     val text: String? = null,
@@ -70,19 +71,10 @@ data class SearchFacetValue(
     val count: Int,
 )
 
-val FACET_LABELS: Map<String, String> =
-    linkedMapOf(
-        "type" to "Type",
-        "theme" to "Tema",
-        "organizations" to "Utgiver",
-        "area" to "Geografisk område",
-        "dataaccess" to "Tilgang til data",
-        "DistributionProtocols" to "Distribusjonsform",
-        "nationalinitiative" to "Samarbeid og lover",
-    )
-
 val FACET_ORDER: Map<String, Int> =
-    FACET_LABELS.keys.withIndex().associate { (i, field) -> field to i }
+    Labels.facets.keys
+        .withIndex()
+        .associate { (i, field) -> field to i }
 
 @Serializable
 data class SearchResultItem(
