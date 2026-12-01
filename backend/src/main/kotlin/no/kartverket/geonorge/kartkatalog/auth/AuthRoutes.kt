@@ -19,6 +19,11 @@ data class AuthInfoResponse(
     val organizationName: String? = null,
 )
 
+@Serializable
+data class GeoIdTokenResponse(
+    val accessToken: String,
+)
+
 // Session endpoints used only by our own frontend, so they are kept out of the public API docs.
 fun Route.authRoutes(authentication: GeoIdAuthentication) =
     undocumented {
@@ -41,20 +46,20 @@ fun Route.authRoutes(authentication: GeoIdAuthentication) =
                     }
                 }
             }
-        }
 
-        // Skal kun nås fra frontend-serveren (internt), aldri fra nettleseren via ingress
-        route("/internal/auth/geoid/token") {
-            /**
-             * Returns the GeoID access token for the session, used by the frontend server for restricted downloads.
-             *
-             * Cookie: GEOID_SESSION [String] Authenticated GeoID session cookie.
-             * Response: 200 application/json [GeoIdTokenResponse] The session's access token.
-             * Response: 401 No valid GeoID session.
-             */
-            get {
-                call.response.header(HttpHeaders.CacheControl, "no-store")
-                call.respond(GeoIdTokenResponse(accessToken = call.principal.accessToken))
+            // Skal kun nås fra frontend-serveren (internt), aldri fra nettleseren via ingress
+            route("/internal/auth/geoid/token") {
+                /**
+                 * Returns the GeoID access token for the session, used by the frontend server for restricted downloads.
+                 *
+                 * Cookie: GEOID_SESSION [String] Authenticated GeoID session cookie.
+                 * Response: 200 application/json [GeoIdTokenResponse] The session's access token.
+                 * Response: 401 No valid GeoID session.
+                 */
+                get {
+                    call.response.header(HttpHeaders.CacheControl, "no-store")
+                    call.respond(GeoIdTokenResponse(accessToken = call.principal.accessToken))
+                }
             }
         }
     }
