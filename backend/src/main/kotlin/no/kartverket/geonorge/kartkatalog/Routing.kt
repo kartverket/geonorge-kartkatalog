@@ -17,8 +17,6 @@ import io.ktor.server.routing.routingRoot
 import no.kartverket.geonorge.kartkatalog.auth.authRoutes
 import no.kartverket.geonorge.kartkatalog.config.AppConfig
 import no.kartverket.geonorge.kartkatalog.config.GeoIdAuthentication
-import no.kartverket.geonorge.kartkatalog.distribution.DistributionsService
-import no.kartverket.geonorge.kartkatalog.distribution.distributionsRoutes
 import no.kartverket.geonorge.kartkatalog.integrations.geonetwork.GeonetworkClient
 import no.kartverket.geonorge.kartkatalog.integrations.met.MetClient
 import no.kartverket.geonorge.kartkatalog.integrations.met.MetFallbackMetadataRecordSource
@@ -115,7 +113,6 @@ fun Application.configureRouting(
         searchRoutes(searchService)
         legacyRoutes(legacyService)
         metadataRoutes(metadataService, linkedDistributionsService)
-        distributionsRoutes(distributionsService)
         authRoutes(authentication)
     }
 }
