@@ -51,16 +51,8 @@
 .finishButtonContainer {
   display: flex;
   gap: var(--ds-size-2);
-  justify-content: space-between;
+  justify-content: flex-end;
   margin-top: var(--ds-size-4);
-}
-
-.finishLink {
-  color: var(--dsc-button-color);
-}
-
-.finishLink:hover {
-  color: var(--dsc-button-color--hover);
 }
 
 .removeAllButton.removeAllButton {

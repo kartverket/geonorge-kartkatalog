@@ -4,7 +4,6 @@ import kotlinx.datetime.Instant
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonArray
-import no.kartverket.geonorge.kartkatalog.distribution.MapCapabilityFields
 
 @Serializable
 data class SolrResponse(
@@ -105,7 +104,10 @@ data class SolrDocument(
     val typename: String? = null,
     val spatialscope: List<String>? = null,
     val resourceReferenceCodeName: String? = null,
-) : MapCapabilityFields
+) : MapCapabilityFields {
+    val isTimeSeries: Boolean
+        get() = type == "series" && typename == "series_time"
+}
 
 data class RelatedServiceReference(
     val uuid: String,

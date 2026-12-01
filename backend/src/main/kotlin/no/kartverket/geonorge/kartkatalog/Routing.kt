@@ -20,8 +20,8 @@ import no.kartverket.geonorge.kartkatalog.config.GeoIdAuthentication
 import no.kartverket.geonorge.kartkatalog.distribution.DistributionsService
 import no.kartverket.geonorge.kartkatalog.distribution.distributionsRoutes
 import no.kartverket.geonorge.kartkatalog.integrations.geonetwork.GeonetworkClient
-import no.kartverket.geonorge.kartkatalog.integrations.geonetwork.MetClient
-import no.kartverket.geonorge.kartkatalog.integrations.geonetwork.MetFallbackMetadataRecordSource
+import no.kartverket.geonorge.kartkatalog.integrations.met.MetClient
+import no.kartverket.geonorge.kartkatalog.integrations.met.MetFallbackMetadataRecordSource
 import no.kartverket.geonorge.kartkatalog.integrations.register.RegisterClient
 import no.kartverket.geonorge.kartkatalog.integrations.solr.SolrClient
 import no.kartverket.geonorge.kartkatalog.integrations.vertex.VertexAIClient
@@ -50,10 +50,11 @@ fun Application.configureRouting(
     authentication: GeoIdAuthentication,
 ) {
     val httpClient = HttpClient(CIO) { install(HttpTimeout) }
+    val metClient = MetClient(httpClient, appConfig.metUrl)
     val recordSource =
         MetFallbackMetadataRecordSource(
             primary = GeonetworkClient(httpClient, appConfig.geonetworkBaseUrl),
-            met = MetClient(httpClient, appConfig.metUrl),
+            met = metClient,
         )
     val registerClient = RegisterClient(httpClient, appConfig.registerBaseUrl)
     val codeListTranslator = CodeListTranslator(registerClient)
@@ -62,8 +63,7 @@ fun Application.configureRouting(
     val metadataMapper = MetadataMapper(codeListTranslator)
     val metadataService = MetadataService(recordSource, metadataMapper, registerClient)
     val solrClient = SolrClient(httpClient, appConfig.solrBaseUrl)
-    val linkedDistributionsService = LinkedDistributionsService(solrClient, recordSource)
-    val distributionsService = DistributionsService(solrClient, recordSource, codeListTranslator)
+    val linkedDistributionsService = LinkedDistributionsService(solrClient, recordSource, metClient)
     val embeddingClient =
         appConfig.vertexAIConfig?.let {
             runCatching { VertexAIClient(it) }
