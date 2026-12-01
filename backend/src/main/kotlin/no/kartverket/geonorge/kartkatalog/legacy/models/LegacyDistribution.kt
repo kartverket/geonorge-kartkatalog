@@ -1,5 +1,7 @@
 package no.kartverket.geonorge.kartkatalog.legacy.models
 
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.buildJsonObject
 import no.kartverket.geonorge.kartkatalog.legacy.putText
 
@@ -37,3 +39,10 @@ internal data class DistributionDetails(
             putText("URL", url)
         }
 }
+
+@Serializable
+internal data class Distribution(
+    @SerialName("Uuid") val uuid: String,
+    @SerialName("Protocol") val protocol: String?,
+    @SerialName("Title") val title: String?,
+)
