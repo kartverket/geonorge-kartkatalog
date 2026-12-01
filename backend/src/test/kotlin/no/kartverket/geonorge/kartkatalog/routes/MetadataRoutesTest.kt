@@ -522,7 +522,10 @@ class MetadataRoutesTest {
             createMetadataService(responseXml, solrDocJson = timeSeriesSolrJson, metXml = metXml)
 
         testApp(metadataService, linkedDistributionsService) {
-            val response = client.get("/metadata/no.met:9fbe6a04-279c-46b8-a582-bb08f4b11794/linked-distributions")
+            val response =
+                client.get(
+                    "/api/v1/metadata/no.met:9fbe6a04-279c-46b8-a582-bb08f4b11794/linked-distributions",
+                )
 
             assertEquals(HttpStatusCode.OK, response.status)
             val members = seriesMembers(response.bodyAsText())
@@ -556,7 +559,7 @@ class MetadataRoutesTest {
             )
 
         testApp(metadataService, linkedDistributionsService) {
-            val response = client.get("/metadata/9fbe6a04-279c-46b8-a582-bb08f4b11794/linked-distributions")
+            val response = client.get("/api/v1/metadata/9fbe6a04-279c-46b8-a582-bb08f4b11794/linked-distributions")
 
             assertEquals(HttpStatusCode.OK, response.status)
             assertEquals(emptyList(), seriesMembers(response.bodyAsText()))
@@ -573,7 +576,10 @@ class MetadataRoutesTest {
             )
 
         testApp(metadataService, linkedDistributionsService) {
-            val response = client.get("/metadata/no.met:9fbe6a04-279c-46b8-a582-bb08f4b11794/linked-distributions")
+            val response =
+                client.get(
+                    "/api/v1/metadata/no.met:9fbe6a04-279c-46b8-a582-bb08f4b11794/linked-distributions",
+                )
 
             assertEquals(HttpStatusCode.OK, response.status)
             assertEquals(emptyList(), seriesMembers(response.bodyAsText()))
