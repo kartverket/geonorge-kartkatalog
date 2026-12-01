@@ -28,8 +28,9 @@ class LinkedDistributionsService(
     private val log = LoggerFactory.getLogger(LinkedDistributionsService::class.java)
 
     /** Tittel og organisasjon i relaterte kort hentes på [language], med fallback til norsk. */
-    suspend fun getLinkedDistributions(uuid: String,
-                                       language: Language = Language.DEFAULT,
+    suspend fun getLinkedDistributions(
+        uuid: String,
+        language: Language = Language.DEFAULT,
     ): LinkedDistributions {
         val solrDoc = solrClient.getMetadataByUuid(uuid) ?: return LinkedDistributions()
 
