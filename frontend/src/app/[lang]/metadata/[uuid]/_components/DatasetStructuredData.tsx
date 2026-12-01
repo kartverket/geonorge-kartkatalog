@@ -1,4 +1,5 @@
 import { getLocale } from "@/app/[lang]/dictionaries";
+import type { HierarchyLevel } from "@/lib/schemas/common";
 import type { ProductMetadata } from "@/lib/schemas/product";
 
 type DatasetStructuredDataProps = {
@@ -35,8 +36,8 @@ function serializeJsonLd(value: object): string {
   return JSON.stringify(value).replace(/</g, "\\u003c");
 }
 
-function getSchemaType(hierarchyLevel: string): string {
-  switch (hierarchyLevel.toLowerCase()) {
+function getSchemaType(hierarchyLevel: HierarchyLevel | null): string {
+  switch (hierarchyLevel) {
     case "dataset":
     case "series":
       return "Dataset";
@@ -93,9 +94,7 @@ export async function DatasetStructuredData({
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": schemaType,
-    "@id": pageUrl
-      ? `${pageUrl}#${metadata.hierarchyLevel.toLowerCase()}`
-      : undefined,
+    "@id": pageUrl ? `${pageUrl}#${metadata.hierarchyLevel}` : undefined,
     url: pageUrl,
     identifier: uuid,
     name: metadata.title,
@@ -106,7 +105,7 @@ export async function DatasetStructuredData({
     isAccessibleForFree: metadata.accessState === "open",
     serviceType:
       schemaType === "Service"
-        ? metadata.hierarchyLevel.toLowerCase() === "servicelayer"
+        ? metadata.hierarchyLevel === "servicelayer"
           ? "Geospatial service layer"
           : "Geospatial service"
         : undefined,

@@ -10,7 +10,8 @@ import {
   isGeonorgeFileDownloadProtocol,
 } from "@/app/[lang]/metadata/[uuid]/_utils/distributionProtocols";
 import { getGeonorgeDownloadUrl } from "@/app/[lang]/metadata/[uuid]/_utils/distributions";
-import type { AccessState, DistributionGroup } from "@/lib/schemas/product";
+import type { AccessState } from "@/lib/schemas/common";
+import type { DistributionGroup } from "@/lib/schemas/product";
 import { LOCATIONS } from "@/posthog/posthog";
 
 export function DistributionDetailActionButton({
