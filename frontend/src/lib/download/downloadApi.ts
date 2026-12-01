@@ -167,6 +167,8 @@ const OrderReceiptFileSchema = z.object({
   format: z.string().nullish(),
   metadataUuid: z.string().nullish(),
   metadataName: z.string().nullish(),
+  fileId: z.string().nullish(),
+  isRestricted: z.boolean().nullish(),
 });
 
 const OrderReceiptSchema = z.object({
