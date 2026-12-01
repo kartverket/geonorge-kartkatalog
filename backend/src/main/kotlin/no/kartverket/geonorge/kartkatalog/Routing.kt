@@ -38,12 +38,6 @@ import no.kartverket.geonorge.kartkatalog.search.SearchEngine
 import no.kartverket.geonorge.kartkatalog.search.SearchService
 import no.kartverket.geonorge.kartkatalog.search.searchRoutes
 
-// Internal routes used by the frontend (BFF auth, session user and token) are left out of the public API docs.
-private val undocumentedPathPrefixes = listOf("/bff", "/beta/bff", "/auth", "/api/me", "/internal", "/actuator")
-
-private fun String.isUndocumented(): Boolean =
-    this == "/" || undocumentedPathPrefixes.any { this == it || startsWith("$it/") }
-
 fun Application.configureRouting(
     appConfig: AppConfig,
     authentication: GeoIdAuthentication,
@@ -136,9 +130,5 @@ fun Application.configureRouting(
         deprecatedAlias("") {
             metadataRoutes(metadataService, linkedDistributionsService)
         }
-        searchRoutes(searchService)
-        legacyRoutes(legacyService)
-        metadataRoutes(metadataService, linkedDistributionsService)
-        authRoutes(authentication)
     }
 }

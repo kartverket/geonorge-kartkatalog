@@ -120,7 +120,7 @@ export async function getGeoIdAuthInfo(cookie?: string): Promise<AuthInfo> {
 /** Henter GeoID-tokenet til sesjonen fra backend. Tokenet skal aldri sendes til nettleseren. */
 export async function getGeoIdAccessToken(cookie: string): Promise<string> {
   const body = await fetchJson(
-    `${API_BASE}/internal/auth/geoid/token`,
+    `${API_BASE}/api/internal/auth/geoid/token`,
     {
       method: "GET",
       cache: "no-store",

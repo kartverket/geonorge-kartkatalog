@@ -76,7 +76,7 @@ Det offentlige API-et ligger under `/api/v1` (se «API versioning» i [README](.
 | `GET /api/v1/distributions/{uuid}` | Distribusjoner for en post | Ikke funnet brukt i frontend |
 | `/api/search`, `/api/distributions/*`, `/api/download/*`, `/metadata/*` | Utfasede stier fra før versjoneringen; samme ruter som under `/api/v1`, med `Deprecation`- og `Sunset`-header | Eksterne konsumenter som ikke har flyttet seg ennå |
 | `GET /api/me/geoid` | Innlogget GeoID-bruker | Frontend (`AuthProvider`) |
-| `GET /internal/auth/geoid/token` | GeoID-tokenet til sesjonen (kun internt, ikke via ingress) | Frontend-serveren (begrensede nedlastinger) |
+| `GET /api/internal/auth/geoid/token` | GeoID-tokenet til sesjonen (kun internt, ikke via ingress) | Frontend-serveren (begrensede nedlastinger) |
 | `GET /auth/geoid/login`, `/auth/geoid/logout` | Start innlogging / utlogging (OIDC-plugin) | Frontend (`/bff/auth/...`) |
 | `GET /` | Helsesjekk (Docker `HEALTHCHECK`) | Container |
 | `GET /swagger` | Swagger UI | Utviklere |
@@ -90,7 +90,7 @@ Interne ruter (`/`, legacy-rutene, `/api/me`, `…/metadata/{uuid}/linked-distri
 - **To søkekontrakter** – `/api/v1/search` er ny; `/search` bevarer legacy-kontrakten slik at eksisterende konsumenter ikke brytes. De deler Solr-utførelse, men har egne spørringsbyggere.
 - **OpenAPI fra KDoc** – `codeInferenceEnabled = false`; parametere og svar må dokumenteres eksplisitt og holdes i synk med handlerne.
 - **Vektorsøk er valgfritt** (`VECTOR_SEARCH_ENABLED`, default av). Feiler Vertex-klienten ved oppstart, logges en advarsel og vektorsøk slås av.
-- **GeoID-token til frontend-serveren** – `/internal/auth/geoid/token` gir frontend-serveren tokenet for begrensede nedlastinger. Ruten skal ikke eksponeres via ingress, ellers kan tokenet hentes fra nettleseren.
+- **GeoID-token til frontend-serveren** – `/api/internal/auth/geoid/token` gir frontend-serveren tokenet for begrensede nedlastinger. Ruten skal ikke eksponeres via ingress, ellers kan tokenet hentes fra nettleseren.
 - **Jackson-BOM låst** til sikker versjon (CVE) fordi `auth.oidc` drar inn en eldre; fjern når oidc oppdateres.
 - **Ingen indeksering her** – backend leser kun Solr. Indeksering vedlikeholdes av eksisterende Solr-oppsett (se legacy-dokumentasjon).
 

@@ -61,7 +61,7 @@ The public API is served under `/api/v1` (`API_V1` in `ApiVersioning.kt`). Route
 
 ## Restricted downloads
 
-Download orders are placed by the frontend server directly against the download API. For GeoID users, the frontend server fetches the session's access token from `GET /internal/auth/geoid/token`. This route must only be reachable from the frontend server, never through the public ingress.
+Download orders are placed by the frontend server directly against the download API. For GeoID users, the frontend server fetches the session's access token from `GET /api/internal/auth/geoid/token`. This route must only be reachable from the frontend server, never through the public ingress.
 
 ## Legacy search compatibility
 
