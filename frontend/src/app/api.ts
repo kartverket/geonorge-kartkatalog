@@ -35,6 +35,7 @@ import {
 } from "@/lib/schemas/tegneregler";
 
 const API_BASE = process.env.API_BASE;
+const API_V1 = `${API_BASE}/api/v1`;
 const REGISTER_BASE_URL = process.env.REGISTER_BASE_URL;
 const katalogBaseUrl: string | undefined = process.env.KATALOG_BASE_URL;
 export const KATALOG_ORIGIN = new URL(katalogBaseUrl ?? "https://dummy.org")
@@ -214,7 +215,7 @@ async function fetchJson(
 export const getMetadata = cache(
   async (uuid: string, notFoundOn404 = true): Promise<ProductMetadata> => {
     if (!uuid) throw new Error("uuid is required");
-    const url = `${API_BASE}/metadata/${encodeURIComponent(uuid)}`;
+    const url = `${API_V1}/metadata/${encodeURIComponent(uuid)}`;
     // Fetch as unknown and validate the shape with Zod before returning typed data
     const body = await fetchJson(url, { method: "GET" }, { notFoundOn404 });
     return parseProductMetadata(body);
@@ -243,7 +244,7 @@ export async function getLinkedDistributions(
   uuid: string,
 ): Promise<LinkedDistributions> {
   if (!uuid) throw new Error("uuid is required");
-  const url = `${API_BASE}/metadata/${encodeURIComponent(uuid)}/linked-distributions`;
+  const url = `${API_V1}/metadata/${encodeURIComponent(uuid)}/linked-distributions`;
   const body = await fetchJson(
     url,
     { method: "GET" },
@@ -300,7 +301,7 @@ export async function getProduktark(
   uuid: string,
 ): Promise<ProduktarkItem | null> {
   if (!uuid) throw new Error("uuid is required");
-  const url = `${API_BASE}/metadata/${encodeURIComponent(uuid)}/produktark`;
+  const url = `${API_V1}/metadata/${encodeURIComponent(uuid)}/produktark`;
   const body = await fetchJson(
     url,
     { method: "GET" },
@@ -321,7 +322,7 @@ export async function getProduktspesifikasjon(
   uuid: string,
 ): Promise<ProduktspesifikasjonItem | null> {
   if (!uuid) throw new Error("uuid is required");
-  const url = `${API_BASE}/metadata/${encodeURIComponent(uuid)}/produktspesifikasjon`;
+  const url = `${API_V1}/metadata/${encodeURIComponent(uuid)}/produktspesifikasjon`;
   const body = await fetchJson(
     url,
     { method: "GET" },
@@ -342,7 +343,7 @@ export async function getTegneregler(
   uuid: string,
 ): Promise<TegnereglerItem | null> {
   if (!uuid) throw new Error("uuid is required");
-  const url = `${API_BASE}/metadata/${encodeURIComponent(uuid)}/tegneregler`;
+  const url = `${API_V1}/metadata/${encodeURIComponent(uuid)}/tegneregler`;
   const body = await fetchJson(
     url,
     { method: "GET" },
@@ -383,7 +384,7 @@ export async function getSearchResults({
     }
   }
 
-  const url = `${API_BASE}/api/search?${params.toString()}`;
+  const url = `${API_V1}/search?${params.toString()}`;
   const body = await fetchJson(url, { method: "GET" });
   return parseSearchResult(body);
 }

@@ -50,19 +50,19 @@ Arbeidsregler og konvensjoner (serverkomponenter først, CSS Modules, breakpoint
 
 Klientkomponenter bruker `bffPath` (`${basePath}/bff`) i stedet for å kalle backend direkte.
 
-| Endepunkt                             | Backend-kall                                                         | Brukes av                     |
-| ------------------------------------- | -------------------------------------------------------------------- | ----------------------------- |
-| `GET /bff/search`                     | `GET /api/search`                                                    | Autocomplete i søkefeltet     |
-| `GET /bff/metadata/[uuid]`            | `GET /metadata/{uuid}`                                               | Nedlastingssiden              |
-| `GET /bff/download/options/[uuid]`    | Nedlastings-API (capabilities, områder)                              | Nedlastingssiden              |
-| `POST /bff/download/order-restricted` | Samme som `/bff/download/order` (krever Ansattporten via ztoperator) | Ansattporten-brukere          |
-| `POST /bff/download/order`            | Nedlastings-API (bestilling)                                         | Nedlastingssiden              |
-| `GET /bff/me/geoid`                   | `GET /api/me/geoid`                                                  | `AuthProvider`                |
-| `GET /bff/me`                         | – (leser autorisasjonsheader)                                        | `AuthProvider` (Ansattporten) |
-| `GET /bff/auth/geoid/login`           | `GET /auth/geoid/login`                                              | Innloggingsknapp i header     |
-| `GET /bff/auth/geoid/callback`        | OIDC-callback                                                        | GeoID (redirect-URI)          |
-| `POST /bff/auth/logout`               | `GET /auth/geoid/logout` (eller Ansattporten)                        | Profilmeny                    |
-| `GET /bff/auth/ansattporten/login`    | – (setter provider-cookie, redirect)                                 | Innloggingsknapp i header     |
+| Endepunkt                             | Backend-kall                                  | Brukes av                              |
+| ------------------------------------- | --------------------------------------------- | -------------------------------------- |
+| `GET /bff/search`                     | `GET /api/v1/search`                          | Autocomplete i søkefeltet              |
+| `GET /bff/metadata/[uuid]`            | `GET /api/v1/metadata/{uuid}`                 | Nedlastingssiden                       |
+| `GET /bff/download/options/[uuid]`    | `GET /api/v1/download/options/{uuid}`         | Nedlastingssiden                       |
+| `POST /bff/download/order`            | `POST /api/v1/download/order`                 | Nedlastingssiden                       |
+| `POST /bff/download/order-restricted` | `POST /api/v1/download/order-restricted`      | Begrensede nedlastinger (Bearer-token) |
+| `GET /bff/me/geoid`                   | `GET /api/me/geoid`                           | `AuthProvider`                         |
+| `GET /bff/me`                         | – (leser autorisasjonsheader)                 | `AuthProvider` (Ansattporten)          |
+| `GET /bff/auth/geoid/login`           | `GET /auth/geoid/login`                       | Innloggingsknapp i header              |
+| `GET /bff/auth/geoid/callback`        | OIDC-callback                                 | GeoID (redirect-URI)                   |
+| `POST /bff/auth/logout`               | `GET /auth/geoid/logout` (eller Ansattporten) | Profilmeny                             |
+| `GET /bff/auth/ansattporten/login`    | – (setter provider-cookie, redirect)          | Innloggingsknapp i header              |
 
 Serverkomponenter kaller backend direkte via `src/app/api.ts` (søk, metadata, linked-distributions, produktark, produktspesifikasjon, tegneregler). Innsiktsgrupper hentes fra registeret.
 
