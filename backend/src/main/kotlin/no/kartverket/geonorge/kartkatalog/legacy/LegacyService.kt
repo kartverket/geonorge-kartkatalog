@@ -9,6 +9,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import no.kartverket.geonorge.kartkatalog.i18n.Language
 import no.kartverket.geonorge.kartkatalog.integrations.geonetwork.MetadataRecordSource
 import no.kartverket.geonorge.kartkatalog.integrations.geonetwork.model.Contact
 import no.kartverket.geonorge.kartkatalog.integrations.geonetwork.model.DistributionFormat
@@ -98,15 +99,15 @@ class LegacyService(
 
     internal suspend fun searchHits(
         request: LegacySearchRequest,
-        language: String,
+        language: Language,
     ): SearchHits = searchOutcome(request, language).hits
 
     private suspend fun searchOutcome(
         request: LegacySearchRequest,
-        language: String,
+        language: Language,
     ): SearchOutcome =
         try {
-            SearchOutcome.Success(engine.search(LegacySearchQuery.build(request), request.text, language == "en"))
+            SearchOutcome.Success(engine.search(LegacySearchQuery.build(request), request.text, language))
         } catch (e: CancellationException) {
             throw e
         } catch (e: SolrException) {
@@ -117,7 +118,7 @@ class LegacyService(
 
     internal suspend fun search(
         request: LegacySearchRequest,
-        language: String,
+        language: Language,
     ): JsonObject {
         val outcome = searchOutcome(request, language)
         if (outcome is SearchOutcome.SolrFailure) {
@@ -130,11 +131,11 @@ class LegacyService(
 
     internal suspend fun simpleSearch(
         organization: String?,
-        language: String,
+        language: Language,
     ): JsonObject {
         val hits =
             solrClient
-                .search(SolrCore.METADATA_ALL, SimpleMetadataQuery.build(organization))
+                .search(SolrCore.metadataAll(language), SimpleMetadataQuery.build(organization))
                 .toSearchHits()
         return LegacySearchResponseMapper(language, kartkatalogUrl, loadAreas())
             .build(SimpleMetadataQuery.LIMIT, SimpleMetadataQuery.OFFSET, hits)
@@ -142,12 +143,12 @@ class LegacyService(
 
     internal suspend fun metadataItem(
         uuid: String,
-        language: String,
+        language: Language,
     ): JsonObject {
         // Legacy swallows Solr errors, so a failure looks the same as an unknown uuid.
         val doc =
             try {
-                solrClient.getMetadataByUuid(uuid)
+                solrClient.getMetadataByUuid(uuid, language)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -187,10 +188,10 @@ class LegacyService(
     /** Returns null when the record does not exist. */
     suspend fun getData(
         uuid: String,
-        language: String,
+        language: Language,
     ): JsonObject? {
         val record = recordSource.getRecordByUuid(uuid) ?: return null
-        val english = language == "en"
+        val english = language.isEnglish
         val isService = record.hierarchyLevel == "service"
         val isDatasetLike = record.hierarchyLevel == "dataset" || record.hierarchyLevel == "series"
         val solrDoc = if (isDatasetLike) fetchSolrDoc(uuid) else null
@@ -466,7 +467,7 @@ class LegacyService(
 
     private suspend fun accessConstraints(
         record: MetadataRecord,
-        language: String,
+        language: Language,
     ): String? =
         record.legalConstraints?.let { lc ->
             // Legacy GeoNorgeAPI: the INSPIRE access link is mapped to a code (FixConstraints), otherwise a

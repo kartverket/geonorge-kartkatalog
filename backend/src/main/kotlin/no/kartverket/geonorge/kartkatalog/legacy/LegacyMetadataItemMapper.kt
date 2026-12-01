@@ -3,16 +3,18 @@ package no.kartverket.geonorge.kartkatalog.legacy
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import no.kartverket.geonorge.kartkatalog.i18n.Labels
+import no.kartverket.geonorge.kartkatalog.i18n.Language
 import no.kartverket.geonorge.kartkatalog.integrations.solr.SolrDocument
 import java.net.URI
 
 // Mirrors SearchResultItemViewModel in the legacy catalogue (api/metadata/{uuid}). A missing document gives
 // an item without Uuid, as in legacy.
 internal class LegacyMetadataItemMapper(
-    language: String,
+    private val language: Language,
     private val norgeskartUrl: String,
 ) {
-    private val english = language == "en"
+    private val english = language.isEnglish
 
     fun build(doc: SolrDocument?): JsonObject {
         val type = doc?.type
@@ -175,16 +177,7 @@ internal class LegacyMetadataItemMapper(
             else -> "label-default"
         }
 
-    private fun translatedType(type: String?): String? =
-        when (type) {
-            "dataset" -> if (english) "Dataset" else "Datasett"
-            "software" -> if (english) "Application" else "Applikasjon"
-            "service" -> if (english) "Service" else "Tjeneste"
-            "servicelayer" -> if (english) "Service layer" else "Tjenestelag"
-            "series" -> if (english) "Dataset series" else "Datasettserie"
-            "dimensionGroup" -> if (english) "Data package" else "Datapakke"
-            else -> type
-        }
+    private fun translatedType(type: String?): String? = Labels.type(type, language)
 
     private fun seoFriendly(input: String?): String =
         (input ?: "")

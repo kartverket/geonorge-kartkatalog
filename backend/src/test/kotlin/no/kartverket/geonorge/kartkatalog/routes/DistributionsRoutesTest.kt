@@ -51,6 +51,33 @@ class DistributionsRoutesTest {
         """{"responseHeader": {"status": 0, "QTime": 1}, "response": {"numFound": 1, "start": 0,
           "docs": [{"uuid": "app-uuid", "title": "Kartapplikasjon", "distribution_protocol": "OGC:WFS"}]}}"""
 
+    private val englishAppSolr =
+        """{"responseHeader": {"status": 0, "QTime": 1}, "response": {"numFound": 1, "start": 0,
+          "docs": [{"uuid": "app-uuid", "title": "Map application", "distribution_protocol": "OGC:WFS"}]}}"""
+
+    private val norwegianCodeList =
+        """{"containeditems": [{"label": "WFS-tjeneste", "codevalue": "OGC:WFS"},
+          {"label": "WMS-tjeneste", "codevalue": "OGC:WMS"}]}"""
+
+    private val englishCodeList =
+        """{"containeditems": [{"label": "WFS service", "codevalue": "OGC:WFS"},
+          {"label": "WMS service", "codevalue": "OGC:WMS"}]}"""
+
+    private val englishDatasetXml =
+        recordXml
+            .replace("codeListValue=\"service\"", "codeListValue=\"dataset\"")
+            .replace(
+                "<gco:CharacterString>Matrikkelen - Bygningspunkt WFS</gco:CharacterString>",
+                """
+                <gco:CharacterString>Matrikkelen - Bygningspunkt WFS</gco:CharacterString>
+                <gmd:PT_FreeText>
+                    <gmd:textGroup>
+                        <gmd:LocalisedCharacterString locale="#ENG">Cadastre - Building points WFS</gmd:LocalisedCharacterString>
+                    </gmd:textGroup>
+                </gmd:PT_FreeText>
+                """.trimIndent(),
+            )
+
     private fun xmlWithFormatAndExtraTransferOption(
         formatProtocol: String,
         sourceXml: String = recordXml,
@@ -93,6 +120,8 @@ class DistributionsRoutesTest {
         relatedXml: String = xml,
         solrStatus: HttpStatusCode = HttpStatusCode.OK,
         applicationStatus: HttpStatusCode = HttpStatusCode.OK,
+        englishApplicationSolr: String = englishAppSolr,
+        englishApplicationStatus: HttpStatusCode = HttpStatusCode.OK,
         block: suspend io.ktor.server.testing.ApplicationTestBuilder.() -> Unit,
     ) = testApplication {
         var geonetworkRequests = 0
@@ -111,12 +140,14 @@ class DistributionsRoutesTest {
                         }
                         path == "/api/kodelister/${CodeList.DISTRIBUTION_TYPES.systemId}" ->
                             respond(
-                                """{"containeditems": [{"label": "WFS-tjeneste", "codevalue": "OGC:WFS"}, {"label": "WMS-tjeneste", "codevalue": "OGC:WMS"}]}""",
+                                if (request.url.parameters["lang"] == "en") englishCodeList else norwegianCodeList,
                                 HttpStatusCode.OK,
                                 json,
                             )
                         path == "/solr/metadata_all/select" -> respond(metadataSolr, solrStatus, json)
                         path == "/solr/applications/select" -> respond(applicationSolr, applicationStatus, json)
+                        path == "/solr/applications_en/select" ->
+                            respond(englishApplicationSolr, englishApplicationStatus, json)
                         path.startsWith("/solr/") -> respond(emptySolr, solrStatus, json)
                         else -> respond("{}", HttpStatusCode.NotFound)
                     }
@@ -357,5 +388,35 @@ class DistributionsRoutesTest {
                     .jsonObject
             assertEquals("Kartapplikasjon", application["Title"]?.jsonPrimitive?.content)
             assertEquals("WFS-tjeneste", application["Protocol"]?.jsonPrimitive?.content)
+        }
+
+    @Test
+    fun `returns English titles, protocols and applications for lang=en`() =
+        testApp(englishDatasetXml) {
+            val response = client.get("/api/distributions/$uuid?lang=en")
+
+            assertEquals("en", response.headers[HttpHeaders.ContentLanguage])
+            val byUuid =
+                Json
+                    .parseToJsonElement(response.bodyAsText())
+                    .jsonArray
+                    .associate { it.jsonObject["Uuid"]?.jsonPrimitive?.content to it.jsonObject }
+            assertEquals("Cadastre - Building points WFS", byUuid[uuid]?.get("Title")?.jsonPrimitive?.content)
+            assertEquals("WFS service", byUuid[uuid]?.get("Protocol")?.jsonPrimitive?.content)
+            assertEquals("Map application", byUuid["app-uuid"]?.get("Title")?.jsonPrimitive?.content)
+            assertEquals("WFS service", byUuid["app-uuid"]?.get("Protocol")?.jsonPrimitive?.content)
+        }
+
+    @Test
+    fun `falls back to Norwegian applications core when the English core fails`() =
+        testApp(englishDatasetXml, englishApplicationStatus = HttpStatusCode.InternalServerError) {
+            val application =
+                Json
+                    .parseToJsonElement(client.get("/api/distributions/$uuid?lang=en").bodyAsText())
+                    .jsonArray
+                    .single { it.jsonObject["Uuid"]?.jsonPrimitive?.content == "app-uuid" }
+                    .jsonObject
+            assertEquals("Kartapplikasjon", application["Title"]?.jsonPrimitive?.content)
+            assertEquals("WFS service", application["Protocol"]?.jsonPrimitive?.content)
         }
 }

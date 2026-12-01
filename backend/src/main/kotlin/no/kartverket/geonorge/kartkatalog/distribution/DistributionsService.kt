@@ -5,6 +5,8 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import no.kartverket.geonorge.kartkatalog.i18n.Labels
+import no.kartverket.geonorge.kartkatalog.i18n.Language
 import no.kartverket.geonorge.kartkatalog.integrations.geonetwork.MetadataRecordSource
 import no.kartverket.geonorge.kartkatalog.integrations.geonetwork.model.MetadataRecord
 import no.kartverket.geonorge.kartkatalog.integrations.register.CodeList
@@ -29,12 +31,19 @@ class DistributionsService(
 ) {
     private val log = LoggerFactory.getLogger(DistributionsService::class.java)
 
-    suspend fun getDistributions(uuid: String): List<Distribution> =
+    /**
+     * Distribusjoner for posten, relaterte poster og applikasjoner. Titler og protokollnavn gis på [language],
+     * med fallback til norsk per felt.
+     */
+    suspend fun getDistributions(
+        uuid: String,
+        language: Language = Language.DEFAULT,
+    ): List<Distribution> =
         coroutineScope {
             val record =
                 recordSource.getRecordByUuid(uuid)
                     ?: throw IllegalStateException("Metadata not found: $uuid")
-            val own = record.toDistributions()
+            val own = record.toDistributions(language)
             val solrDoc =
                 try {
                     solrClient
@@ -51,27 +60,21 @@ class DistributionsService(
                             val relatedRecord =
                                 recordSource.getRecordByUuid(relatedUuid)
                                     ?: throw IllegalStateException("Related metadata not found: $relatedUuid")
-                            relatedRecord.toDistributions()
+                            relatedRecord.toDistributions(language)
                         }
                     }.awaitAll()
                     .flatten()
 
             val applications =
                 if (record.hierarchyLevel == "dataset") {
-                    val applicationDocs =
-                        try {
-                            solrClient.searchApplicationsForDataset(uuid)
-                        } catch (e: SolrException) {
-                            log.warn("Failed to fetch applications from Solr for {}", uuid, e)
-                            emptyList()
-                        }
+                    val applicationDocs = searchApplications(uuid, language)
                     applicationDocs.filter { it.uuid != uuid }.map {
                         Distribution(
                             uuid = it.uuid,
                             title = it.title,
                             protocol =
                                 it.distributionProtocol?.let { protocol ->
-                                    codeListTranslator.translate(CodeList.DISTRIBUTION_TYPES, protocol)
+                                    codeListTranslator.translate(CodeList.DISTRIBUTION_TYPES, protocol, language)
                                 } ?: "",
                         )
                     }
@@ -81,6 +84,20 @@ class DistributionsService(
 
             own + related + applications
         }
+
+    private suspend fun searchApplications(
+        uuid: String,
+        language: Language,
+    ): List<SolrDocument> {
+        for (candidate in listOf(language, Language.NO).distinct()) {
+            try {
+                return solrClient.searchApplicationsForDataset(uuid, candidate)
+            } catch (e: SolrException) {
+                log.warn("Failed to fetch applications from Solr for {} ({})", uuid, candidate.code, e)
+            }
+        }
+        return emptyList()
+    }
 
     private fun relatedUuids(
         solrDoc: SolrDocument?,
@@ -98,7 +115,7 @@ class DistributionsService(
         }.filter { it != uuid }.distinct()
     }
 
-    private suspend fun MetadataRecord.toDistributions(): List<Distribution> {
+    private suspend fun MetadataRecord.toDistributions(language: Language): List<Distribution> {
         val formats = distributionInfo?.formats.orEmpty()
         val transferOptions = distributionInfo?.transferOptions.orEmpty()
         val hasDistributionName = !transferOptions.firstOrNull()?.name.isNullOrEmpty()
@@ -111,15 +128,18 @@ class DistributionsService(
         return protocols
             .distinct()
             .map { protocol ->
-                val translated = codeListTranslator.translate(CodeList.DISTRIBUTION_TYPES, protocol)
+                val translated = codeListTranslator.translate(CodeList.DISTRIBUTION_TYPES, protocol, language)
                 val isServiceLayer =
                     hierarchyLevel == "service" && hasDistributionName && translated in WMS_PROTOCOL_NAMES
-                Distribution(uuid = uuid, protocol = if (isServiceLayer) SERVICE_LAYER else translated, title = title)
+                Distribution(
+                    uuid = uuid,
+                    protocol = if (isServiceLayer) Labels.type("servicelayer", language) else translated,
+                    title = language.pick(title, englishTitle),
+                )
             }
     }
 
     private companion object {
-        const val SERVICE_LAYER = "Tjenestelag"
         val WMS_PROTOCOL_NAMES = setOf("WMS-tjeneste", "WMS service")
     }
 }

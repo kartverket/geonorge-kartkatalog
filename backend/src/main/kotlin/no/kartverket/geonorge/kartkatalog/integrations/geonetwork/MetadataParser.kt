@@ -80,6 +80,7 @@ object MetadataParser {
                         ?.node("gmd:resourceSpecificUsage/gmd:MD_Usage/gmd:specificUsage")
                         ?.englishText(),
                 purpose = idInfo?.node("gmd:purpose")?.preferredText(),
+                englishPurpose = idInfo?.node("gmd:purpose")?.englishText(),
                 status = idInfo?.attr("gmd:status/gmd:MD_ProgressCode", "codeListValue"),
                 maintenanceFrequency =
                     idInfo?.attr(
@@ -95,12 +96,9 @@ object MetadataParser {
                                 "/gmd:specificUsage",
                         )?.preferredText(),
                 supplementalDescription = idInfo?.node("gmd:supplementalInformation")?.preferredText(),
-                processHistory =
-                    md
-                        .node(
-                            "gmd:dataQualityInfo/gmd:DQ_DataQuality/gmd:lineage" +
-                                "/gmd:LI_Lineage/gmd:statement",
-                        )?.preferredText(),
+                englishSupplementalDescription = idInfo?.node("gmd:supplementalInformation")?.englishText(),
+                processHistory = md.node(LINEAGE_STATEMENT)?.preferredText(),
+                englishProcessHistory = md.node(LINEAGE_STATEMENT)?.englishText(),
                 contacts =
                     idInfo
                         ?.nodes("gmd:pointOfContact/gmd:CI_ResponsibleParty")
@@ -320,6 +318,7 @@ object MetadataParser {
             var accessConstraints: String? = null
             var useConstraints: String? = null
             val useLimitations = mutableListOf<String>()
+            val englishUseLimitations = mutableListOf<String>()
             var otherConstraintsLink: String? = null
             var otherConstraintsLinkText: String? = null
             var otherConstraintsAccess: String? = null
@@ -329,6 +328,7 @@ object MetadataParser {
             idInfo.nodes("gmd:resourceConstraints/gmd:MD_Constraints").forEach { c ->
                 c.nodes("gmd:useLimitation").forEach { n ->
                     n.preferredText()?.let { useLimitations.add(it) }
+                    n.englishText()?.let { englishUseLimitations.add(it) }
                 }
             }
             idInfo.nodes("gmd:resourceConstraints/gmd:MD_LegalConstraints").forEach { c ->
@@ -360,6 +360,7 @@ object MetadataParser {
                 accessConstraints = accessConstraints,
                 useConstraints = useConstraints,
                 useLimitations = useLimitations,
+                englishUseLimitations = englishUseLimitations,
                 otherConstraintsLink = otherConstraintsLink,
                 otherConstraintsLinkText = otherConstraintsLinkText,
                 otherConstraintsAccess = otherConstraintsAccess,
@@ -480,8 +481,9 @@ object MetadataParser {
         }
 
         private fun parseOnlineResources(dto: Node): List<OnlineResource> {
-            val units =
-                dto.node("gmd:unitsOfDistribution")?.preferredText()
+            val unitsNode = dto.node("gmd:unitsOfDistribution")
+            val units = unitsNode?.preferredText()
+            val englishUnits = unitsNode?.englishText()
             return dto.nodes("gmd:onLine/gmd:CI_OnlineResource").map { or ->
                 OnlineResource(
                     url = or.text("gmd:linkage/gmd:URL") ?: "",
@@ -491,6 +493,7 @@ object MetadataParser {
                     description =
                         or.node("gmd:description")?.preferredText(),
                     unitsOfDistribution = units,
+                    englishUnitsOfDistribution = englishUnits,
                     applicationProfile =
                         or.node("gmd:applicationProfile")?.preferredText(),
                     function =
@@ -703,6 +706,8 @@ object MetadataParser {
 
         private companion object {
             val ACCESS_CODES = setOf("no restrictions", "norway digital restricted")
+            const val LINEAGE_STATEMENT =
+                "gmd:dataQualityInfo/gmd:DQ_DataQuality/gmd:lineage/gmd:LI_Lineage/gmd:statement"
             private val norwegianLocales =
                 setOf(
                     "locale-nor",
