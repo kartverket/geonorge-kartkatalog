@@ -58,10 +58,10 @@
     "remove": "Remove from map"
   },
   "addToDownloads": {
-    "add": "Add to download",
-    "addAll": "Add all to download",
-    "remove": "Remove from download",
-    "removeAll": "Remove all from download"
+    "add": "Add to downloads",
+    "addAll": "Add all to downloads",
+    "remove": "Remove from downloads",
+    "removeAll": "Remove all from downloads"
   },
   "accessState": {
     "access": {
