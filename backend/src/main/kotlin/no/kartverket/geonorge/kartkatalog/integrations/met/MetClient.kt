@@ -6,7 +6,7 @@ import no.kartverket.geonorge.kartkatalog.integrations.geonetwork.ISO_19139_OUTP
 import no.kartverket.geonorge.kartkatalog.integrations.geonetwork.MetadataRecordSource
 import java.time.LocalDate
 
-// Legacy GeoNorgeAPI waits 60 s.
+// Legacy GeoNorgeAPI venter 60s. Burde ikke ta så lang tid, men setter likevel timeout litt lenger enn default
 private const val MET_REQUEST_TIMEOUT_MILLIS = 20_000L
 
 private const val MET_UUID_PREFIX = "no.met:"

@@ -61,9 +61,10 @@ class LinkedDistributionsService(
                     .filter { it.uuid != uuid }
 
             val isMetTimeSeries = solrDoc.isTimeSeries && isMetIdentifier(uuid)
+
             val seriesMemberRefs =
-                /** Timeseries som ligger hos met har også seriemedlemmer på met sin server
-                 * seriedatasets er dermed tom, og vi kan droppe å parse noe */
+                // Timeseries som ligger hos met har også seriemedlemmer på met sin server
+                // seriedatasets er dermed tom, og vi kan droppe å parse noe
                 if (isMetTimeSeries) {
                     emptyList()
                 } else {
