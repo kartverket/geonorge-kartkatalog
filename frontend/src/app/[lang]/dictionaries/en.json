@@ -103,6 +103,14 @@
     "software": "Application",
     "default": "Product"
   },
+  "productTypesDefinite": {
+    "dataset": "the dataset",
+    "series": "the dataset series",
+    "service": "the service",
+    "servicelayer": "the service layer",
+    "software": "the application",
+    "default": "the product"
+  },
   "login": {
     "loginRequired": "Sign in to download",
     "loginRequiredDescription": "Access to this dataset is required before it can be added to downloads.",

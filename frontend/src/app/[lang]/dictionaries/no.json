@@ -103,6 +103,14 @@
     "software": "Applikasjon",
     "default": "Produkt"
   },
+  "productTypesDefinite": {
+    "dataset": "datasettet",
+    "series": "datasettserien",
+    "service": "tjenesten",
+    "servicelayer": "tjenestelaget",
+    "software": "applikasjonen",
+    "default": "produktet"
+  },
   "login": {
     "loginRequired": "Logg inn for å laste ned",
     "loginRequiredDescription": "Dette datasettet krever at du har tilgang for å kunne legge det til i nedlasting.",

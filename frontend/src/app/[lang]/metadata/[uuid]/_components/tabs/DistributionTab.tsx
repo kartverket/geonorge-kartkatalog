@@ -11,7 +11,6 @@ import { UrlLink } from "@/app/[lang]/metadata/[uuid]/_components/shared/UrlLink
 import { isGeonorgeDownloadProtocol } from "@/app/[lang]/metadata/[uuid]/_utils/distributionProtocols";
 import { hasVisibleFields } from "@/app/[lang]/metadata/[uuid]/_utils/tableContent";
 import { formatDate } from "@/app/[lang]/metadata/[uuid]/_utils/utils";
-import { getProductTypeDefiniteString } from "@/lib/productType";
 import type {
   DistributionGroup,
   LinkedDistributions,
@@ -19,12 +18,14 @@ import type {
 } from "@/lib/schemas/product";
 import { LOCATIONS } from "@/posthog/posthog";
 import styles from "./DistributionTab.module.css";
+import {useDictionary} from "@/components/I18nProvider";
+import {HierarchyLevel} from "@/lib/schemas/common";
 
 type ProductInfo = {
   uuid: string;
   title: string;
   organizationName: string | null;
-  hierarchyLevel: string | null;
+  hierarchyLevel: HierarchyLevel | null;
   seriesType: string | null;
   accessState: "restricted" | "open" | "protected" | null;
   referenceSystems: ReferenceSystem[];
@@ -48,12 +49,13 @@ export function DistributionTab({
   linkedDistributions: LinkedDistributions;
   seriesDownloads: SeriesDownloads;
 }) {
-  const productTypeDefinite = getProductTypeDefiniteString(
-    product.hierarchyLevel,
-  );
   const hasOwnGeonorgeDownloadGroup = groups.some((group) =>
     isGeonorgeDownloadProtocol(group.protocol),
   );
+  const productTypesDefinite = useDictionary().productTypesDefinite;
+  const productTypeDefinite = product.hierarchyLevel
+    ? productTypesDefinite[product.hierarchyLevel]
+    : productTypesDefinite.default;
 
   return (
     <TabPanel value="distribution">

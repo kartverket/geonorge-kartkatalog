@@ -1,3 +1,4 @@
+import { getDictionary } from "@/app/[lang]/dictionaries";
 import { DistributionTab } from "@/app/[lang]/metadata/[uuid]/_components/tabs/DistributionTab";
 import { FairTab } from "@/app/[lang]/metadata/[uuid]/_components/tabs/FairTab";
 import { InfoTab } from "@/app/[lang]/metadata/[uuid]/_components/tabs/InfoTab";
@@ -19,7 +20,6 @@ import {
   getProduktspesifikasjon,
   getTegneregler,
 } from "@/app/api";
-import { getProductTypeDefiniteString } from "@/lib/productType";
 import type { LinkedDistributions } from "@/lib/schemas/product";
 
 export async function ProductTabsSection({
@@ -32,15 +32,21 @@ export async function ProductTabsSection({
   linkedDistributions: LinkedDistributions;
 }) {
   const [
-    fairStatusResult,
-    tegnereglerResult,
-    produktarkResult,
-    produktspesifikasjonResult,
-  ] = await Promise.allSettled([
-    getFairStatus(uuid),
-    getTegneregler(uuid),
-    getProduktark(uuid),
-    getProduktspesifikasjon(uuid),
+    { productTypesDefinite },
+    [
+      fairStatusResult,
+      tegnereglerResult,
+      produktarkResult,
+      produktspesifikasjonResult,
+    ],
+  ] = await Promise.all([
+    getDictionary(),
+    Promise.allSettled([
+      getFairStatus(uuid),
+      getTegneregler(uuid),
+      getProduktark(uuid),
+      getProduktspesifikasjon(uuid),
+    ]),
   ]);
 
   const fairStatus = unwrapSettled(
@@ -71,9 +77,10 @@ export async function ProductTabsSection({
     metadata.hierarchyLevel === "series" &&
     metadata.seriesType === "series_thematic";
 
-  const productTypeDefinite = getProductTypeDefiniteString(
-    metadata.hierarchyLevel,
-  );
+  const productTypeDefinite = metadata.hierarchyLevel
+    ? productTypesDefinite[metadata.hierarchyLevel]
+    : productTypesDefinite.default;
+
   const showDocumentation = hasDocumentation({
     tegneregler,
     produktark,

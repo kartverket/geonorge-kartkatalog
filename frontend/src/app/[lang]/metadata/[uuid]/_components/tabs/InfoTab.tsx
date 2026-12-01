@@ -11,15 +11,16 @@ import {
 } from "@/app/[lang]/metadata/[uuid]/_utils/tableContent";
 import { formatDateNumeric } from "@/app/[lang]/metadata/[uuid]/_utils/utils";
 import { MarkdownText } from "@/components/MarkdownText/MarkdownText";
-import { getProductTypeDefiniteString } from "@/lib/productType";
 import type {
   ProductBoundingBox,
   ProductConstraints,
   ProductValidityPeriod,
 } from "@/lib/schemas/product";
+import {HierarchyLevel} from "@/lib/schemas/common";
+import {useDictionary} from "@/components/I18nProvider";
 
 type InfoTabProps = {
-  hierarchyLevel: string | null;
+  hierarchyLevel: HierarchyLevel | null;
   abstract: string | null;
   specificUsage: string | null;
   purpose: string | null;
@@ -61,13 +62,12 @@ export function InfoTab({
   namespace,
   datasetId,
 }: InfoTabProps) {
-  const productTypeDefinite = getProductTypeDefiniteString(hierarchyLevel);
-
+  const t = useDictionary().productTypesDefinite
   return (
     <TabPanel value="info">
       {abstract && (
         <div className={styles.headingGroup}>
-          <Heading data-size="xs">Om {productTypeDefinite}</Heading>
+          <Heading data-size="xs">Om {hierarchyLevel ? t[hierarchyLevel] : t.default}</Heading>
           <MarkdownText>{abstract}</MarkdownText>
         </div>
       )}

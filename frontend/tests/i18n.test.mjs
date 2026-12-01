@@ -3,7 +3,6 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { format } from "../src/lib/i18n/dictionary.ts";
 import { isLocale, localizedPath, withLocale } from "../src/lib/i18n/index.ts";
-import { getProductTypeString } from "../src/lib/productType.ts";
 
 test("locale paths retain route and change only the leading language", () => {
   assert.equal(localizedPath("en", "/"), "/en");
@@ -71,11 +70,22 @@ test("access labels and product types use hierarchy codes", async () => {
     ),
   );
 
-  for (const [type, norwegian, english, state, noAccess, enAccess] of [
+  for (const [
+    type,
+    norwegian,
+    english,
+    norwegianDefinite,
+    englishDefinite,
+    state,
+    noAccess,
+    enAccess,
+  ] of [
     [
       "dataset",
       "Datasett",
       "Dataset",
+      "datasettet",
+      "the dataset",
       "open",
       "Åpent datasett",
       "Open dataset",
@@ -84,6 +94,8 @@ test("access labels and product types use hierarchy codes", async () => {
       "series",
       "Datasettserie",
       "Dataset series",
+      "datasettserien",
+      "the dataset series",
       "restricted",
       "Begrenset datasettserie",
       "Restricted dataset series",
@@ -92,6 +104,8 @@ test("access labels and product types use hierarchy codes", async () => {
       "service",
       "Tjeneste",
       "Service",
+      "tjenesten",
+      "the service",
       "protected",
       "Beskyttet tjeneste",
       "Protected service",
@@ -100,6 +114,8 @@ test("access labels and product types use hierarchy codes", async () => {
       "servicelayer",
       "Tjenestelag",
       "Service layer",
+      "tjenestelaget",
+      "the service layer",
       "open",
       "Åpent tjenestelag",
       "Open service layer",
@@ -108,25 +124,23 @@ test("access labels and product types use hierarchy codes", async () => {
       "software",
       "Applikasjon",
       "Application",
+      "applikasjonen",
+      "the application",
       "protected",
       "Beskyttet applikasjon",
       "Protected application",
     ],
   ]) {
-    assert.equal(getProductTypeString(type, no.productTypes), norwegian);
-    assert.equal(getProductTypeString(type, en.productTypes), english);
+    assert.equal(no.productTypes[type], norwegian);
+    assert.equal(en.productTypes[type], english);
+    assert.equal(no.productTypesDefinite[type], norwegianDefinite);
+    assert.equal(en.productTypesDefinite[type], englishDefinite);
     assert.equal(no.accessState[type][state], noAccess);
     assert.equal(en.accessState[type][state], enAccess);
   }
 
-  assert.equal(
-    getProductTypeString("dimensionGroup", en.productTypes),
-    "Product",
-  );
-  assert.equal(
-    getProductTypeString("Dataset series", no.productTypes),
-    "Produkt",
-  );
+  assert.equal(no.productTypesDefinite.default, "produktet");
+  assert.equal(en.productTypesDefinite.default, "the product");
   assert.equal(no.accessState.access.open, "Åpen tilgang");
   assert.equal(en.accessState.access.open, "Open access");
 });
