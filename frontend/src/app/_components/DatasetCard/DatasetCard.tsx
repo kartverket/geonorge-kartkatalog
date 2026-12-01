@@ -17,7 +17,6 @@ import { AccessStateTag } from "@/components/AccessStateTag/AccessStateTag";
 import { useDictionary, useLocale } from "@/components/I18nProvider";
 import { localizedPath } from "@/lib/i18n";
 import { isAllowedThumbnailUrl } from "@/lib/isAllowedThumbnailUrl";
-import { getProductTypeString } from "@/lib/productType";
 import type { DatasetCardData } from "@/lib/types/dataset";
 import { LOCATIONS, type Location, trackClick } from "@/posthog/posthog";
 import type { DownloadItem } from "../addToDownloads/downloadStorage";
@@ -34,8 +33,7 @@ export function DatasetCard({ viewMode = "grid", ...p }: DatasetCardProps) {
   const dict = useDictionary();
   const locale = useLocale();
   const t = dict.datasetCard;
-  const typeLabel =
-    p.organization ?? getProductTypeString(p.hierarchyLevel, dict.productTypes);
+  const productLabel = p.hierarchyLevel ? dict.productTypes[p.hierarchyLevel] : dict.productTypes.default
   const analyticsLocation = p.analyticsLocation ?? LOCATIONS.SearchPage;
 
   const isService = p.hierarchyLevel === "service";
@@ -92,9 +90,9 @@ export function DatasetCard({ viewMode = "grid", ...p }: DatasetCardProps) {
                 data-color="neutral"
                 data-size="sm"
                 className={styles.typeTag}
-                title={typeLabel}
+                title={p.organization ?? productLabel}
               >
-                <span className={styles.typeTagText}>{typeLabel}</span>
+                <span className={styles.typeTagText}>{p.organization ?? productLabel}</span>
               </Tag>
             </div>
           )}

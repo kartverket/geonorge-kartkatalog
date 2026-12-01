@@ -11,7 +11,6 @@ import AddToDownloadsButton from "@/app/_components/addToDownloads/AddToDownload
 import { AccessStateTag } from "@/components/AccessStateTag/AccessStateTag";
 import { useDictionary, useLocale } from "@/components/I18nProvider";
 import { localizedPath } from "@/lib/i18n";
-import { getProductTypeString } from "@/lib/productType";
 import type { HierarchyLevel } from "@/lib/schemas/common";
 import type { DownloadOptions } from "@/lib/schemas/download";
 import { LOCATIONS, trackClick } from "@/posthog/posthog";
@@ -50,14 +49,11 @@ export function DownloadSelectionCard({
   isOrdering = false,
   defaultExpanded = false,
 }: DownloadSelectionCardProps) {
+  const t = useDictionary().productTypes;
   const [expanded, setExpanded] = useState(defaultExpanded);
   const locale = useLocale();
 
-  // TODO: skrive om til å bruke dict
-  const typeLabel = getProductTypeString(
-    hierarchyLevel,
-    useDictionary().productTypes,
-  );
+  const typeLabel = hierarchyLevel ? t[hierarchyLevel] : t.default;
 
   const detailsId = useId();
 

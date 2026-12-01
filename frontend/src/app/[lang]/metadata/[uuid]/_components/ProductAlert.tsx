@@ -1,9 +1,9 @@
 "use client";
 
 import { MarkdownText } from "@/components/MarkdownText/MarkdownText";
-import { getProductTypeString } from "@/lib/productType";
 import type { Alerts } from "@/lib/schemas/alerts";
 import type { HierarchyLevel } from "@/lib/schemas/common";
+import {useDictionary} from "@/components/I18nProvider";
 
 type AlertWithDetailsUrl = Alerts[number] & { detailsUrl: string | null };
 
@@ -27,6 +27,7 @@ export default function ProductAlert({
   alerts: AlertWithDetailsUrl[];
   hierarchyLevel: HierarchyLevel | null;
 }) {
+  const t = useDictionary().productTypes;
   const alertsWithNotes = alerts.flatMap((alert) => {
     if (!alert.note) return [];
 
@@ -45,14 +46,14 @@ export default function ProductAlert({
     return null;
   }
 
-  // TODO: dict for product type string
-  const productType =
-    getProductTypeString(hierarchyLevel).toLocaleLowerCase("nb-NO");
+  const typeLabel = hierarchyLevel
+    ? t[hierarchyLevel]
+    : t.default;
 
   return (
     <div className="ds-alert" data-color="info">
       <h2 className="ds-heading" data-size="xs">
-        Varsler for {productType}
+        Varsler for {typeLabel}
       </h2>
       <ul>
         {alertsWithNotes.map(({ alert, note, effectiveDate }, index) => {

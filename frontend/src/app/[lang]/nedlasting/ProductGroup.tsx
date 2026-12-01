@@ -9,7 +9,6 @@ import {
 import { useId, useState } from "react";
 import { AccessStateTag } from "@/components/AccessStateTag/AccessStateTag";
 import { useDictionary } from "@/components/I18nProvider";
-import { getProductTypeString } from "@/lib/productType";
 import { LOCATIONS, trackClick } from "@/posthog/posthog";
 import styles from "./DownloadOrderSummary.module.css";
 import type { GroupedProduct } from "./downloadOrderGrouping";
@@ -17,11 +16,8 @@ import type { GroupedProduct } from "./downloadOrderGrouping";
 export function ProductGroup({ product }: { product: GroupedProduct }) {
   const [expanded, setExpanded] = useState(true);
   const detailsId = useId();
-  // TODO: kan man fjerne denne til fordel for dict?
-  const typeLabel = getProductTypeString(
-    product.hierarchyLevel,
-    useDictionary().productTypes,
-  );
+  const t = useDictionary().productTypes;
+  const typeLabel = product.hierarchyLevel ? t[product.hierarchyLevel] : t.default;
 
   return (
     <Card className={styles.card}>
@@ -44,8 +40,6 @@ export function ProductGroup({ product }: { product: GroupedProduct }) {
           <div className={styles.badgeRow}>
             <AccessStateTag
               accessState={product.accessState}
-              // TODO: er dette en trygg fallback, det var den som
-              // var før i hvert fall
               context={product.hierarchyLevel ?? "dataset"}
             />
             {product.hierarchyLevel ? (

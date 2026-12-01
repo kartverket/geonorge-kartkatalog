@@ -7,7 +7,6 @@ import { useState } from "react";
 import { useDictionary, useLocale } from "@/components/I18nProvider";
 import { basePath } from "@/lib/basePath";
 import { localizedPath } from "@/lib/i18n";
-import { getProductTypeString } from "@/lib/productType";
 import { LOCATIONS, trackClick } from "@/posthog/posthog";
 import styles from "./SearchHero.module.css";
 import { useSearchAutocomplete } from "./useSearchAutocomplete";
@@ -19,6 +18,8 @@ export function SearchHero({ initialValue = "" }: { initialValue?: string }) {
   const [isFocused, setIsFocused] = useState(false);
   const { suggestions } = useSearchAutocomplete(searchText);
   const showSuggestions = isFocused && suggestions.length > 0;
+  const productLabels = dict.productTypes;
+
 
   return (
     <section className={styles.hero}>
@@ -87,11 +88,7 @@ export function SearchHero({ initialValue = "" }: { initialValue?: string }) {
                       >
                         <span>{suggestion.title}</span>
                         <Tag className={styles.hierarchyTag}>
-                          {" "}
-                          {getProductTypeString(
-                            suggestion.hierarchyLevel,
-                            dict.productTypes,
-                          )}{" "}
+                          {suggestion.hierarchyLevel ? productLabels[suggestion.hierarchyLevel] : productLabels.default}
                         </Tag>
                       </Link>
                     </li>
