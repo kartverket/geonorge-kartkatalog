@@ -8,7 +8,6 @@ data class LinkedDistribution(
     val uuid: String,
     val title: String?,
     val organization: String?,
-    val typeTranslated: String?,
     val thumbnailUrl: String?,
     val distributionUrl: String?,
     val distributionProtocol: String?,

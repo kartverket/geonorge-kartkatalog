@@ -26,8 +26,6 @@ const SearchResultItemSchema = z.object({
   uuid: z.string(),
   title: z.string(),
   organization: z.string().nullable(),
-  // TODO: kan typeTranslated fjernes?
-  typeTranslated: z.string().nullable(),
   thumbnailUrl: z.string().nullable(),
   distributionUrl: z.string().nullable(),
   distributionProtocol: z.string().nullable(),

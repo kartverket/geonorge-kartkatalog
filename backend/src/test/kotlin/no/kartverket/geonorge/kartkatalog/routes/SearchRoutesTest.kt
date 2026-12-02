@@ -124,7 +124,6 @@ class SearchRoutesTest {
                 requestedPaths.drop(1).toSet(),
             )
             assertContains(body, "\"numFound\":1")
-            assertContains(body, "\"typeTranslated\":\"Datasett\"")
             assertContains(body, "\"showMapLink\":true")
             assertContains(body, expectedMapCapabilitiesUrl)
             assertContains(body, "\"accessState\":\"open\"")
@@ -179,7 +178,6 @@ class SearchRoutesTest {
             assertContains(response.headers[HttpHeaders.SetCookie].orEmpty(), "_culture=en")
             assertEquals("/solr/metadata_all_en/select", requestedUrls.first())
             assertContains(requestedUrls, "/api/metadata-kodelister/hvd-kategorier?lang=en")
-            assertContains(body, "\"typeTranslated\":\"Dataset\"")
             assertContains(body, "\"label\":\"Publisher\"")
         }
 
