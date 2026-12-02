@@ -54,7 +54,6 @@ export default async function Home({
       currentPage={page}
       totalCount={searchResult.numFound}
       pageSize={PAGE_SIZE}
-      searchText={text ?? ""}
       orderby={orderby || "score"}
       facets={searchResult.facets}
     />
