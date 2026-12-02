@@ -62,7 +62,7 @@ export function SearchHero({ initialValue = "" }: { initialValue?: string }) {
       </div>
       <div className={styles.inner}>
         <Heading data-size="lg" level={1} className={styles.title}>
-          {dict.searchHero.heading}
+          {dict.search.findData}
         </Heading>
         <form
           action={`${basePath}${localizedPath(locale, "/")}`}
@@ -82,7 +82,7 @@ export function SearchHero({ initialValue = "" }: { initialValue?: string }) {
           }}
         >
           <label htmlFor="hero-search" className={styles.label}>
-            {dict.searchHero.label}
+            {dict.search.label}
           </label>
           <div className={styles.searchRow}>
             <div className={styles.searchInputWrapper}>
@@ -90,7 +90,7 @@ export function SearchHero({ initialValue = "" }: { initialValue?: string }) {
                 <Search.Input
                   id="hero-search"
                   name="text"
-                  placeholder={dict.searchHero.placeholder}
+                  placeholder={dict.search.placeholder}
                   value={searchText}
                   onChange={(event) => setSearchText(event.target.value)}
                   type="search"
@@ -106,7 +106,7 @@ export function SearchHero({ initialValue = "" }: { initialValue?: string }) {
               {showSuggestions ? (
                 <ul
                   className={styles.suggestions}
-                  aria-label={dict.searchHero.suggestions}
+                  aria-label={dict.search.suggestions}
                 >
                   {suggestions.map((suggestion) => (
                     <li key={suggestion.uuid}>
@@ -129,7 +129,7 @@ export function SearchHero({ initialValue = "" }: { initialValue?: string }) {
               ) : null}
             </div>
             <Search.Button className={styles.searchButton} variant="primary">
-              {dict.searchHero.button}
+              {dict.search.button}
             </Search.Button>
           </div>
         </form>

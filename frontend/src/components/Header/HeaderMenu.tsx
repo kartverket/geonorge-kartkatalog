@@ -16,94 +16,141 @@ import {
 } from "@navikt/aksel-icons";
 import type { Route } from "next";
 import Link from "next/link";
+import { usePathname, useSearchParams } from "next/navigation";
 import { type MouseEvent, useState } from "react";
-import { isBeta } from "@/lib/basePath";
+import { useDictionary, useLocale } from "@/components/I18nProvider";
+import { basePath, isBeta } from "@/lib/basePath";
+import { otherLocale, switchLocalePath } from "@/lib/i18n";
+import type { Dictionary } from "@/lib/i18n/dictionary";
 import { LOCATIONS, trackClick, trackEvent } from "@/posthog/posthog";
 import styles from "./HeaderMenu.module.css";
 import { LoginDropdown } from "./LoginDropdown";
 import { ProfileContent } from "./ProfileContent";
 
-type MenuLink = { label: string; href: Route };
-type MenuSection = { title: string; links: MenuLink[] };
+type HeaderDictionary = Dictionary["header"];
+
+// trackingId is the Norwegian label; kept stable so PostHog event names do not vary with language.
+// hrefEn: English URL where one exists; falls back to href.
+type MenuLink = {
+  key: keyof HeaderDictionary["headerLinks"];
+  trackingId: string;
+  href: Route;
+  hrefEn?: Route;
+};
+type MenuSection = {
+  key: keyof HeaderDictionary["sections"];
+  trackingId: string;
+  links: MenuLink[];
+};
 
 const MENU_SECTIONS: MenuSection[] = [
   {
-    title: "Kartdata",
+    key: "mapData",
+    trackingId: "Kartdata",
     links: [
-      { label: "Kartkatalogen", href: "https://kartkatalog.geonorge.no/" },
       {
-        label: "Tilgang og passord",
+        key: "mapCatalogue",
+        trackingId: "Kartkatalogen",
+        href: "https://kartkatalog.geonorge.no/",
+      },
+      {
+        key: "accessAndPasswords",
+        trackingId: "Tilgang og passord",
         href: "https://www.geonorge.no/kartdata/tilgang-og-passord/",
       },
       {
-        label: "Datasett i Geonorge",
+        key: "datasetsInGeonorge",
+        trackingId: "Datasett i Geonorge",
         href: "https://www.geonorge.no/kartdata/datasett-i-geonorge/",
       },
     ],
   },
   {
-    title: "Aktuelt",
+    key: "news",
+    trackingId: "Aktuelt",
     links: [
       {
-        label: "Nyheter",
+        key: "latestNews",
+        trackingId: "Nyheter",
         href: "https://www.geonorge.no/aktuelt/Se-siste-nyheter/",
       },
       {
-        label: "Varsler og driftsmeldinger",
+        key: "alerts",
+        trackingId: "Varsler og driftsmeldinger",
         href: "https://register.geonorge.no/register/varsler",
       },
       {
-        label: "Om Geonorge",
+        key: "aboutGeonorge",
+        trackingId: "Om Geonorge",
         href: "https://www.geonorge.no/aktuelt/om-geonorge/",
       },
     ],
   },
   {
-    title: "Geodataarbeid",
+    key: "geodataWork",
+    trackingId: "Geodataarbeid",
     links: [
       {
-        label: "Standardisering",
+        key: "standardisation",
+        trackingId: "Standardisering",
         href: "https://www.geonorge.no/Geodataarbeid/standardisering/",
       },
       {
-        label: "Veiledere",
+        key: "guides",
+        trackingId: "Veiledere",
         href: "https://www.geonorge.no/Geodataarbeid/veiledere/",
       },
       {
-        label: "Geografisk infrastruktur",
+        key: "geographicInfrastructure",
+        trackingId: "Geografisk infrastruktur",
         href: "https://www.geonorge.no/Geodataarbeid/geografisk-infrastruktur/",
       },
       {
-        label: "Det offentlige kartgrunnlaget",
+        key: "publicMapBase",
+        trackingId: "Det offentlige kartgrunnlaget",
         href: "https://www.geonorge.no/Geodataarbeid/det-offentlige-kartgrunnlaget/",
       },
       {
-        label: "Forvaltningsinformasjon",
+        key: "administrativeInformation",
+        trackingId: "Forvaltningsinformasjon",
         href: "https://forvaltningsinformasjon.geonorge.no/",
       },
       {
-        label: "Inspire",
+        key: "inspire",
+        trackingId: "Inspire",
         href: "https://www.geonorge.no/Geodataarbeid/inspire/",
       },
     ],
   },
   {
-    title: "Verktøy",
+    key: "tools",
+    trackingId: "Verktøy",
     links: [
-      { label: "Registrene", href: "https://register.geonorge.no/" },
       {
-        label: "Verktøy og veiledere for produktspesifikasjoner",
+        key: "registers",
+        trackingId: "Registrene",
+        href: "https://register.geonorge.no/",
+      },
+      {
+        key: "productSpecificationTools",
+        trackingId: "Verktøy og veiledere for produktspesifikasjoner",
         href: "https://www.geonorge.no/verktoy/verktoy-for-produktspesifikasjon/",
       },
       {
-        label: "API-er og grensesnitt",
+        key: "apis",
+        trackingId: "API-er og grensesnitt",
         href: "https://www.geonorge.no/verktoy/APIer-og-grensesnitt/",
       },
       {
-        label: "Andre ressurser",
+        key: "otherResources",
+        trackingId: "Andre ressurser",
         href: "https://www.geonorge.no/verktoy/andre-ressurser/",
       },
-      { label: "Min side", href: "https://minside.geonorge.no/" },
+      {
+        key: "myPage",
+        trackingId: "Min side",
+        href: "https://minside.geonorge.no/",
+      },
     ],
   },
 ];
@@ -115,6 +162,8 @@ function MenuLinkList({
   links: MenuLink[];
   closePanel: () => void;
 }) {
+  const locale = useLocale();
+  const t = useDictionary().header.headerLinks;
   const onNavigate = (eventClicked: string) => {
     trackEvent(`${eventClicked}-clicked`, { location: LOCATIONS.HeaderMenu });
     closePanel();
@@ -123,9 +172,12 @@ function MenuLinkList({
   return (
     <ul className={styles.linkList}>
       {links.map((link) => (
-        <li key={link.label}>
-          <Link href={link.href} onClick={() => onNavigate(link.label)}>
-            {link.label}
+        <li key={link.key}>
+          <Link
+            href={locale === "en" && link.hrefEn ? link.hrefEn : link.href}
+            onClick={() => onNavigate(link.trackingId)}
+          >
+            {t[link.key]}
           </Link>
         </li>
       ))}
@@ -171,6 +223,15 @@ export function HeaderMenu({
   posthogClickAction: (clickItem: string) => void;
 }) {
   const [view, setView] = useState<"nav" | "profile">("nav");
+  const locale = useLocale();
+  const t = useDictionary().header;
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const switchLanguageHref = switchLocalePath(
+    pathname,
+    otherLocale(locale),
+    searchParams.toString(),
+  );
 
   const onActionNavigate = (clickItem: string) => {
     posthogClickAction(clickItem);
@@ -189,7 +250,7 @@ export function HeaderMenu({
               }}
             >
               <MagnifyingGlassIcon aria-hidden />
-              Finn data
+              {t.findData}
             </Link>
           </Button>
           <Button asChild variant="tertiary" className={styles.inMenuFromXl}>
@@ -202,7 +263,7 @@ export function HeaderMenu({
                 {mapCount > 0 && <Badge count={mapCount} data-color="danger" />}
                 <LocationPinIcon aria-hidden />
               </Badge.Position>
-              Kart
+              {t.map}
             </a>
           </Button>
           <Button asChild variant="tertiary" className={styles.inMenuFromXl}>
@@ -220,16 +281,21 @@ export function HeaderMenu({
                 )}
                 <DownloadIcon aria-hidden />
               </Badge.Position>
-              Nedlasting
+              {t.downloads}
             </Link>
           </Button>
           {!isBeta && (
-            <Button
-              variant="tertiary"
-              onClick={() => posthogClickAction("change-language")}
-            >
-              <LanguageIcon aria-hidden />
-              <span>EN</span>
+            <Button asChild variant="tertiary">
+              {/* Full page load: [lang] is the root layout, so client-side navigation between locales leaves stale content */}
+              <a
+                href={`${basePath}${switchLanguageHref}`}
+                hrefLang={otherLocale(locale)}
+                aria-label={t.switchLanguage}
+                onClick={() => onActionNavigate("change-language")}
+              >
+                <LanguageIcon aria-hidden />
+                <span>{t.switchLanguageShort}</span>
+              </a>
             </Button>
           )}
           {authReady &&
@@ -261,24 +327,25 @@ export function HeaderMenu({
         {view === "profile" && userName ? (
           <ProfileContent location={LOCATIONS.HeaderMenu} userName={userName} />
         ) : (
-          <nav aria-label="Hovedmeny">
+          // Resembles breadcrumbs.label (nav aria-label) added in PR 464
+          <nav aria-label={t.mainMenu}>
             <ul className={styles.section}>
               {MENU_SECTIONS.map((section) => (
-                <li key={section.title}>
-                  <Heading data-size="sm">{section.title}</Heading>
+                <li key={section.key}>
+                  <Heading data-size="sm">{t.sections[section.key]}</Heading>
                   <MenuLinkList links={section.links} closePanel={closePanel} />
                 </li>
               ))}
             </ul>
             <div className={styles.accordions}>
               {MENU_SECTIONS.map((section) => (
-                <Details key={section.title}>
+                <Details key={section.key}>
                   <Details.Summary
                     onClick={(event) =>
-                      trackAccordionClick(event, section.title)
+                      trackAccordionClick(event, section.trackingId)
                     }
                   >
-                    {section.title}
+                    {t.sections[section.key]}
                   </Details.Summary>
                   <Details.Content>
                     <MenuLinkList
