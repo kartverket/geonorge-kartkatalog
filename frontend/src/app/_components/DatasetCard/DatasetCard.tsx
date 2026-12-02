@@ -13,10 +13,9 @@ import type { ReactNode } from "react";
 import { useState } from "react";
 import AddToDownloadsButton from "@/app/_components/addToDownloads/AddToDownloadsButton";
 import AddToMapButton from "@/app/_components/addToMap/AddToMapButton";
-import {
-  AccessStateTag,
-  type AccessTagContext,
-} from "@/components/AccessStateTag/AccessStateTag";
+import { AccessStateTag } from "@/components/AccessStateTag/AccessStateTag";
+import { useDictionary, useLocale } from "@/components/I18nProvider";
+import { localizedPath } from "@/lib/i18n";
 import { isAllowedThumbnailUrl } from "@/lib/isAllowedThumbnailUrl";
 import type { DatasetCardData } from "@/lib/types/dataset";
 import { LOCATIONS, type Location, trackClick } from "@/posthog/posthog";
@@ -29,18 +28,17 @@ export type DatasetCardProps = DatasetCardData & {
   downloadableSeriesMembers?: DownloadItem[] | null;
 };
 
-const TYPE_TO_ACCESS_CONTEXT: Record<string, AccessTagContext> = {
-  Tjeneste: "tjeneste",
-  Tjenestelag: "tjenestelag",
-  Applikasjon: "applikasjon",
-  Datasettserie: "datasettserie",
-};
-
 export function DatasetCard({ viewMode = "grid", ...p }: DatasetCardProps) {
   const [copied, setCopied] = useState(false);
+  const dict = useDictionary();
+  const locale = useLocale();
+  const t = dict.datasetCard;
+  const productLabel = p.hierarchyLevel
+    ? dict.productTypes[p.hierarchyLevel]
+    : dict.productTypes.default;
   const analyticsLocation = p.analyticsLocation ?? LOCATIONS.SearchPage;
 
-  const isService = p.typeTranslated === "Tjeneste";
+  const isService = p.hierarchyLevel === "service";
   const isDataset =
     p.hierarchyLevel === "dataset" ||
     (p.hierarchyLevel === "series" && p.seriesType === "series_thematic");
@@ -48,14 +46,11 @@ export function DatasetCard({ viewMode = "grid", ...p }: DatasetCardProps) {
   const canShowMap = !!p.showMapLink && !!p.mapCapabilitiesUrl;
   const canCopy = isService && !!p.getCapabilitiesUrl;
   const applicationUrl =
-    p.typeTranslated === "Applikasjon" ? p.distributionUrl : null;
+    p.hierarchyLevel === "software" ? p.distributionUrl : null;
   const fileDownloadUrl = p.fileDownloadUrl;
   const thumbnailUrl = isAllowedThumbnailUrl(p.thumbnailUrl)
     ? p.thumbnailUrl
     : null;
-
-  const accessContext =
-    TYPE_TO_ACCESS_CONTEXT[p.typeTranslated ?? ""] ?? "datasett";
 
   async function copyUrl() {
     if (!p.getCapabilitiesUrl) return;
@@ -83,26 +78,24 @@ export function DatasetCard({ viewMode = "grid", ...p }: DatasetCardProps) {
               className={styles.thumbnail}
             />
           ) : (
-            <div className={styles.thumbnailFallback}>
-              Ingen forhåndsvisning
-            </div>
+            <div className={styles.thumbnailFallback}>{t.noPreview}</div>
           )}
         </div>
         <div className={styles.contentWrapper}>
-          {p.typeTranslated && (
+          {p.hierarchyLevel && (
             <div className={styles.badgeRow}>
               <AccessStateTag
                 accessState={p.accessState}
-                context={accessContext}
+                context={p.hierarchyLevel}
               />
               <Tag
                 data-color="neutral"
                 data-size="sm"
                 className={styles.typeTag}
-                title={p.organization ?? p.typeTranslated ?? undefined}
+                title={p.organization ?? productLabel}
               >
                 <span className={styles.typeTagText}>
-                  {p.organization ?? p.typeTranslated}
+                  {p.organization ?? productLabel}
                 </span>
               </Tag>
             </div>
@@ -110,7 +103,7 @@ export function DatasetCard({ viewMode = "grid", ...p }: DatasetCardProps) {
           <Heading level={3} data-size={"sm"}>
             <Link
               className={styles.datasetLink}
-              href={`/metadata/${p.uuid}`}
+              href={localizedPath(locale, `/metadata/${p.uuid}`)}
               onClick={() =>
                 trackClick("open-dataset-card", analyticsLocation, {
                   datasetTitle: p.title,
@@ -137,7 +130,7 @@ export function DatasetCard({ viewMode = "grid", ...p }: DatasetCardProps) {
               onClick={() => {
                 window.open(applicationUrl, "_blank", "noopener");
               }}
-              label="Nettside"
+              label={t.website}
               icon={<ExternalLinkIcon aria-hidden />}
             />
           )}
@@ -171,7 +164,7 @@ export function DatasetCard({ viewMode = "grid", ...p }: DatasetCardProps) {
                 });
                 window.open(fileDownloadUrl, "_blank", "noopener");
               }}
-              label="Last ned"
+              label={t.download}
               icon={<DownloadIcon aria-hidden />}
               variant="primary"
             />
@@ -193,7 +186,7 @@ export function DatasetCard({ viewMode = "grid", ...p }: DatasetCardProps) {
           {canCopy && (
             <CardActionButton
               onClick={copyUrl}
-              label={copied ? "Lenke kopiert" : "Kopier lenke"}
+              label={copied ? t.linkCopied : t.copyLink}
               icon={
                 copied ? (
                   <CheckmarkIcon aria-hidden />

@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { cacheLife } from "next/cache";
 import { connection } from "next/server";
 import { getSearchResults } from "@/app/api";
+import { DEFAULT_LOCALE, localizedPath } from "@/lib/i18n";
 import { siteUrl } from "@/lib/siteUrl";
 
 const PAGE_SIZE = 1000;
@@ -29,7 +30,10 @@ async function getMetadataUrls(): Promise<MetadataRoute.Sitemap> {
     page.results.map(({ uuid }) => ({
       url: siteUrl(
         // litt ekstra logikk for å få med oss riktig presentasjon av met.inst-id-er
-        `/metadata/${encodeURIComponent(uuid).replaceAll("%3A", ":")}`,
+        localizedPath(
+          DEFAULT_LOCALE,
+          `/metadata/${encodeURIComponent(uuid).replaceAll("%3A", ":")}`,
+        ),
       ),
     })),
   );
@@ -37,7 +41,9 @@ async function getMetadataUrls(): Promise<MetadataRoute.Sitemap> {
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   await connection();
-  const staticUrls: MetadataRoute.Sitemap = [{ url: siteUrl() }];
+  const staticUrls: MetadataRoute.Sitemap = [
+    { url: siteUrl(localizedPath(DEFAULT_LOCALE, "/")) },
+  ];
 
   return [...staticUrls, ...(await getMetadataUrls())];
 }

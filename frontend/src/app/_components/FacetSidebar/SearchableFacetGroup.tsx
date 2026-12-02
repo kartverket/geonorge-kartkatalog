@@ -2,15 +2,21 @@
 
 import { Search } from "@kv-designsystem/react";
 import { useState } from "react";
+import { useDictionary, useLocale } from "@/components/I18nProvider";
+import { format } from "@/lib/i18n/dictionary";
 import {
   FacetGroup,
   type FacetGroupProps,
   type FacetValue,
 } from "./FacetGroup";
 
-function matchesSearch(value: FacetValue, searchTerm: string): boolean {
+function matchesSearch(
+  value: FacetValue,
+  searchTerm: string,
+  locale: string,
+): boolean {
   return (value.label ?? value.name)
-    .toLocaleLowerCase("nb-NO")
+    .toLocaleLowerCase(locale)
     .includes(searchTerm);
 }
 
@@ -20,11 +26,13 @@ export function SearchableFacetGroup({
   initialVisibleCount,
   ...props
 }: FacetGroupProps) {
+  const locale = useLocale() === "no" ? "nb-NO" : "en";
+  const t = useDictionary().facets;
   const [search, setSearch] = useState("");
-  const searchTerm = search.trim().toLocaleLowerCase("nb-NO");
+  const searchTerm = search.trim().toLocaleLowerCase(locale);
   const isSearching = searchTerm.length > 0;
   const filteredValues = isSearching
-    ? values.filter((value) => matchesSearch(value, searchTerm))
+    ? values.filter((value) => matchesSearch(value, searchTerm, locale))
     : values;
 
   return (
@@ -36,8 +44,10 @@ export function SearchableFacetGroup({
       filterControl={
         <Search>
           <Search.Input
-            aria-label={`Søk etter ${label.toLocaleLowerCase("nb-NO")}`}
-            placeholder="Søk"
+            aria-label={format(t.searchIn, {
+              label: label.toLocaleLowerCase(locale),
+            })}
+            placeholder={t.searchPlaceholder}
             value={search}
             onChange={(event) => setSearch(event.target.value)}
           />

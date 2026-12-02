@@ -20,7 +20,8 @@ ENV NEXT_PUBLIC_POSTHOG_HOST=$NEXT_PUBLIC_POSTHOG_HOST
 
 RUN if [ "$RUN_VERIFICATIONS" = "true" ]; then \
     npm run ts-check && \
-    npm run lint-strict; \
+    npm run lint-strict && \
+    npm run test:i18n; \
 fi
 RUN npm run build
 # Standalone output omits empty directories; Next.js writes runtime cache under .next/cache.

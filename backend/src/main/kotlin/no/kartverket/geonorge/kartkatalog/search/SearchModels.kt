@@ -81,6 +81,8 @@ data class SearchResultItem(
     val uuid: String,
     val title: String,
     val organization: String? = null,
+    // TODO: kan typetranslated nå fjernes herfra? Frontend burde heller ta det fra hierarchylevel. Sørg for at
+    // TODO: det ikke brekker legacy i så fall
     val typeTranslated: String? = null,
     val thumbnailUrl: String? = null,
     val distributionUrl: String? = null,
