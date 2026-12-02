@@ -9,7 +9,10 @@ import {
   isGeonorgeDownloadProtocol,
   isGeonorgeFileDownloadProtocol,
 } from "@/app/[lang]/metadata/[uuid]/_utils/distributionProtocols";
-import { getGeonorgeDownloadUrl } from "@/app/[lang]/metadata/[uuid]/_utils/distributions";
+import {
+  getGeonorgeDownloadUrl,
+  isThematicSeries,
+} from "@/app/[lang]/metadata/[uuid]/_utils/distributions";
 import type { AccessState } from "@/lib/schemas/common";
 import type { DistributionGroup } from "@/lib/schemas/product";
 import { LOCATIONS } from "@/posthog/posthog";
@@ -68,7 +71,7 @@ export function DistributionDetailActionButton({
 
   const canDownloadDirectly =
     hierarchyLevel === "dataset" ||
-    (hierarchyLevel === "series" && seriesType === "series_thematic");
+    isThematicSeries({ hierarchyLevel, seriesType });
 
   if (
     isGeonorgeDownloadProtocol(group.protocol) &&
