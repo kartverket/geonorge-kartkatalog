@@ -223,7 +223,6 @@ export const LinkedDistributionSchema = z.object({
   uuid: z.string(),
   title: z.string().nullable(),
   organization: z.string().nullable(),
-  typeTranslated: z.string().nullable(),
   thumbnailUrl: z.string().nullable(),
   distributionUrl: z.string().nullable(),
   distributionProtocol: z.string().nullable(),

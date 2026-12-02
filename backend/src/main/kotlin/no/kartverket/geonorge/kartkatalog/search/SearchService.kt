@@ -173,7 +173,6 @@ class SearchService(
             uuid = uuid,
             title = title.orEmpty(),
             organization = organizationgroup ?: organization,
-            typeTranslated = Labels.type(type, language),
             thumbnailUrl =
                 thumbnailUrl?.takeUnless {
                     it.equals("https://editor.geonorge.no/thumbnails/undefined", ignoreCase = true)
