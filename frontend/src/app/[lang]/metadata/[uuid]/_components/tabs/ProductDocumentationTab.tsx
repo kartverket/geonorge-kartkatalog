@@ -9,6 +9,8 @@ import {
 } from "@navikt/aksel-icons";
 import { TabPanel } from "@/app/[lang]/metadata/[uuid]/_components/shared/TabPanel";
 import { formatDate } from "@/app/[lang]/metadata/[uuid]/_utils/utils";
+import { useDictionary, useLocale } from "@/components/I18nProvider";
+import { type Dictionary, format } from "@/lib/i18n/dictionary";
 import type { ProduktarkItem } from "@/lib/schemas/produktark";
 import type { ProduktspesifikasjonItem } from "@/lib/schemas/produktspesifikasjon";
 import type { TegnereglerItem } from "@/lib/schemas/tegneregler";
@@ -45,24 +47,18 @@ type ActionCardConfig = Omit<ActionDocumentationCard, "kind" | "actions"> & {
   actions: Array<DocumentationAction | null>;
 };
 
-const TEGNEREGLER_DESCRIPTION =
-  "Tegneregler forklarer hvordan dataene skal visualiseres i kart, inkludert symboler, farger og utforming.";
-
-const PRODUKTARK_DESCRIPTION =
-  "Produktark gir en kortfattet oversikt over datasettets innhold, bruksområde og viktige egenskaper.";
-
-const PRODUCT_SPECIFICATION_DESCRIPTION =
-  "Produktspesifikasjon beskriver i detalje struktur, krav og innhold i datasettet, inkludert standarder og kvalitetskrav.";
+type DocumentationTexts = Dictionary["productPage"]["documentation"];
 
 export function ProductDocumentationTab({
   tegneregler,
   produktark,
   produktspesifikasjon,
 }: ProductDocumentationProps) {
+  const t = useDictionary().productPage.documentation;
   const cards = [
-    createTegnereglerCard(tegneregler),
-    createProduktarkCard(produktark),
-    createProduktspesifikasjonCard(produktspesifikasjon),
+    createTegnereglerCard(t, tegneregler),
+    createProduktarkCard(t, produktark),
+    createProduktspesifikasjonCard(t, produktspesifikasjon),
   ].filter(isDefined);
 
   return (
@@ -87,6 +83,8 @@ function DocumentationCard({ card }: { card: DocumentationCard }) {
 }
 
 function DocumentationCardBody({ card }: { card: DocumentationCard }) {
+  const t = useDictionary().productPage.documentation;
+  const locale = useLocale();
   return (
     <>
       <div className={styles.tagGroup}>
@@ -128,7 +126,9 @@ function DocumentationCardBody({ card }: { card: DocumentationCard }) {
       </div>
       <Paragraph data-size="sm" className={styles.dateText}>
         {card.dateSubmitted
-          ? `Dato publisert: ${formatDate(card.dateSubmitted)}`
+          ? format(t.datePublished, {
+              date: formatDate(locale, card.dateSubmitted),
+            })
           : null}
       </Paragraph>
     </>
@@ -156,58 +156,58 @@ function StatusTag({ status }: { status?: string | null }) {
 }
 
 function createTegnereglerCard(
+  t: DocumentationTexts,
   tegneregler: TegnereglerItem | null,
 ): ActionDocumentationCard | null {
   return createActionCard({
-    title: "Tegneregler",
+    title: t.tegnereglerTitle,
     status: tegneregler?.status,
-    paragraph: TEGNEREGLER_DESCRIPTION,
+    paragraph: t.tegnereglerDescription,
     icon: <PencilBoardIcon aria-hidden className={styles.icon} />,
     dateSubmitted: tegneregler?.dateSubmitted,
     actions: [
-      createAction("Vis tegneregler", tegneregler?.documentreference),
-      createAction("Vis digital kartografi", tegneregler?.cartographyFile),
-      createAction("Se flere versjoner", tegneregler?.id),
+      createAction(t.viewTegneregler, tegneregler?.documentreference),
+      createAction(t.viewCartography, tegneregler?.cartographyFile),
+      createAction(t.moreVersions, tegneregler?.id),
     ],
   });
 }
 
 function createProduktarkCard(
+  t: DocumentationTexts,
   produktark: ProduktarkItem | null,
 ): ActionDocumentationCard | null {
   return createActionCard({
-    title: "Produktark",
+    title: t.produktarkTitle,
     status: produktark?.status,
-    paragraph: PRODUKTARK_DESCRIPTION,
+    paragraph: t.produktarkDescription,
     icon: <FileTextIcon aria-hidden className={styles.icon} />,
     dateSubmitted: produktark?.dateSubmitted,
     actions: [
-      createAction("Vis produktark", produktark?.documentreference),
-      createAction("Se flere versjoner", produktark?.id),
+      createAction(t.viewProduktark, produktark?.documentreference),
+      createAction(t.moreVersions, produktark?.id),
     ],
   });
 }
 
 function createProduktspesifikasjonCard(
+  t: DocumentationTexts,
   produktspesifikasjon: ProduktspesifikasjonItem | null,
 ): ActionDocumentationCard | null {
   return createActionCard({
-    title: "Produktspesifikasjon",
+    title: t.produktspesifikasjonTitle,
     status: produktspesifikasjon?.status,
-    paragraph: PRODUCT_SPECIFICATION_DESCRIPTION,
+    paragraph: t.produktspesifikasjonDescription,
     icon: <TasklistStartIcon aria-hidden className={styles.icon} />,
     dateSubmitted: produktspesifikasjon?.dateSubmitted,
     actions: [
       createAction(
-        "Vis produktspesifikasjon",
+        t.viewProduktspesifikasjon,
         produktspesifikasjon?.documentreference,
       ),
-      createAction("Vis datamodell", produktspesifikasjon?.applicationSchema),
-      createAction(
-        "Vis GML-skjema",
-        produktspesifikasjon?.gmlApplicationSchema,
-      ),
-      createAction("Se flere versjoner", produktspesifikasjon?.id ?? null),
+      createAction(t.viewDataModel, produktspesifikasjon?.applicationSchema),
+      createAction(t.viewGmlSchema, produktspesifikasjon?.gmlApplicationSchema),
+      createAction(t.moreVersions, produktspesifikasjon?.id ?? null),
     ],
   });
 }

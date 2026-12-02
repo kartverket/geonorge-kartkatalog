@@ -5,6 +5,8 @@ import { CheckmarkIcon, MinusIcon, XMarkIcon } from "@navikt/aksel-icons";
 import { type MouseEvent, useState } from "react";
 import accordionGroupStyles from "@/app/[lang]/metadata/[uuid]/_components/shared/AccordionGroup.module.css";
 import { TabPanel } from "@/app/[lang]/metadata/[uuid]/_components/shared/TabPanel";
+import { useDictionary } from "@/components/I18nProvider";
+import { format } from "@/lib/i18n/dictionary";
 import type { ProductFairStatus } from "@/lib/schemas/product";
 import { LOCATIONS, trackClick } from "@/posthog/posthog";
 import styles from "./FairTab.module.css";
@@ -15,6 +17,8 @@ function CriterionStatus({ fulfilled }: { fulfilled: boolean | null }) {
 }
 
 export function FairTab({ fairStatus }: { fairStatus: ProductFairStatus }) {
+  const { productPage, common } = useDictionary();
+  const t = productPage.fair;
   const [showLevels, setShowLevels] = useState(false);
 
   const onAccordionClick = (
@@ -32,12 +36,8 @@ export function FairTab({ fairStatus }: { fairStatus: ProductFairStatus }) {
   return (
     <TabPanel value="quality">
       <div className={styles.headingGroup}>
-        <Heading data-size="sm">Metadatakvalitet (FAIR-status)</Heading>
-        <p>
-          En FAIR-status gir en kort vurdering av hvor godt et datasett følger
-          FAIR-prinsippene: Findable (søkbarhet), Accessible (tilgjengelighet),
-          Interoperabel (interoperabilitet), Reusable (gjenbrukbar).
-        </p>
+        <Heading data-size="sm">{t.heading}</Heading>
+        <p>{t.intro}</p>
         {showLevels && (
           <ul>
             {fairStatus.rating.Levels.map((level) => (
@@ -56,12 +56,12 @@ export function FairTab({ fairStatus }: { fairStatus: ProductFairStatus }) {
             setShowLevels((v) => !v);
           }}
         >
-          {showLevels ? "Skjul" : "Vis mer"}
+          {showLevels ? common.hide : common.showMore}
         </Button>
       </div>
       <div className={styles.headingGroup}>
-        <Heading data-size="sm">Resultater for dette datasettet</Heading>
-        <p>Total vurdering: {fairStatus.totalPercent ?? "-"}%.</p>
+        <Heading data-size="sm">{t.resultsHeading}</Heading>
+        <p>{format(t.total, { percent: fairStatus.totalPercent ?? "-" })}</p>
       </div>
       <div className={accordionGroupStyles.accordionGroup}>
         {fairStatus.principles.map((principle) => (

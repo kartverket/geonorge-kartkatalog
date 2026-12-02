@@ -27,13 +27,16 @@ export function getGroupFormatNames(
   return [...new Set(entries.flatMap((entry) => entry.formatNames))];
 }
 
-export function buildUrlRows(entries: DistributionGroup["entries"]): UrlRow[] {
+export function buildUrlRows(
+  entries: DistributionGroup["entries"],
+  accessUrlLabel: string,
+): UrlRow[] {
   const isSingleUrl = entries.length === 1;
 
   return entries.map((entry) => ({
     label:
       isSingleUrl || entry.formatNames.length === 0
-        ? "Tilgangs-URL"
+        ? accessUrlLabel
         : entry.formatNames.join(", "),
     url: entry.url,
     formatNames: entry.formatNames,

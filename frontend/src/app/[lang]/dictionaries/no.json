@@ -1,4 +1,16 @@
 {
+  "common": {
+    "showMore": "Vis mer",
+    "showLess": "Vis mindre",
+    "showAll": "Vis alle",
+    "hide": "Skjul",
+    "search": "Søk",
+    "download": "Last ned",
+    "copyLink": "Kopier lenke",
+    "backToFrontPage": "Tilbake til forsiden",
+    "copied": "Kopiert",
+    "and": "og"
+  },
   "metadata": {
     "titleTemplate": "%s | Kartkatalogen",
     "title": "Kartkatalogen",
@@ -8,7 +20,6 @@
     "findData": "Finn data",
     "label": "Søk i Kartkatalogen",
     "placeholder": "Naturvernområder, FKB-Bygning...",
-    "button": "Søk",
     "suggestions": "Søkeforslag"
   },
   "searchResults": {
@@ -41,16 +52,11 @@
   "facets": {
     "showSubcategories": "Vis underkategorier",
     "hideSubcategories": "Skjul underkategorier",
-    "showMore": "Vis flere",
-    "showLess": "Vis mindre",
-    "searchIn": "Søk etter {label}",
-    "searchPlaceholder": "Søk"
+    "searchIn": "Søk etter {label}"
   },
   "datasetCard": {
     "noPreview": "Ingen forhåndsvisning",
     "website": "Nettside",
-    "download": "Last ned",
-    "copyLink": "Kopier lenke",
     "linkCopied": "Lenke kopiert"
   },
   "addToMap": {
@@ -116,6 +122,161 @@
     "loginRequiredDescription": "Dette datasettet krever at du har tilgang for å kunne legge det til i nedlasting.",
     "loginCancel": "Gå tilbake",
     "loginRequiredConfirm": "Logg inn og legg til"
+  },
+  "breadcrumbs": {
+    "label": "Brødsmulesti"
+  },
+  "productPage": {
+    "thumbnailAlt": "Kartforhåndsvisning",
+    "alert": {
+      "heading": "Varsler for {type}",
+      "effectiveFrom": "gjelder fra {date}",
+      "goToAlert": "Gå til varsel"
+    },
+    "meta": {
+      "moreInfo": "Mer informasjon om {label}",
+      "spatialScope": "Dekningsområde",
+      "spatialScopeHelp": "Hvilket geografisk område datasettet dekker",
+      "maintenanceFrequency": "Oppdateringshyppighet",
+      "maintenanceFrequencyHelp": "Hvor ofte datasettet oppdateres fra kilden",
+      "representation": "Representasjonsform",
+      "representationHelp": "Hvordan de geografiske dataene er representert",
+      "resolutionScale": "Målestokktall",
+      "resolutionScaleHelp": "Målestokken dataene er produsert i",
+      "fairStatus": "Metadatakvalitet (FAIR-status)",
+      "fairStatusHelp": "FAIR står for Findable, Accessible, Interoperable, Reusable",
+      "initiatives": "Initiativer og samarbeid",
+      "initiativesHelp": "Nasjonale og internasjonale samarbeidsinitiativ datasettet inngår i",
+      "themes": "Tema",
+      "formats": "Filformater",
+      "formatsHelp": "Tilgjengelige nedlastingsformater"
+    },
+    "actions": {
+      "productPage": "Vis produktside",
+      "metadataXml": "Vis metadata XML",
+      "editMetadata": "Rediger metadata",
+      "coverageMap": "Vis dekningskart",
+      "openWebsite": "Åpne nettside"
+    },
+    "tabs": {
+      "distribution": "Distribusjoner for {type}",
+      "info": "Informasjon om {type}",
+      "documentation": "Dokumentasjon",
+      "quality": "Metadatakvalitet (FAIR)"
+    },
+    "distribution": {
+      "heading": "Tilganger til {type}",
+      "unknownProtocol": "Ukjent protokoll",
+      "accessUrl": "Tilgangs-URL",
+      "description": "Beskrivelse",
+      "formats": "Formater",
+      "maintenanceFrequency": "Oppdateringsfrekvens",
+      "dateUpdated": "Ressurs sist oppdatert",
+      "unitsOfDistribution": "Geografisk distribusjonsinndeling",
+      "referenceSystem": "Referansesystem",
+      "geonorgeDownload": "Geonorge nedlasting",
+      "seriesDownloadDescription": "Last ned alle {count} tilgjengelige filer i serien."
+    },
+    "linked": {
+      "heading": "Tilknyttede {list}",
+      "datasets": "datasett",
+      "services": "tjenester",
+      "serviceLayers": "tjenestelag",
+      "applications": "applikasjoner",
+      "seriesMembersHeading": "Datasett i serien",
+      "parentSeriesHeading": "Datasettserier",
+      "relatedDatasetsHeading": "Datasett",
+      "applicationsHeading": "Applikasjoner",
+      "viewServicesHeading": "Visningstjenester",
+      "downloadServicesHeading": "Nedlastingstjenester",
+      "serviceLayersHeading": "Tjenestelag",
+      "parentServiceHeading": "Tjeneste"
+    },
+    "info": {
+      "about": "Om {type}",
+      "usageAndPurpose": "Bruksområde og formål",
+      "usage": "Bruksområde",
+      "purpose": "Formål",
+      "whenAndWhere": "Når og hvor",
+      "temporal": "Tidsparametre",
+      "spatial": "Romlige parametre",
+      "datePublished": "Publiseringsdato",
+      "dateUpdated": "Oppdatert (Ressurs)",
+      "dateMetadataUpdated": "Oppdatert (Metadata)",
+      "validityPeriod": "Gyldighetsperiode",
+      "validFrom": "Fra og med {date}",
+      "validTo": "Til og med {date}",
+      "geographicArea": "Geografisk område",
+      "coordinates": "Koordinater",
+      "boundingBox": "Nord {north}°, Sør {south}°, Øst {east}°, Vest {west}°",
+      "cloudCover": "Skydekke prosent",
+      "help": "Hjelp til bruk",
+      "readMore": "Les mer",
+      "license": "Lisens og restriksjoner",
+      "useLimitations": "Bruksbegrensninger",
+      "accessConstraints": "Tilgangsrestriksjoner",
+      "useConstraints": "Brukerrestriksjoner",
+      "licenseField": "Lisens",
+      "securityLevel": "Sikkerhetsnivå",
+      "processHistory": "Prosesshistorie",
+      "detailed": "Detaljert informasjon",
+      "collaborationAndLaws": "Samarbeid og lover",
+      "datasetLanguage": "Språk i datasett",
+      "namespace": "Navnerom til datasett",
+      "datasetId": "Datasett-ID"
+    },
+    "documentation": {
+      "tegnereglerTitle": "Tegneregler",
+      "tegnereglerDescription": "Tegneregler forklarer hvordan dataene skal visualiseres i kart, inkludert symboler, farger og utforming.",
+      "viewTegneregler": "Vis tegneregler",
+      "viewCartography": "Vis digital kartografi",
+      "produktarkTitle": "Produktark",
+      "produktarkDescription": "Produktark gir en kortfattet oversikt over datasettets innhold, bruksområde og viktige egenskaper.",
+      "viewProduktark": "Vis produktark",
+      "produktspesifikasjonTitle": "Produktspesifikasjon",
+      "produktspesifikasjonDescription": "Produktspesifikasjon beskriver i detalje struktur, krav og innhold i datasettet, inkludert standarder og kvalitetskrav.",
+      "viewProduktspesifikasjon": "Vis produktspesifikasjon",
+      "viewDataModel": "Vis datamodell",
+      "viewGmlSchema": "Vis GML-skjema",
+      "moreVersions": "Se flere versjoner",
+      "datePublished": "Dato publisert: {date}"
+    },
+    "fair": {
+      "heading": "Metadatakvalitet (FAIR-status)",
+      "intro": "En FAIR-status gir en kort vurdering av hvor godt et datasett følger FAIR-prinsippene: Findable (søkbarhet), Accessible (tilgjengelighet), Interoperabel (interoperabilitet), Reusable (gjenbrukbar).",
+      "resultsHeading": "Resultater for dette datasettet",
+      "total": "Total vurdering: {percent}%."
+    },
+    "contact": {
+      "heading": "Ta kontakt med dataeier",
+      "metadata": "Metadatakontakt",
+      "owner": "Faglig kontakt",
+      "publisher": "Teknisk kontakt"
+    },
+    "loading": {
+      "breadcrumbs": "Laster brødsmulesti",
+      "title": "Laster tittel",
+      "organization": "Laster organisasjon",
+      "label": "Laster etikett",
+      "value": "Laster verdi",
+      "categories": "Laster kategorier",
+      "category": "Laster kategori",
+      "themes": "Laster tema",
+      "formats": "Laster filformater",
+      "format": "Laster format",
+      "access": "Laster tilganger",
+      "linked": "Laster tilknyttede",
+      "tab": "Laster fane"
+    },
+    "error": {
+      "heading": "Noe gikk galt",
+      "description": "Vi klarte ikke å laste denne siden. Prøv igjen, eller gå tilbake til forsiden.",
+      "reload": "Last på nytt"
+    },
+    "notFound": {
+      "heading": "Datasettet ble ikke funnet",
+      "description": "Det finnes ingen metadata for denne IDen."
+    }
   },
   "header": {
     "map": "Kart",

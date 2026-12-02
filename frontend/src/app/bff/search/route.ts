@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { getSearchResults, HttpError } from "@/app/api";
 import { RESERVED_SEARCH_PARAMS } from "@/lib/facets";
+import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n";
 
 export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
@@ -8,6 +9,8 @@ export async function GET(request: NextRequest) {
   const orderby = params.get("orderby") ?? "score";
   const limit = Number(params.get("limit")) || 25;
   const offset = Number(params.get("offset")) || 1;
+  const requestedLang = params.get("lang");
+  const lang = isLocale(requestedLang) ? requestedLang : DEFAULT_LOCALE;
 
   const filters: Record<string, string[]> = {};
   for (const key of new Set(params.keys())) {
@@ -22,6 +25,7 @@ export async function GET(request: NextRequest) {
       limit,
       offset,
       filters,
+      lang,
     });
 
     return NextResponse.json(searchResult);

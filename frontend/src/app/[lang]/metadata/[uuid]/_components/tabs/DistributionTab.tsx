@@ -1,7 +1,7 @@
 import { Heading } from "@kv-designsystem/react";
 import AddToDownloadsButton from "@/app/_components/addToDownloads/AddToDownloadsButton";
 import type { DownloadItem } from "@/app/_components/addToDownloads/downloadStorage";
-import { getDictionary } from "@/app/[lang]/dictionaries";
+import { getDictionary, getLocale } from "@/app/[lang]/dictionaries";
 import { DistributionDetailActionButton } from "@/app/[lang]/metadata/[uuid]/_components/DistributionDetailActionButton";
 import { LinkedDistributionsSection } from "@/app/[lang]/metadata/[uuid]/_components/LinkedDistributionsSection";
 import accordionGroupStyles from "@/app/[lang]/metadata/[uuid]/_components/shared/AccordionGroup.module.css";
@@ -18,6 +18,8 @@ import {
 } from "@/app/[lang]/metadata/[uuid]/_utils/distributions";
 import { hasVisibleFields } from "@/app/[lang]/metadata/[uuid]/_utils/tableContent";
 import { formatDate } from "@/app/[lang]/metadata/[uuid]/_utils/utils";
+import type { Locale } from "@/lib/i18n";
+import { type Dictionary, format } from "@/lib/i18n/dictionary";
 import type { HierarchyLevel } from "@/lib/schemas/common";
 import type {
   DistributionGroup,
@@ -27,6 +29,8 @@ import type {
 } from "@/lib/schemas/product";
 import { LOCATIONS } from "@/posthog/posthog";
 import styles from "./DistributionTab.module.css";
+
+type DistributionTexts = Dictionary["productPage"]["distribution"];
 
 type ProductInfo = {
   uuid: string;
@@ -49,7 +53,12 @@ export async function DistributionTab({
   metadata: ProductMetadata;
   linkedDistributions: Promise<LinkedDistributions>;
 }) {
-  const linkedDistributions = await linkedDistributionsPromise;
+  const [linkedDistributions, dictionary, locale] = await Promise.all([
+    linkedDistributionsPromise,
+    getDictionary(),
+    getLocale(),
+  ]);
+  const t = dictionary.productPage.distribution;
   const product: ProductInfo = {
     uuid,
     title: metadata.title,
@@ -65,15 +74,13 @@ export async function DistributionTab({
 
   const groups = metadata.distributionGroups;
   const visibleGroups = groups
-    .map((group) => getGroupContent(product, group))
+    .map((group) => getGroupContent(t, locale, product, group))
     .filter((content) => hasVisibleFields(content.fields));
   const showSeriesDownload =
     !groups.some((group) => isGeonorgeDownloadProtocol(group.protocol)) &&
     seriesDownloads.downloadableSeriesMembers.length > 0;
   const hasAccess = visibleGroups.length > 0 || showSeriesDownload;
-  const productTypesDefinite = await getDictionary().then(
-    (dict) => dict.productTypesDefinite,
-  );
+  const { productTypesDefinite } = dictionary;
   const productLabel = product.hierarchyLevel
     ? productTypesDefinite[product.hierarchyLevel]
     : productTypesDefinite.default;
@@ -81,13 +88,16 @@ export async function DistributionTab({
     <TabPanel value="distribution">
       {hasAccess && (
         <>
-          <Heading data-size="xs">Tilganger til {productLabel}</Heading>
+          <Heading data-size="xs">
+            {format(t.heading, { type: productLabel })}
+          </Heading>
           <div className={accordionGroupStyles.accordionGroup}>
             {visibleGroups.map((content, i) => {
               const key = `${i}-${content.group.protocolName}`;
               return (
                 <DistributionGroupAccordion
                   key={key}
+                  t={t}
                   product={product}
                   content={content}
                   seriesDownloads={seriesDownloads}
@@ -96,6 +106,7 @@ export async function DistributionTab({
             })}
             {showSeriesDownload && (
               <SeriesDownloadAccordion
+                t={t}
                 uuid={product.uuid}
                 title={product.title}
                 items={seriesDownloads.downloadableSeriesMembers}
@@ -111,8 +122,13 @@ export async function DistributionTab({
 
 type GroupContent = ReturnType<typeof getGroupContent>;
 
-function getGroupContent(product: ProductInfo, group: DistributionGroup) {
-  const urlRows = buildUrlRows(group.entries);
+function getGroupContent(
+  t: DistributionTexts,
+  locale: Locale,
+  product: ProductInfo,
+  group: DistributionGroup,
+) {
+  const urlRows = buildUrlRows(group.entries, t.accessUrl);
   const formatNames = getGroupFormatNames(group.entries);
   const units = group.unitsOfDistribution
     ?.split(",")
@@ -120,7 +136,7 @@ function getGroupContent(product: ProductInfo, group: DistributionGroup) {
     .filter(Boolean);
 
   const fields = [
-    { label: "Beskrivelse", content: group.protocolDescription },
+    { label: t.description, content: group.protocolDescription },
     ...urlRows.map((row) => ({
       label: row.label,
       content: (
@@ -134,25 +150,25 @@ function getGroupContent(product: ProductInfo, group: DistributionGroup) {
       ),
     })),
     {
-      label: "Formater",
+      label: t.formats,
       content: formatNames.length > 0 && (
         <Tags values={formatNames} color="info" />
       ),
     },
     {
-      label: "Oppdateringsfrekvens",
+      label: t.maintenanceFrequency,
       content: product.maintenanceFrequency,
     },
     {
-      label: "Ressurs sist oppdatert",
-      content: product.dateUpdated && formatDate(product.dateUpdated),
+      label: t.dateUpdated,
+      content: product.dateUpdated && formatDate(locale, product.dateUpdated),
     },
     {
-      label: "Geografisk distribusjonsinndeling",
+      label: t.unitsOfDistribution,
       content: units && units.length > 0 && <Tags values={units} />,
     },
     {
-      label: "Referansesystem",
+      label: t.referenceSystem,
       content: product.referenceSystems.length > 0 && (
         <span className={styles.tags}>
           {product.referenceSystems.map((rs, i) => (
@@ -173,17 +189,19 @@ function getGroupContent(product: ProductInfo, group: DistributionGroup) {
 }
 
 function DistributionGroupAccordion({
+  t,
   product,
   content: { group, urlRows, formatNames, fields },
   seriesDownloads,
 }: {
+  t: DistributionTexts;
   product: ProductInfo;
   content: GroupContent;
   seriesDownloads: SeriesDownloads;
 }) {
   return (
     <DetailAccordion
-      title={group.protocolName ?? "Ukjent protokoll"}
+      title={group.protocolName ?? t.unknownProtocol}
       actionButton={
         <DistributionDetailActionButton
           uuid={product.uuid}
@@ -194,7 +212,7 @@ function DistributionGroupAccordion({
           accessState={product.accessState}
           group={group}
           formatNames={formatNames}
-          urlLabel={urlRows[0]?.label ?? "Tilgangs-URL"}
+          urlLabel={urlRows[0]?.label ?? t.accessUrl}
           thematicSeriesDownloadItem={
             seriesDownloads.thematicSeriesDownloadItem
           }
@@ -208,17 +226,19 @@ function DistributionGroupAccordion({
 }
 
 function SeriesDownloadAccordion({
+  t,
   uuid,
   title,
   items,
 }: {
+  t: DistributionTexts;
   uuid: string;
   title: string;
   items: DownloadItem[];
 }) {
   return (
     <DetailAccordion
-      title="Geonorge nedlasting"
+      title={t.geonorgeDownload}
       actionButton={
         <AddToDownloadsButton
           trackingItem={{ uuid, name: title }}
@@ -233,8 +253,10 @@ function SeriesDownloadAccordion({
       <FieldList
         fields={[
           {
-            label: "Beskrivelse",
-            content: `Last ned alle ${items.length} tilgjengelige filer i serien.`,
+            label: t.description,
+            content: format(t.seriesDownloadDescription, {
+              count: items.length,
+            }),
           },
         ]}
       />

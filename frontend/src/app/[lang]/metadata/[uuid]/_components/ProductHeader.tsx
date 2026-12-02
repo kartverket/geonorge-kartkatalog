@@ -1,9 +1,10 @@
 import Breadcrumbs from "@/app/_components/Breadcrumbs/Breadcrumbs";
+import { getDictionary } from "@/app/[lang]/dictionaries";
 import { AccessStateTag } from "@/components/AccessStateTag/AccessStateTag";
 import type { AccessState } from "@/lib/schemas/common";
 import styles from "./ProductHeader.module.css";
 
-export function ProductHeader({
+export async function ProductHeader({
   title,
   organizations,
   access,
@@ -12,12 +13,13 @@ export function ProductHeader({
   organizations: string[];
   access: AccessState | null;
 }) {
+  const { metadata } = await getDictionary();
   return (
     <div className={styles.header}>
       <Breadcrumbs
         segments={[
           { label: "Geonorge", href: "/" },
-          { label: "Kartkatalogen", href: "/" },
+          { label: metadata.title, href: "/" },
           { label: title ?? "-" },
         ]}
       />

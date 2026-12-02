@@ -1,5 +1,5 @@
 import { EarthIcon } from "@navikt/aksel-icons";
-import { getLocale } from "@/app/[lang]/dictionaries";
+import { getDictionary, getLocale } from "@/app/[lang]/dictionaries";
 import { basePath } from "@/lib/basePath";
 import { localizedPath } from "@/lib/i18n";
 import { TrackedActionLinkButton } from "./TrackedActionLinkButton";
@@ -12,7 +12,10 @@ export const MapLinkButton = async ({
   uuid: string;
 }) => {
   if (!shouldShowCoverageMap) return null;
-  const locale = await getLocale();
+  const [locale, dictionary] = await Promise.all([
+    getLocale(),
+    getDictionary(),
+  ]);
 
   return (
     <TrackedActionLinkButton
@@ -21,7 +24,7 @@ export const MapLinkButton = async ({
       href={`${basePath}${localizedPath(locale, `/metadata/${uuid}/dekningskart`)}`}
       target="_self"
       icon={<EarthIcon aria-hidden />}
-      title="Vis dekningskart"
+      title={dictionary.productPage.actions.coverageMap}
     />
   );
 };

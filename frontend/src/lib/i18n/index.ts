@@ -35,3 +35,7 @@ export function switchLocalePath(
   const query = search && !search.startsWith("?") ? `?${search}` : search;
   return `${withLocale(pathname, target)}${query}` as Route;
 }
+
+export function intlLocale(locale: Locale): "nb-NO" | "en-GB" {
+  return locale === "en" ? "en-GB" : "nb-NO";
+}

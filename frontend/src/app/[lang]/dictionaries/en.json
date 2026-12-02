@@ -1,4 +1,16 @@
 {
+  "common": {
+    "showMore": "Show more",
+    "showLess": "Show less",
+    "showAll": "Show all",
+    "hide": "Hide",
+    "search": "Search",
+    "download": "Download",
+    "copyLink": "Copy link",
+    "backToFrontPage": "Back to the front page",
+    "copied": "Copied",
+    "and": "and"
+  },
   "metadata": {
     "titleTemplate": "%s | Map catalogue",
     "title": "Map catalogue",
@@ -8,7 +20,6 @@
     "findData": "Find data",
     "label": "Search the Map catalogue",
     "placeholder": "Protected sites, FKB-Building...",
-    "button": "Search",
     "suggestions": "Search suggestions"
   },
   "searchResults": {
@@ -41,16 +52,11 @@
   "facets": {
     "showSubcategories": "Show subcategories",
     "hideSubcategories": "Hide subcategories",
-    "showMore": "Show more",
-    "showLess": "Show less",
-    "searchIn": "Search {label}",
-    "searchPlaceholder": "Search"
+    "searchIn": "Search {label}"
   },
   "datasetCard": {
     "noPreview": "No preview",
     "website": "Website",
-    "download": "Download",
-    "copyLink": "Copy link",
     "linkCopied": "Link copied"
   },
   "addToMap": {
@@ -116,6 +122,161 @@
     "loginRequiredDescription": "Access to this dataset is required before it can be added to downloads.",
     "loginCancel": "Go back",
     "loginRequiredConfirm": "Sign in and add"
+  },
+  "breadcrumbs": {
+    "label": "Breadcrumb"
+  },
+  "productPage": {
+    "thumbnailAlt": "Map preview",
+    "alert": {
+      "heading": "Alerts for {type}",
+      "effectiveFrom": "effective from {date}",
+      "goToAlert": "Go to alert"
+    },
+    "meta": {
+      "moreInfo": "More information about {label}",
+      "spatialScope": "Spatial scope",
+      "spatialScopeHelp": "Which geographic area the dataset covers",
+      "maintenanceFrequency": "Maintenance frequency",
+      "maintenanceFrequencyHelp": "How often the dataset is updated from the source",
+      "representation": "Spatial representation",
+      "representationHelp": "How the geographic data is represented",
+      "resolutionScale": "Scale",
+      "resolutionScaleHelp": "The scale the data was produced at",
+      "fairStatus": "Metadata quality (FAIR status)",
+      "fairStatusHelp": "FAIR stands for Findable, Accessible, Interoperable, Reusable",
+      "initiatives": "Initiatives and collaboration",
+      "initiativesHelp": "National and international collaboration initiatives the dataset is part of",
+      "themes": "Themes",
+      "formats": "File formats",
+      "formatsHelp": "Available download formats"
+    },
+    "actions": {
+      "productPage": "View product page",
+      "metadataXml": "View metadata XML",
+      "editMetadata": "Edit metadata",
+      "coverageMap": "View coverage map",
+      "openWebsite": "Open website"
+    },
+    "tabs": {
+      "distribution": "Distributions for {type}",
+      "info": "Information about {type}",
+      "documentation": "Documentation",
+      "quality": "Metadata quality (FAIR)"
+    },
+    "distribution": {
+      "heading": "Access to {type}",
+      "unknownProtocol": "Unknown protocol",
+      "accessUrl": "Access URL",
+      "description": "Description",
+      "formats": "Formats",
+      "maintenanceFrequency": "Maintenance frequency",
+      "dateUpdated": "Resource last updated",
+      "unitsOfDistribution": "Units of distribution",
+      "referenceSystem": "Reference system",
+      "geonorgeDownload": "Geonorge download",
+      "seriesDownloadDescription": "Download all {count} available files in the series."
+    },
+    "linked": {
+      "heading": "Related {list}",
+      "datasets": "datasets",
+      "services": "services",
+      "serviceLayers": "service layers",
+      "applications": "applications",
+      "seriesMembersHeading": "Datasets in the series",
+      "parentSeriesHeading": "Dataset series",
+      "relatedDatasetsHeading": "Datasets",
+      "applicationsHeading": "Applications",
+      "viewServicesHeading": "View services",
+      "downloadServicesHeading": "Download services",
+      "serviceLayersHeading": "Service layers",
+      "parentServiceHeading": "Service"
+    },
+    "info": {
+      "about": "About {type}",
+      "usageAndPurpose": "Usage and purpose",
+      "usage": "Usage",
+      "purpose": "Purpose",
+      "whenAndWhere": "When and where",
+      "temporal": "Temporal parameters",
+      "spatial": "Spatial parameters",
+      "datePublished": "Publication date",
+      "dateUpdated": "Updated (resource)",
+      "dateMetadataUpdated": "Updated (metadata)",
+      "validityPeriod": "Validity period",
+      "validFrom": "From {date}",
+      "validTo": "Until {date}",
+      "geographicArea": "Geographic area",
+      "coordinates": "Coordinates",
+      "boundingBox": "North {north}°, South {south}°, East {east}°, West {west}°",
+      "cloudCover": "Cloud cover percentage",
+      "help": "Help with use",
+      "readMore": "Read more",
+      "license": "License and restrictions",
+      "useLimitations": "Use limitations",
+      "accessConstraints": "Access constraints",
+      "useConstraints": "Use constraints",
+      "licenseField": "License",
+      "securityLevel": "Security level",
+      "processHistory": "Process history",
+      "detailed": "Detailed information",
+      "collaborationAndLaws": "Collaboration and legislation",
+      "datasetLanguage": "Dataset language",
+      "namespace": "Dataset namespace",
+      "datasetId": "Dataset ID"
+    },
+    "documentation": {
+      "tegnereglerTitle": "Cartography rules",
+      "tegnereglerDescription": "Cartography rules explain how the data should be visualised in maps, including symbols, colours and design.",
+      "viewTegneregler": "View cartography rules",
+      "viewCartography": "View digital cartography",
+      "produktarkTitle": "Product sheet",
+      "produktarkDescription": "The product sheet gives a brief overview of the dataset's content, usage and key properties.",
+      "viewProduktark": "View product sheet",
+      "produktspesifikasjonTitle": "Product specification",
+      "produktspesifikasjonDescription": "The product specification describes the structure, requirements and content of the dataset in detail, including standards and quality requirements.",
+      "viewProduktspesifikasjon": "View product specification",
+      "viewDataModel": "View data model",
+      "viewGmlSchema": "View GML schema",
+      "moreVersions": "See more versions",
+      "datePublished": "Date published: {date}"
+    },
+    "fair": {
+      "heading": "Metadata quality (FAIR status)",
+      "intro": "A FAIR status gives a brief assessment of how well a dataset follows the FAIR principles: Findable, Accessible, Interoperable, Reusable.",
+      "resultsHeading": "Results for this dataset",
+      "total": "Overall score: {percent}%."
+    },
+    "contact": {
+      "heading": "Contact the data owner",
+      "metadata": "Metadata contact",
+      "owner": "Subject matter contact",
+      "publisher": "Technical contact"
+    },
+    "loading": {
+      "breadcrumbs": "Loading breadcrumb",
+      "title": "Loading title",
+      "organization": "Loading organisation",
+      "label": "Loading label",
+      "value": "Loading value",
+      "categories": "Loading categories",
+      "category": "Loading category",
+      "themes": "Loading themes",
+      "formats": "Loading file formats",
+      "format": "Loading format",
+      "access": "Loading access",
+      "linked": "Loading related",
+      "tab": "Loading tab"
+    },
+    "error": {
+      "heading": "Something went wrong",
+      "description": "We couldn't load this page. Try again, or go back to the front page.",
+      "reload": "Reload"
+    },
+    "notFound": {
+      "heading": "Dataset not found",
+      "description": "There is no metadata for this ID."
+    }
   },
   "header": {
     "map": "Map",
