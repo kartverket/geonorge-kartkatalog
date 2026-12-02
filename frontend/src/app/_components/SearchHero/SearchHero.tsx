@@ -73,6 +73,7 @@ export function SearchHero({ initialValue = "" }: { initialValue?: string }) {
             search(searchText);
           }}
           onFocusCapture={() => setIsFocused(true)}
+          onInputCapture={() => setIsFocused(true)}
           onBlurCapture={(event) => {
             if (!event.currentTarget.contains(event.relatedTarget)) {
               setIsFocused(false);
