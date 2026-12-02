@@ -265,15 +265,21 @@ export async function getLinkedDistributions(
   return parseLinkedDistributions(body);
 }
 
+// Register svarer på norsk uten lang, så lang sendes bare for andre språk.
+function registerLangQuery(lang: Locale): string {
+  return lang === DEFAULT_LOCALE ? "" : `?lang=${lang}`;
+}
+
 /**
  * Fetch FAIR status for a dataset by UUID.
  * Intended for server-side usage (Next.js server components / getServerSideProps, etc.).
  */
 export async function getFairStatus(
   uuid: string,
+  lang: Locale = DEFAULT_LOCALE,
 ): Promise<ProductFairStatus | null> {
   if (!uuid) throw new Error("uuid is required");
-  const url = `${REGISTER_BASE_URL}/api/fair/${encodeURIComponent(uuid)}`;
+  const url = `${REGISTER_BASE_URL}/api/fair/${encodeURIComponent(uuid)}${registerLangQuery(lang)}`;
   const body = await fetchJson(
     url,
     { method: "GET" },

@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { getDictionary } from "@/app/[lang]/dictionaries";
+import { getDictionary, getLocale } from "@/app/[lang]/dictionaries";
 import { DistributionTabSkeleton } from "@/app/[lang]/metadata/[uuid]/_components/Skeletons";
 import { TabPanel } from "@/app/[lang]/metadata/[uuid]/_components/shared/TabPanel";
 import { DistributionTab } from "@/app/[lang]/metadata/[uuid]/_components/tabs/DistributionTab";
@@ -33,6 +33,7 @@ export async function ProductTabsSection({
   metadata: ProductMetadata;
   linkedDistributions: Promise<LinkedDistributions>;
 }) {
+  const locale = await getLocale();
   const [
     { productTypesDefinite, productPage },
     [
@@ -44,7 +45,7 @@ export async function ProductTabsSection({
   ] = await Promise.all([
     getDictionary(),
     Promise.allSettled([
-      getFairStatus(uuid),
+      getFairStatus(uuid, locale),
       getTegneregler(uuid),
       getProduktark(uuid),
       getProduktspesifikasjon(uuid),
