@@ -21,18 +21,23 @@ export function SearchHero({ initialValue = "" }: { initialValue?: string }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  // Fjerner søkeordet fra adressen så treffene oppdateres. Filtre og sortering beholdes.
-  function clearSearch() {
-    setSearchText("");
-    if (!searchParams.has("text")) return;
-
+  // Søker med teksten og beholder valgte filtre og sortering. Tom tekst fjerner søkeordet.
+  function search(text: string) {
     const params = new URLSearchParams(searchParams.toString());
-    params.delete("text");
+    const trimmed = text.trim();
+    if (trimmed) {
+      params.set("text", trimmed);
+    } else {
+      params.delete("text");
+    }
     params.delete("page");
     const query = params.toString();
-    router.push((query ? `${pathname}?${query}` : pathname) as Route, {
-      scroll: false,
-    });
+    router.push((query ? `${pathname}?${query}` : pathname) as Route);
+  }
+
+  function clearSearch() {
+    setSearchText("");
+    if (searchParams.has("text")) search("");
   }
 
   return (
@@ -57,6 +62,11 @@ export function SearchHero({ initialValue = "" }: { initialValue?: string }) {
           action={isBeta ? "/beta" : "/"}
           method="get"
           className={styles.form}
+          onSubmit={(event) => {
+            event.preventDefault();
+            setIsFocused(false);
+            search(searchText);
+          }}
           onFocusCapture={() => setIsFocused(true)}
           onBlurCapture={(event) => {
             if (!event.currentTarget.contains(event.relatedTarget)) {
