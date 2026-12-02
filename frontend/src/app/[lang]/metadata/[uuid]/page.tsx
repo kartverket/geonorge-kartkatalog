@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { getDictionary } from "@/app/[lang]/dictionaries";
 import { ContactInfoCard } from "@/app/[lang]/metadata/[uuid]/_components/ContactInfoCard";
 import ProductAlert from "@/app/[lang]/metadata/[uuid]/_components/ProductAlert";
 import { ProductTabsSection } from "@/app/[lang]/metadata/[uuid]/_components/tabs/ProductTabsSection";
@@ -46,8 +47,11 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { uuid: rawUuid } = await params;
   const uuid = decodeRouteUuid(rawUuid);
-  const metadata = await getMetadata(uuid);
-  const pageTitle = metadata?.title || "Kartkatalogen";
+  const [metadata, dictionary] = await Promise.all([
+    getMetadata(uuid),
+    getDictionary(),
+  ]);
+  const pageTitle = metadata?.title || dictionary.metadata.title;
   return { title: pageTitle };
 }
 

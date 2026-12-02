@@ -18,6 +18,7 @@ import {
   getProduktspesifikasjon,
   getTegneregler,
 } from "@/app/api";
+import { format } from "@/lib/i18n/dictionary";
 import type {
   LinkedDistributions,
   ProductMetadata,
@@ -33,7 +34,7 @@ export async function ProductTabsSection({
   linkedDistributions: Promise<LinkedDistributions>;
 }) {
   const [
-    { productTypesDefinite },
+    { productTypesDefinite, productPage },
     [
       fairStatusResult,
       tegnereglerResult,
@@ -83,18 +84,17 @@ export async function ProductTabsSection({
     produktspesifikasjon,
   });
 
+  const t = productPage.tabs;
   const tabs: TabDefinition[] = [
     {
       value: "distribution",
-      label: `Distribusjoner for ${productTypeDefinite}`,
+      label: format(t.distribution, { type: productTypeDefinite }),
     },
-    { value: "info", label: `Informasjon om ${productTypeDefinite}` },
+    { value: "info", label: format(t.info, { type: productTypeDefinite }) },
     ...(showDocumentation
-      ? [{ value: "documentation", label: "Dokumentasjon" }]
+      ? [{ value: "documentation", label: t.documentation }]
       : []),
-    ...(fairStatus
-      ? [{ value: "quality", label: "Metadatakvalitet (FAIR)" }]
-      : []),
+    ...(fairStatus ? [{ value: "quality", label: t.quality }] : []),
   ];
 
   return (

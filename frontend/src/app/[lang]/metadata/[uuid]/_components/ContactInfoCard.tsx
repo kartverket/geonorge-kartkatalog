@@ -1,6 +1,7 @@
 "use client";
 import { Card, Heading } from "@kv-designsystem/react";
 import { EnvelopeClosedIcon } from "@navikt/aksel-icons";
+import { useDictionary } from "@/components/I18nProvider";
 import type { Contact } from "@/lib/schemas/product";
 import styles from "./ContactInfoCard.module.css";
 
@@ -15,14 +16,15 @@ export function ContactInfoCard({
   contactOwner,
   contactPublisher,
 }: ContactInfoCardProps) {
+  const t = useDictionary().productPage.contact;
   const contactRows = [
-    { title: "Metadatakontakt", email: contactMetadata?.email ?? null },
-    { title: "Faglig kontakt", email: contactOwner?.email ?? null },
-    { title: "Teknisk kontakt", email: contactPublisher?.email ?? null },
+    { title: t.metadata, email: contactMetadata?.email ?? null },
+    { title: t.owner, email: contactOwner?.email ?? null },
+    { title: t.publisher, email: contactPublisher?.email ?? null },
   ];
   return (
     <Card className={styles.card}>
-      <Heading data-size="xs">Ta kontakt med dataeier</Heading>
+      <Heading data-size="xs">{t.heading}</Heading>
       <div className={styles.contacts}>
         {contactRows.map((row) => (
           <div key={row.title} className={styles.contact}>

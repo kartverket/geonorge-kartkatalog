@@ -1,3 +1,4 @@
+import { intlLocale, type Locale } from "@/lib/i18n";
 import type { Alerts } from "@/lib/schemas/alerts";
 
 type NonEmptyValue<T> = Exclude<T, "" | null | undefined>;
@@ -22,12 +23,14 @@ export const getUniqueItemsFromListByKey = <
   ];
 };
 
-export const formatDate = (s?: string | null) =>
-  s ? new Date(s).toLocaleDateString("nb-NO", { dateStyle: "long" }) : "-";
-
-export const formatDateNumeric = (s?: string | null) =>
+export const formatDate = (locale: Locale, s?: string | null) =>
   s
-    ? new Date(s).toLocaleDateString("nb-NO", {
+    ? new Date(s).toLocaleDateString(intlLocale(locale), { dateStyle: "long" })
+    : "-";
+
+export const formatDateNumeric = (locale: Locale, s?: string | null) =>
+  s
+    ? new Date(s).toLocaleDateString(intlLocale(locale), {
         day: "2-digit",
         month: "2-digit",
         year: "numeric",
