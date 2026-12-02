@@ -23,6 +23,12 @@ export function SearchHero({ initialValue = "" }: { initialValue?: string }) {
   const productLabels = dict.productTypes;
   const searchParams = useSearchParams();
   const updateSearchParams = useUpdateSearchParams();
+  const [previousInitialValue, setPreviousInitialValue] = useState(initialValue);
+
+  if (previousInitialValue !== initialValue) {
+    setPreviousInitialValue(initialValue);
+    setSearchText(initialValue);
+  }
 
   // Tom tekst fjerner søkeordet. Scroller til toppen så man ser de første treffene.
   function search(text: string) {
