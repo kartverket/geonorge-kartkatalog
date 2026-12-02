@@ -171,10 +171,7 @@ function MenuLinkList({
     <ul className={styles.linkList}>
       {links.map((link) => (
         <li key={link.key}>
-          <Link
-            href={link.href}
-            onClick={() => onNavigate(link.trackingId)}
-          >
+          <Link href={link.href} onClick={() => onNavigate(link.trackingId)}>
             {t[link.key]}
           </Link>
         </li>
@@ -222,7 +219,7 @@ export function HeaderMenu({
 }) {
   const [view, setView] = useState<"nav" | "profile">("nav");
   const locale = useLocale();
-  const {header, search} = useDictionary();
+  const { header, search } = useDictionary();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const switchLanguageHref = switchLocalePath(
@@ -325,12 +322,13 @@ export function HeaderMenu({
         {view === "profile" && userName ? (
           <ProfileContent location={LOCATIONS.HeaderMenu} userName={userName} />
         ) : (
-          // Resembles breadcrumbs.label (nav aria-label) added in PR 464
           <nav aria-label={header.mainMenu}>
             <ul className={styles.section}>
               {MENU_SECTIONS.map((section) => (
                 <li key={section.key}>
-                  <Heading data-size="sm">{header.sections[section.key]}</Heading>
+                  <Heading data-size="sm">
+                    {header.sections[section.key]}
+                  </Heading>
                   <MenuLinkList links={section.links} closePanel={closePanel} />
                 </li>
               ))}

@@ -33,7 +33,6 @@ export function LoginDropdown({
         onClick={onOpen}
       >
         <EnterIcon aria-hidden />
-        {/* Resembles login.* (and possibly common) keys added in PR 464 */}
         {t.login}
       </Button>
       <Dropdown id={id}>

@@ -29,8 +29,7 @@ import { ProfileDropdown } from "./ProfileDropdown";
 export function Header() {
   const pathname = usePathname();
   const locale = useLocale();
-  const dict = useDictionary()
-  const t = dict.header;
+  const {search, header} = useDictionary();
   const findDataHref = localizedPath(locale, "/");
   const isHome = pathname === findDataHref;
   const authState = useAuthInfo();
@@ -115,7 +114,7 @@ export function Header() {
                 onClick={() => trackHeaderClick("finn-data")}
               >
                 <MagnifyingGlassIcon aria-hidden />
-                {dict.search.findData}
+                {search.findData}
               </Link>
             </Button>
             <Button asChild variant="tertiary" className={styles.showFromXl}>
@@ -130,7 +129,7 @@ export function Header() {
                   )}
                   <LocationPinIcon aria-hidden />
                 </Badge.Position>
-                {t.map}
+                {header.map}
               </Link>
             </Button>
             <Button asChild variant="tertiary" className={styles.showFromXl}>
@@ -148,7 +147,7 @@ export function Header() {
                   )}
                   <DownloadIcon aria-hidden />
                 </Badge.Position>
-                {t.downloads}
+                {header.downloads}
               </Link>
             </Button>
             {authReady &&
@@ -186,7 +185,7 @@ export function Header() {
             <Button
               ref={menuButtonRef}
               variant="tertiary"
-              aria-label={t.menu}
+              aria-label={header.menu}
               aria-expanded={openPanel === "menu"}
               aria-controls="header-menu-panel"
               onClick={() => togglePanel("menu")}
@@ -209,7 +208,7 @@ export function Header() {
                   <MenuHamburgerIcon aria-hidden />
                 )}
               </Badge.Position>
-              <span className={styles.showFromSm}>{t.menu}</span>
+              <span className={styles.showFromSm}>{header.menu}</span>
             </Button>
           </div>
         </div>

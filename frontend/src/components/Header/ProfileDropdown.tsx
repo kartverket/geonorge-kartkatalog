@@ -15,7 +15,6 @@ export function ProfileDropdown({
   className?: string;
   posthogClick: () => void;
 }) {
-  // profile/logout are short reusable UI words, similar in spirit to common.* added in PR 464
   const t = useDictionary().header;
   return (
     <>

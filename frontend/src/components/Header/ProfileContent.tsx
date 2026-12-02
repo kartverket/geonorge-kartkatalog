@@ -14,7 +14,6 @@ export function ProfileContent({
   location: Location;
   userName: string;
 }) {
-  // profile/myPage/logout are short reusable UI words, similar in spirit to common.* added in PR 464
   const t = useDictionary().header;
   return (
     <div className={styles.content}>

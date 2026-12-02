@@ -8,7 +8,7 @@ import styles from "./Footer.module.css";
 
 type FooterKey = keyof Dictionary["footer"];
 
-const OM_NETTSTEDET: { key: FooterKey; href: Route}[] = [
+const OM_NETTSTEDET: { key: FooterKey; href: Route }[] = [
   {
     key: "aboutGeonorge",
     href: "https://www.geonorge.no/aktuelt/om-geonorge/",
@@ -65,7 +65,6 @@ export async function Footer() {
           </p>
         </div>
 
-        {/* Resembles breadcrumbs.label (nav aria-label) added in PR 464 */}
         <nav aria-label={t.footerMenu} className={styles.columns}>
           <section>
             <h2 className={styles.heading}>{t.aboutSite}</h2>
