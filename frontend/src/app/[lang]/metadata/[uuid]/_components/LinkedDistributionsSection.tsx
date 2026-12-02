@@ -44,6 +44,7 @@ function joinDistributions(items: string[], and: string) {
 
 function getLinkedDistributionsHeading(
   t: LinkedTexts,
+  conjunction: string,
   {
     hasDatasets,
     hasServices,
@@ -62,7 +63,9 @@ function getLinkedDistributionsHeading(
   if (hasServiceLayers) categories.push(t.serviceLayers);
   if (hasApplications) categories.push(t.applications);
 
-  return format(t.heading, { list: joinDistributions(categories, t.and) });
+  return format(t.heading, {
+    list: joinDistributions(categories, conjunction),
+  });
 }
 
 function DistributionGroup({
@@ -144,7 +147,8 @@ export function LinkedDistributionsSection({
 }: {
   linkedDistributions: LinkedDistributions;
 }) {
-  const t = useDictionary().productPage.linked;
+  const dict = useDictionary();
+  const t = dict.productPage.linked;
   const applications = linkedDistributions?.applications ?? [];
   const viewServices = linkedDistributions?.viewServices ?? [];
   const downloadServices = linkedDistributions?.downloadServices ?? [];
@@ -165,7 +169,7 @@ export function LinkedDistributionsSection({
 
   const hasApplications = applications.length > 0;
 
-  const heading = getLinkedDistributionsHeading(t, {
+  const heading = getLinkedDistributionsHeading(t, dict.common.and, {
     hasDatasets,
     hasServices,
     hasServiceLayers,
