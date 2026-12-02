@@ -2,10 +2,10 @@
 
 import { Heading, Search, Tag } from "@kv-designsystem/react";
 import { LocationPinFillIcon } from "@navikt/aksel-icons";
-import type { Route } from "next";
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
+import { useUpdateSearchParams } from "@/app/_components/SearchResults/useUpdateSearchParams";
 import { isBeta } from "@/lib/basePath";
 import { getProductTypeString } from "@/lib/productType";
 import { LOCATIONS, trackClick } from "@/posthog/posthog";
@@ -17,22 +17,17 @@ export function SearchHero({ initialValue = "" }: { initialValue?: string }) {
   const [isFocused, setIsFocused] = useState(false);
   const { suggestions } = useSearchAutocomplete(searchText);
   const showSuggestions = isFocused && suggestions.length > 0;
-  const router = useRouter();
-  const pathname = usePathname();
   const searchParams = useSearchParams();
+  const updateSearchParams = useUpdateSearchParams();
 
-  // Søker med teksten og beholder valgte filtre og sortering. Tom tekst fjerner søkeordet.
+  // Tom tekst fjerner søkeordet. Scroller til toppen så man ser de første treffene.
   function search(text: string) {
-    const params = new URLSearchParams(searchParams.toString());
     const trimmed = text.trim();
-    if (trimmed) {
-      params.set("text", trimmed);
-    } else {
-      params.delete("text");
-    }
-    params.delete("page");
-    const query = params.toString();
-    router.push((query ? `${pathname}?${query}` : pathname) as Route);
+    updateSearchParams(
+      (params) =>
+        trimmed ? params.set("text", trimmed) : params.delete("text"),
+      { scroll: true },
+    );
   }
 
   function clearSearch() {

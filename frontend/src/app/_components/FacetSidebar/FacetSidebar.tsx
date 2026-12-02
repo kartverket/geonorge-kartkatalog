@@ -1,7 +1,7 @@
 "use client";
 
-import type { Route } from "next";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { useUpdateSearchParams } from "@/app/_components/SearchResults/useUpdateSearchParams";
 import { FACET_CONFIG, withHits } from "@/lib/facets";
 import type { SearchResult } from "@/lib/schemas/search";
 import { FacetGroup } from "./FacetGroup";
@@ -17,23 +17,17 @@ export function FacetSidebar({
   facets: SearchFacet[];
   variant?: "desktop" | "mobile";
 }) {
-  const router = useRouter();
-  const pathname = usePathname();
   const searchParams = useSearchParams();
+  const updateSearchParams = useUpdateSearchParams();
 
   const toggleFilter = (field: string, value: string) => {
-    const params = new URLSearchParams(searchParams.toString());
-    const current = params.getAll(field);
-    const next = current.includes(value)
-      ? current.filter((v) => v !== value)
-      : [...current, value];
-
-    params.delete(field);
-    next.forEach((v) => {
-      params.append(field, v);
+    updateSearchParams((params) => {
+      if (params.has(field, value)) {
+        params.delete(field, value);
+      } else {
+        params.append(field, value);
+      }
     });
-    params.delete("page");
-    router.push(`${pathname}?${params.toString()}` as Route, { scroll: false });
   };
 
   const groups = withHits(facets)

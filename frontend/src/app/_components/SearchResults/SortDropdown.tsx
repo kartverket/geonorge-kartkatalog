@@ -1,8 +1,8 @@
 "use client";
 
 import { Select } from "@kv-designsystem/react";
-import { useUpdateSearchParams } from "./useUpdateSearchParams";
 import styles from "./SortDropdown.module.css";
+import { useUpdateSearchParams } from "./useUpdateSearchParams";
 
 const SORT_OPTIONS = [
   { value: "score", label: "Mest relevant" },
