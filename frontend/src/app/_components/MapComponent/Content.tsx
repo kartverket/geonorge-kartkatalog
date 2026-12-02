@@ -214,7 +214,7 @@ const Content = (props: MapComponentProps) => {
   useEffect(() => {
     if (props.markerLocation) {
       const [x, y] = props.markerLocation;
-      // Example: Add a marker at the specified coordinates
+      // Legger til en markør på de oppgitte koordinatene
       const marker = new Feature({
         geometry: new Point([x, y]),
       });

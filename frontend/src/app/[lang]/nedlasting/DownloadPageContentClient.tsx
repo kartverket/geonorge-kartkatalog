@@ -319,7 +319,7 @@ export function DownloadPageContentClient({
   return (
     <>
       <Heading data-size={"lg"} level={1} ref={headingRef} tabIndex={-1}>
-        Filnedlastning - {step === "bestilling" ? "Bestilling" : "Nedlasting"}
+        Filnedlasting - {step === "bestilling" ? "Bestilling" : "Nedlasting"}
       </Heading>
       <DownloadStepper step={step} />
       <OverwriteConfirmDialog
