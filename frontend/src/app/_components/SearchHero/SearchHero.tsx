@@ -14,13 +14,12 @@ import styles from "./SearchHero.module.css";
 import { useSearchAutocomplete } from "./useSearchAutocomplete";
 
 export function SearchHero({ initialValue = "" }: { initialValue?: string }) {
-  const dict = useDictionary();
+  const {productTypes: productLabels, search: searchLabel, common} = useDictionary();
   const locale = useLocale();
   const [searchText, setSearchText] = useState(initialValue);
   const [isFocused, setIsFocused] = useState(false);
   const { suggestions } = useSearchAutocomplete(searchText);
   const showSuggestions = isFocused && suggestions.length > 0;
-  const productLabels = dict.productTypes;
   const searchParams = useSearchParams();
   const updateSearchParams = useUpdateSearchParams();
   const [previousInitialValue, setPreviousInitialValue] =
@@ -62,7 +61,7 @@ export function SearchHero({ initialValue = "" }: { initialValue?: string }) {
       </div>
       <div className={styles.inner}>
         <Heading data-size="lg" level={1} className={styles.title}>
-          {dict.search.findData}
+          {searchLabel.findData}
         </Heading>
         <form
           action={`${basePath}${localizedPath(locale, "/")}`}
@@ -82,7 +81,7 @@ export function SearchHero({ initialValue = "" }: { initialValue?: string }) {
           }}
         >
           <label htmlFor="hero-search" className={styles.label}>
-            {dict.search.label}
+            {searchLabel.label}
           </label>
           <div className={styles.searchRow}>
             <div className={styles.searchInputWrapper}>
@@ -90,7 +89,7 @@ export function SearchHero({ initialValue = "" }: { initialValue?: string }) {
                 <Search.Input
                   id="hero-search"
                   name="text"
-                  placeholder={dict.search.placeholder}
+                  placeholder={searchLabel.placeholder}
                   value={searchText}
                   onChange={(event) => setSearchText(event.target.value)}
                   type="search"
@@ -106,7 +105,7 @@ export function SearchHero({ initialValue = "" }: { initialValue?: string }) {
               {showSuggestions ? (
                 <ul
                   className={styles.suggestions}
-                  aria-label={dict.search.suggestions}
+                  aria-label={searchLabel.suggestions}
                 >
                   {suggestions.map((suggestion) => (
                     <li key={suggestion.uuid}>
@@ -129,7 +128,7 @@ export function SearchHero({ initialValue = "" }: { initialValue?: string }) {
               ) : null}
             </div>
             <Search.Button className={styles.searchButton} variant="primary">
-              {dict.common.search}
+              {common.search}
             </Search.Button>
           </div>
         </form>
