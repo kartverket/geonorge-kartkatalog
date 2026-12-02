@@ -30,12 +30,10 @@ import { ProfileContent } from "./ProfileContent";
 type HeaderDictionary = Dictionary["header"];
 
 // trackingId is the Norwegian label; kept stable so PostHog event names do not vary with language.
-// hrefEn: English URL where one exists; falls back to href.
 type MenuLink = {
   key: keyof HeaderDictionary["headerLinks"];
   trackingId: string;
   href: Route;
-  hrefEn?: Route;
 };
 type MenuSection = {
   key: keyof HeaderDictionary["sections"];
@@ -174,7 +172,7 @@ function MenuLinkList({
       {links.map((link) => (
         <li key={link.key}>
           <Link
-            href={locale === "en" && link.hrefEn ? link.hrefEn : link.href}
+            href={link.href}
             onClick={() => onNavigate(link.trackingId)}
           >
             {t[link.key]}
@@ -224,7 +222,7 @@ export function HeaderMenu({
 }) {
   const [view, setView] = useState<"nav" | "profile">("nav");
   const locale = useLocale();
-  const t = useDictionary().header;
+  const {header, search} = useDictionary();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const switchLanguageHref = switchLocalePath(
@@ -250,7 +248,7 @@ export function HeaderMenu({
               }}
             >
               <MagnifyingGlassIcon aria-hidden />
-              {t.findData}
+              {search.findData}
             </Link>
           </Button>
           <Button asChild variant="tertiary" className={styles.inMenuFromXl}>
@@ -263,7 +261,7 @@ export function HeaderMenu({
                 {mapCount > 0 && <Badge count={mapCount} data-color="danger" />}
                 <LocationPinIcon aria-hidden />
               </Badge.Position>
-              {t.map}
+              {header.map}
             </a>
           </Button>
           <Button asChild variant="tertiary" className={styles.inMenuFromXl}>
@@ -281,7 +279,7 @@ export function HeaderMenu({
                 )}
                 <DownloadIcon aria-hidden />
               </Badge.Position>
-              {t.downloads}
+              {header.downloads}
             </Link>
           </Button>
           {!isBeta && (
@@ -290,11 +288,11 @@ export function HeaderMenu({
               <a
                 href={`${basePath}${switchLanguageHref}`}
                 hrefLang={otherLocale(locale)}
-                aria-label={t.switchLanguage}
+                aria-label={header.switchLanguage}
                 onClick={() => onActionNavigate("change-language")}
               >
                 <LanguageIcon aria-hidden />
-                <span>{t.switchLanguageShort}</span>
+                <span>{header.switchLanguageShort}</span>
               </a>
             </Button>
           )}
@@ -328,11 +326,11 @@ export function HeaderMenu({
           <ProfileContent location={LOCATIONS.HeaderMenu} userName={userName} />
         ) : (
           // Resembles breadcrumbs.label (nav aria-label) added in PR 464
-          <nav aria-label={t.mainMenu}>
+          <nav aria-label={header.mainMenu}>
             <ul className={styles.section}>
               {MENU_SECTIONS.map((section) => (
                 <li key={section.key}>
-                  <Heading data-size="sm">{t.sections[section.key]}</Heading>
+                  <Heading data-size="sm">{header.sections[section.key]}</Heading>
                   <MenuLinkList links={section.links} closePanel={closePanel} />
                 </li>
               ))}
@@ -345,7 +343,7 @@ export function HeaderMenu({
                       trackAccordionClick(event, section.trackingId)
                     }
                   >
-                    {t.sections[section.key]}
+                    {header.sections[section.key]}
                   </Details.Summary>
                   <Details.Content>
                     <MenuLinkList
