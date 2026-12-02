@@ -164,7 +164,7 @@ export function DatasetCard({ viewMode = "grid", ...p }: DatasetCardProps) {
                 });
                 window.open(fileDownloadUrl, "_blank", "noopener");
               }}
-              label={t.download}
+              label={dict.common.download}
               icon={<DownloadIcon aria-hidden />}
               variant="primary"
             />
@@ -186,7 +186,7 @@ export function DatasetCard({ viewMode = "grid", ...p }: DatasetCardProps) {
           {canCopy && (
             <CardActionButton
               onClick={copyUrl}
-              label={copied ? t.linkCopied : t.copyLink}
+              label={copied ? t.linkCopied : dict.common.copyLink}
               icon={
                 copied ? (
                   <CheckmarkIcon aria-hidden />

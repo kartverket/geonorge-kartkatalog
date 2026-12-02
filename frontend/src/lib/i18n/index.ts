@@ -22,3 +22,7 @@ export function withLocale(pathname: string, locale: Locale): string {
 export function localizedPath(locale: Locale, pathname: string): Route {
   return withLocale(pathname, locale) as Route;
 }
+
+export function intlLocale(locale: Locale): "nb-NO" | "en-GB" {
+  return locale === "en" ? "en-GB" : "nb-NO";
+}

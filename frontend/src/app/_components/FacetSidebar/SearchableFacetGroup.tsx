@@ -27,7 +27,7 @@ export function SearchableFacetGroup({
   ...props
 }: FacetGroupProps) {
   const locale = useLocale() === "no" ? "nb-NO" : "en";
-  const t = useDictionary().facets;
+  const { facets: t, common } = useDictionary();
   const [search, setSearch] = useState("");
   const searchTerm = search.trim().toLocaleLowerCase(locale);
   const isSearching = searchTerm.length > 0;
@@ -47,7 +47,7 @@ export function SearchableFacetGroup({
             aria-label={format(t.searchIn, {
               label: label.toLocaleLowerCase(locale),
             })}
-            placeholder={t.searchPlaceholder}
+            placeholder={common.search}
             value={search}
             onChange={(event) => setSearch(event.target.value)}
           />

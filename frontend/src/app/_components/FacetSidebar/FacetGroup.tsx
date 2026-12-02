@@ -77,7 +77,7 @@ export function FacetGroup({
   onToggle,
 }: FacetGroupProps) {
   const [expanded, setExpanded] = useState(false);
-  const t = useDictionary().facets;
+  const { common } = useDictionary();
 
   const childrenByParent = new Map<string, FacetValue[]>();
   for (const v of values) {
@@ -140,7 +140,7 @@ export function FacetGroup({
           onClick={() => setExpanded((e) => !e)}
         >
           <ChevronDownIcon aria-hidden />
-          {expanded ? t.showLess : t.showMore}
+          {expanded ? common.showLess : common.showMore}
         </Button>
       )}
     </fieldset>

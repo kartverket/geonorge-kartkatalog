@@ -129,7 +129,7 @@ export function SearchHero({ initialValue = "" }: { initialValue?: string }) {
               ) : null}
             </div>
             <Search.Button className={styles.searchButton} variant="primary">
-              {dict.searchHero.button}
+              {dict.common.search}
             </Search.Button>
           </div>
         </form>

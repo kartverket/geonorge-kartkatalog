@@ -2,6 +2,7 @@
 
 import { Button } from "@kv-designsystem/react";
 import { useState } from "react";
+import { useDictionary } from "@/components/I18nProvider";
 import { LOCATIONS, trackClick } from "@/posthog/posthog";
 import styles from "./ProductMeta.module.css";
 
@@ -14,6 +15,7 @@ export function ThemeTags({
   themes: string[];
   "data-color"?: string;
 }) {
+  const { common } = useDictionary();
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   const visible = themes.slice(0, visibleCount);
@@ -41,7 +43,7 @@ export function ThemeTags({
             setVisibleCount(themes.length);
           }}
         >
-          Vis alle
+          {common.showAll}
         </Button>
       )}
       {canCollapse && (
@@ -56,7 +58,7 @@ export function ThemeTags({
             setVisibleCount(PAGE_SIZE);
           }}
         >
-          Skjul
+          {common.hide}
         </Button>
       )}
     </div>

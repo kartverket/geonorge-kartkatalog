@@ -1,5 +1,5 @@
 import { Heading } from "@kv-designsystem/react";
-import { getDictionary } from "@/app/[lang]/dictionaries";
+import { getDictionary, getLocale } from "@/app/[lang]/dictionaries";
 import accordionGroupStyles from "@/app/[lang]/metadata/[uuid]/_components/shared/AccordionGroup.module.css";
 import { DetailAccordion } from "@/app/[lang]/metadata/[uuid]/_components/shared/DetailAccordion";
 import type { Field } from "@/app/[lang]/metadata/[uuid]/_components/shared/FieldList";
@@ -12,12 +12,16 @@ import {
 } from "@/app/[lang]/metadata/[uuid]/_utils/tableContent";
 import { formatDateNumeric } from "@/app/[lang]/metadata/[uuid]/_utils/utils";
 import { MarkdownText } from "@/components/MarkdownText/MarkdownText";
+import type { Locale } from "@/lib/i18n";
+import { type Dictionary, format } from "@/lib/i18n/dictionary";
 import type {
   ProductBoundingBox,
   ProductConstraints,
   ProductMetadata,
   ProductValidityPeriod,
 } from "@/lib/schemas/product";
+
+type InfoTexts = Dictionary["productPage"]["info"];
 
 export async function InfoTab({ metadata }: { metadata: ProductMetadata }) {
   const {
@@ -44,21 +48,32 @@ export async function InfoTab({ metadata }: { metadata: ProductMetadata }) {
     ...metadata.constraints,
     securityConstraints: metadata.securityClassification,
   };
-  const t = await getDictionary().then((dict) => dict.productTypesDefinite);
+  const [dictionary, locale] = await Promise.all([
+    getDictionary(),
+    getLocale(),
+  ]);
+  const { productTypesDefinite } = dictionary;
+  const t = dictionary.productPage.info;
 
   return (
     <TabPanel value="info">
       {abstract && (
         <div className={styles.headingGroup}>
           <Heading data-size="xs">
-            Om {hierarchyLevel ? t[hierarchyLevel] : t.default}
+            {format(t.about, {
+              type: hierarchyLevel
+                ? productTypesDefinite[hierarchyLevel]
+                : productTypesDefinite.default,
+            })}
           </Heading>
           <MarkdownText>{abstract}</MarkdownText>
         </div>
       )}
       <div className={accordionGroupStyles.accordionGroup}>
-        <UsageAccordion specificUsage={specificUsage} purpose={purpose} />
+        <UsageAccordion t={t} specificUsage={specificUsage} purpose={purpose} />
         <WhenAndWhereAccordion
+          t={t}
+          locale={locale}
           datePublished={datePublished}
           dateUpdated={dateUpdated}
           dateMetadataUpdated={dateMetadataUpdated}
@@ -68,12 +83,14 @@ export async function InfoTab({ metadata }: { metadata: ProductMetadata }) {
           cloudCoverPercentage={cloudCoverPercentage}
         />
         <HelpAccordion
+          t={t}
           supplementalDescription={supplementalDescription}
           helpUrl={helpUrl}
         />
-        <LicenseAccordion constraints={constraints} />
-        <ProcessHistoryAccordion processHistory={processHistory} />
+        <LicenseAccordion t={t} constraints={constraints} />
+        <ProcessHistoryAccordion t={t} processHistory={processHistory} />
         <DetailedInfoAccordion
+          t={t}
           collaborationAndLaws={collaborationAndLaws}
           datasetLanguage={datasetLanguage}
           namespace={namespace}
@@ -85,52 +102,54 @@ export async function InfoTab({ metadata }: { metadata: ProductMetadata }) {
 }
 
 function DetailedInfoAccordion({
+  t,
   collaborationAndLaws,
   datasetLanguage,
   namespace,
   datasetId,
-}: Pick<
+}: { t: InfoTexts } & Pick<
   ProductMetadata,
   "collaborationAndLaws" | "datasetLanguage" | "namespace" | "datasetId"
 >) {
   const fields: Field[] = [
-    { label: "Samarbeid og lover", content: collaborationAndLaws.join(", ") },
-    { label: "Språk i datasett", content: datasetLanguage },
-    { label: "Navnerom til datasett", content: namespace },
-    { label: "Datasett-ID", content: datasetId },
+    { label: t.collaborationAndLaws, content: collaborationAndLaws.join(", ") },
+    { label: t.datasetLanguage, content: datasetLanguage },
+    { label: t.namespace, content: namespace },
+    { label: t.datasetId, content: datasetId },
   ];
 
   if (!hasVisibleFields(fields)) return null;
 
   return (
-    <DetailAccordion title="Detaljert informasjon">
+    <DetailAccordion title={t.detailed}>
       <FieldTable fields={fields} />
     </DetailAccordion>
   );
 }
 
 function UsageAccordion({
+  t,
   specificUsage,
   purpose,
-}: Pick<ProductMetadata, "specificUsage" | "purpose">) {
+}: { t: InfoTexts } & Pick<ProductMetadata, "specificUsage" | "purpose">) {
   const showPurpose = !!purpose && purpose !== specificUsage;
 
   const title =
     specificUsage && showPurpose
-      ? "Bruksområde og formål"
+      ? t.usageAndPurpose
       : specificUsage
-        ? "Bruksområde"
-        : "Formål";
+        ? t.usage
+        : t.purpose;
 
   const fields: Field[] = [
     {
-      label: "Bruksområde",
+      label: t.usage,
       content: specificUsage ? (
         <MarkdownText>{specificUsage}</MarkdownText>
       ) : null,
     },
     {
-      label: "Formål",
+      label: t.purpose,
       content: showPurpose ? <MarkdownText>{purpose}</MarkdownText> : null,
     },
   ];
@@ -145,6 +164,8 @@ function UsageAccordion({
 }
 
 function WhenAndWhereAccordion({
+  t,
+  locale,
   datePublished,
   dateUpdated,
   dateMetadataUpdated,
@@ -152,7 +173,7 @@ function WhenAndWhereAccordion({
   geographicAreas,
   boundingBox,
   cloudCoverPercentage,
-}: Pick<
+}: { t: InfoTexts; locale: Locale } & Pick<
   ProductMetadata,
   | "datePublished"
   | "dateUpdated"
@@ -163,26 +184,29 @@ function WhenAndWhereAccordion({
   | "cloudCoverPercentage"
 >) {
   const timeFields: Field[] = [
-    { label: "Publiseringsdato", content: formatDateNumeric(datePublished) },
-    { label: "Oppdatert (Ressurs)", content: formatDateNumeric(dateUpdated) },
     {
-      label: "Oppdatert (Metadata)",
-      content: formatDateNumeric(dateMetadataUpdated),
+      label: t.datePublished,
+      content: formatDateNumeric(locale, datePublished),
+    },
+    { label: t.dateUpdated, content: formatDateNumeric(locale, dateUpdated) },
+    {
+      label: t.dateMetadataUpdated,
+      content: formatDateNumeric(locale, dateMetadataUpdated),
     },
     {
-      label: "Gyldighetsperiode",
-      content: formatValidityPeriod(validityPeriod),
+      label: t.validityPeriod,
+      content: formatValidityPeriod(t, locale, validityPeriod),
     },
   ];
 
   const spatialFields: Field[] = [
     {
-      label: "Geografisk område",
+      label: t.geographicArea,
       content: geographicAreas.length > 0 ? geographicAreas.join(", ") : null,
     },
-    { label: "Koordinater", content: formatBoundingBox(boundingBox) },
+    { label: t.coordinates, content: formatBoundingBox(t, boundingBox) },
     {
-      label: "Skydekke prosent",
+      label: t.cloudCover,
       content:
         cloudCoverPercentage !== null ? `${cloudCoverPercentage}%` : null,
     },
@@ -190,11 +214,11 @@ function WhenAndWhereAccordion({
 
   const sections = [
     {
-      title: "Tidsparametre",
+      title: t.temporal,
       fields: getVisibleFields(timeFields),
     },
     {
-      title: "Romlige parametre",
+      title: t.spatial,
       fields: getVisibleFields(spatialFields),
     },
   ].filter((section) => section.fields.length > 0);
@@ -202,7 +226,7 @@ function WhenAndWhereAccordion({
   if (sections.length === 0) return null;
 
   return (
-    <DetailAccordion title="Når og hvor">
+    <DetailAccordion title={t.whenAndWhere}>
       {sections.map((section) => (
         <FieldTable
           key={section.title}
@@ -214,23 +238,34 @@ function WhenAndWhereAccordion({
   );
 }
 
-function formatValidityPeriod(period: ProductValidityPeriod | null) {
-  const from = formatDateNumeric(period?.from);
-  const to = formatDateNumeric(period?.to);
+function formatValidityPeriod(
+  t: InfoTexts,
+  locale: Locale,
+  period: ProductValidityPeriod | null,
+) {
+  const from = formatDateNumeric(locale, period?.from);
+  const to = formatDateNumeric(locale, period?.to);
   if (from && to) return `${from} – ${to}`;
-  if (from) return `Fra og med ${from}`;
-  if (to) return `Til og med ${to}`;
+  if (from) return format(t.validFrom, { date: from });
+  if (to) return format(t.validTo, { date: to });
   return null;
 }
 
-function formatBoundingBox(box: ProductBoundingBox | null) {
+function formatBoundingBox(t: InfoTexts, box: ProductBoundingBox | null) {
   if (!box) return null;
-  return `Nord ${box.northBoundLatitude}°, Sør ${box.southBoundLatitude}°, Øst ${box.eastBoundLongitude}°, Vest ${box.westBoundLongitude}°`;
+  return format(t.boundingBox, {
+    north: String(box.northBoundLatitude),
+    south: String(box.southBoundLatitude),
+    east: String(box.eastBoundLongitude),
+    west: String(box.westBoundLongitude),
+  });
 }
 
 function LicenseAccordion({
+  t,
   constraints,
 }: {
+  t: InfoTexts;
   constraints: ProductConstraints;
 }) {
   const {
@@ -243,11 +278,11 @@ function LicenseAccordion({
   } = constraints;
 
   const fields: Field[] = [
-    { label: "Bruksbegrensninger", content: useLimitations?.join(", ") },
-    { label: "Tilgangsrestriksjoner", content: accessConstraints },
-    { label: "Brukerrestriksjoner", content: useConstraints },
+    { label: t.useLimitations, content: useLimitations?.join(", ") },
+    { label: t.accessConstraints, content: accessConstraints },
+    { label: t.useConstraints, content: useConstraints },
     {
-      label: "Lisens",
+      label: t.licenseField,
       content: otherConstraintsLink && (
         <a
           href={otherConstraintsLink}
@@ -258,25 +293,26 @@ function LicenseAccordion({
         </a>
       ),
     },
-    { label: "Sikkerhetsnivå", content: securityConstraints },
+    { label: t.securityLevel, content: securityConstraints },
   ];
 
   if (!hasVisibleFields(fields)) return null;
 
   return (
-    <DetailAccordion title="Lisens og restriksjoner">
+    <DetailAccordion title={t.license}>
       <FieldTable fields={fields} />
     </DetailAccordion>
   );
 }
 
 function ProcessHistoryAccordion({
+  t,
   processHistory,
-}: Pick<ProductMetadata, "processHistory">) {
+}: { t: InfoTexts } & Pick<ProductMetadata, "processHistory">) {
   if (!processHistory) return null;
 
   return (
-    <DetailAccordion title="Prosesshistorie">
+    <DetailAccordion title={t.processHistory}>
       <div className={accordionGroupStyles.detailText}>
         <MarkdownText>{processHistory}</MarkdownText>
       </div>
@@ -285,13 +321,17 @@ function ProcessHistoryAccordion({
 }
 
 function HelpAccordion({
+  t,
   supplementalDescription,
   helpUrl,
-}: Pick<ProductMetadata, "supplementalDescription" | "helpUrl">) {
+}: { t: InfoTexts } & Pick<
+  ProductMetadata,
+  "supplementalDescription" | "helpUrl"
+>) {
   if (!supplementalDescription) return null;
 
   return (
-    <DetailAccordion title="Hjelp til bruk">
+    <DetailAccordion title={t.help}>
       <div className={accordionGroupStyles.detailText}>
         <MarkdownText>{supplementalDescription}</MarkdownText>
         {helpUrl && (
@@ -301,7 +341,7 @@ function HelpAccordion({
             rel="noopener noreferrer"
             className={styles.helpLink}
           >
-            Les mer
+            {t.readMore}
           </a>
         )}
       </div>

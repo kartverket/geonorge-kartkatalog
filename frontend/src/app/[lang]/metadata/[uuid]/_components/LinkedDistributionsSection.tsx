@@ -3,6 +3,9 @@
 import { Button, Heading } from "@kv-designsystem/react";
 import { useState } from "react";
 import { DatasetCard } from "@/app/_components/DatasetCard/DatasetCard";
+import { useDictionary } from "@/components/I18nProvider";
+import type { Dictionary } from "@/lib/i18n/dictionary";
+import { format } from "@/lib/i18n/dictionary";
 import type {
   LinkedDistribution,
   LinkedDistributions,
@@ -10,6 +13,8 @@ import type {
 import type { DatasetCardData } from "@/lib/types/dataset";
 import { LOCATIONS, trackClick } from "@/posthog/posthog";
 import styles from "./LinkedDistributionsSection.module.css";
+
+type LinkedTexts = Dictionary["productPage"]["linked"];
 
 const PAGE_SIZE = 4;
 
@@ -32,29 +37,35 @@ function toDatasetCardData(d: LinkedDistribution): DatasetCardData {
   };
 }
 
-function joinDistributions(items: string[]) {
+function joinDistributions(items: string[], and: string) {
   if (items.length <= 1) return items.join("");
-  return `${items.slice(0, -1).join(", ")} og ${items[items.length - 1]}`;
+  return `${items.slice(0, -1).join(", ")} ${and} ${items[items.length - 1]}`;
 }
 
-function getLinkedDistributionsHeading({
-  hasDatasets,
-  hasServices,
-  hasServiceLayers,
-  hasApplications,
-}: {
-  hasDatasets: boolean;
-  hasServices: boolean;
-  hasServiceLayers: boolean;
-  hasApplications: boolean;
-}) {
+function getLinkedDistributionsHeading(
+  t: LinkedTexts,
+  conjunction: string,
+  {
+    hasDatasets,
+    hasServices,
+    hasServiceLayers,
+    hasApplications,
+  }: {
+    hasDatasets: boolean;
+    hasServices: boolean;
+    hasServiceLayers: boolean;
+    hasApplications: boolean;
+  },
+) {
   const categories: string[] = [];
-  if (hasDatasets) categories.push("datasett");
-  if (hasServices) categories.push("tjenester");
-  if (hasServiceLayers) categories.push("tjenestelag");
-  if (hasApplications) categories.push("applikasjoner");
+  if (hasDatasets) categories.push(t.datasets);
+  if (hasServices) categories.push(t.services);
+  if (hasServiceLayers) categories.push(t.serviceLayers);
+  if (hasApplications) categories.push(t.applications);
 
-  return `Tilknyttede ${joinDistributions(categories)}`;
+  return format(t.heading, {
+    list: joinDistributions(categories, conjunction),
+  });
 }
 
 function DistributionGroup({
@@ -64,6 +75,7 @@ function DistributionGroup({
   heading: string;
   items: LinkedDistribution[];
 }) {
+  const { common } = useDictionary();
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   if (items.length === 0) return null;
@@ -103,7 +115,7 @@ function DistributionGroup({
             setVisibleCount(items.length);
           }}
         >
-          Vis alle
+          {common.showAll}
         </Button>
       )}
       {canCollapse && (
@@ -123,7 +135,7 @@ function DistributionGroup({
             setVisibleCount(PAGE_SIZE);
           }}
         >
-          Skjul
+          {common.hide}
         </Button>
       )}
     </div>
@@ -135,6 +147,8 @@ export function LinkedDistributionsSection({
 }: {
   linkedDistributions: LinkedDistributions;
 }) {
+  const dict = useDictionary();
+  const t = dict.productPage.linked;
   const applications = linkedDistributions?.applications ?? [];
   const viewServices = linkedDistributions?.viewServices ?? [];
   const downloadServices = linkedDistributions?.downloadServices ?? [];
@@ -155,7 +169,7 @@ export function LinkedDistributionsSection({
 
   const hasApplications = applications.length > 0;
 
-  const heading = getLinkedDistributionsHeading({
+  const heading = getLinkedDistributionsHeading(t, dict.common.and, {
     hasDatasets,
     hasServices,
     hasServiceLayers,
@@ -180,17 +194,29 @@ export function LinkedDistributionsSection({
       <Heading data-size="xs" className={styles.heading}>
         {heading}
       </Heading>
-      <DistributionGroup heading="Datasett i serien" items={seriesMembers} />
-      <DistributionGroup heading="Datasettserier" items={parentSeries} />
-      <DistributionGroup heading="Datasett" items={relatedDatasets} />
-      <DistributionGroup heading="Applikasjoner" items={applications} />
-      <DistributionGroup heading="Visningstjenester" items={viewServices} />
       <DistributionGroup
-        heading="Nedlastingstjenester"
+        heading={t.seriesMembersHeading}
+        items={seriesMembers}
+      />
+      <DistributionGroup heading={t.parentSeriesHeading} items={parentSeries} />
+      <DistributionGroup
+        heading={t.relatedDatasetsHeading}
+        items={relatedDatasets}
+      />
+      <DistributionGroup heading={t.applicationsHeading} items={applications} />
+      <DistributionGroup heading={t.viewServicesHeading} items={viewServices} />
+      <DistributionGroup
+        heading={t.downloadServicesHeading}
         items={downloadServices}
       />
-      <DistributionGroup heading="Tjenestelag" items={serviceLayers} />
-      <DistributionGroup heading="Tjeneste" items={parentService} />
+      <DistributionGroup
+        heading={t.serviceLayersHeading}
+        items={serviceLayers}
+      />
+      <DistributionGroup
+        heading={t.parentServiceHeading}
+        items={parentService}
+      />
     </div>
   );
 }

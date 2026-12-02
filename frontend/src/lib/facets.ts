@@ -21,6 +21,7 @@ export const RESERVED_SEARCH_PARAMS = new Set([
   "page",
   "limit",
   "orderby",
+  "lang",
 ]);
 
 /**
