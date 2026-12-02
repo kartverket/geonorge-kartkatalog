@@ -23,7 +23,8 @@ export function SearchHero({ initialValue = "" }: { initialValue?: string }) {
   const productLabels = dict.productTypes;
   const searchParams = useSearchParams();
   const updateSearchParams = useUpdateSearchParams();
-  const [previousInitialValue, setPreviousInitialValue] = useState(initialValue);
+  const [previousInitialValue, setPreviousInitialValue] =
+    useState(initialValue);
 
   if (previousInitialValue !== initialValue) {
     setPreviousInitialValue(initialValue);
