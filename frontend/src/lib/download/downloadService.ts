@@ -1,5 +1,5 @@
+import { getGeonorgeDownloadUrl } from "@/app/[lang]/metadata/[uuid]/_utils/distributions";
 import { findMetadata, HttpError } from "@/app/api";
-import { getGeonorgeDownloadUrl } from "@/app/metadata/[uuid]/_utils/distributions";
 import type { AuthProvider } from "@/lib/authProvider";
 import { bffPath } from "@/lib/basePath";
 import type {
