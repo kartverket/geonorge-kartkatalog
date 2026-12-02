@@ -30,7 +30,7 @@ src/
 │   │   ├── page.tsx        Søkeside
 │   │   ├── metadata/[uuid]/ Detaljside (+ dekningskart)
 │   │   └── nedlasting/     Nedlastingsbestilling
-│   ├── bff/                Route handlers (proxy mot backend)
+│   ├── bff/                Route handlers (proxy mot backend og nedlastings-API)
 │   ├── api.ts              Server-side klient mot backend
 │   └── _components/        Route-nære komponenter (private mapper)
 ├── components/             Gjenbrukbare komponenter (Header, Footer, AuthProvider …)
@@ -79,23 +79,34 @@ Klientkomponenter bruker `bffPath` (`${basePath}/bff`) i stedet for å kalle bac
 | `POST /bff/auth/logout`               | `GET /auth/geoid/logout` (eller Ansattporten) | Profilmeny                             |
 | `GET /bff/auth/ansattporten/login`    | – (setter provider-cookie, redirect)          | Innloggingsknapp i header              |
 
-Serverkomponenter kaller backend direkte via `src/app/api.ts` (søk, metadata, linked-distributions, produktark, produktspesifikasjon, tegneregler, innsiktsgrupper).
+Serverkomponenter kaller backend direkte via `src/app/api.ts` (søk, metadata, linked-distributions, produktark, produktspesifikasjon, tegneregler). Innsiktsgrupper hentes fra registeret.
+
+### Nedlasting
+
+Bestilling og nedlasting går direkte fra Next-serveren mot nedlastings-API-et (`src/lib/download`), ikke via backend:
+
+- **API-versjon**: v4 finnes kun hos Geonorge og brukes for Ansattporten-brukere mot egne nedlastings-API-er (origins i `ALLOWED_DOWNLOAD_CLIENTS`). Alle andre (GeoID, anonyme og andre virksomheters nedlastings-API-er) bruker v3-kontrakten (uversjonerte stier går til v3).
+- **capabilitiesUrl** hentes av serveren fra metadataen i backend (samme regel som klienten bruker for nedlastingslenken). Klienten sender kun uuid, slik at serveren ikke kan brukes til forespørsler mot vilkårlige verter (SSRF).
+- **Endepunkter**: kun første capabilities-kall bestemmes av oss. I v3 brukes `capabilitiesUrl` fra metadata + uuid; i v4 hardkodes `{origin}/api/v4/datasets/{uuid}/capabilities`. Områdekodeliste og bestillingsendepunkt hentes deretter fra lenkene (`rel`) i capabilities-svaret, i begge versjoner.
+- **Token**: Ansattporten-tokenet kommer i `Authorization`-headeren fra ztoperator. Ansattporten-brukere bestiller via `/bff/download/order-restricted` (samme handler som `/bff/download/order`) og laster ned filer via `/bff/download/order-restricted/{orderId}/{fileId}`; begge stiene må stå i ztoperators `authRules`; `/bff/download/order` er åpen for anonyme og GeoID-brukere. GeoID-tokenet hentes fra backend (`GET /api/internal/auth/geoid/token`) med sesjonscookien. Token hentes kun når bestillingen inneholder begrensede datasett, og sendes aldri til nettleseren.
+- **Nedlastingslenker** i bestillingssvaret sendes uendret til nettleseren; innloggingen mot nedlastings-API-et (SSO) håndterer tilgang til begrensede filer.
 
 ## Miljøvariabler
 
 Kopier `.env.example` → `.env.local`.
 
-| Variabel                                                        | Beskrivelse                                                  |
-| --------------------------------------------------------------- | ------------------------------------------------------------ |
-| `API_BASE`                                                      | URL til backend, f.eks. `http://localhost:8080`              |
-| `KATALOG_BASE_URL`                                              | Offentlig URL for frontend (origin-sjekk og `X-Forwarded-*`) |
-| `REGISTER_BASE_URL`                                             | Register                                                     |
-| `GEONETWORK_BASE_URL`                                           | Lenke til CSW-visning                                        |
-| `EDITOR_BASE_URL`                                               | Lenke til metadataeditor                                     |
-| `SITE_URL`                                                      | Brukes i strukturert data (SEO) på detaljsiden               |
-| `NEXT_PUBLIC_BASE_PATH`                                         | Base path, f.eks. `/beta` – **bygges inn ved build**         |
-| `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN`, `NEXT_PUBLIC_POSTHOG_HOST` | PostHog (bygges inn ved build)                               |
-| `NEXT_PUBLIC_DISPLAY_FULL_URL`                                  | Full fetch-URL i Next-logging (debug)                        |
+| Variabel                                                        | Beskrivelse                                                                                                                                |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `API_BASE`                                                      | URL til backend, f.eks. `http://localhost:8080`                                                                                            |
+| `KATALOG_BASE_URL`                                              | Offentlig URL for frontend (origin-sjekk og `X-Forwarded-*`)                                                                               |
+| `REGISTER_BASE_URL`                                             | Register                                                                                                                                   |
+| `ALLOWED_DOWNLOAD_CLIENTS`                                      | Valgfri, kommaseparert liste med HTTPS-origins som kan motta brukerens token ved begrensede nedlastinger. Tom liste: kun åpne nedlastinger |
+| `GEONETWORK_BASE_URL`                                           | Lenke til CSW-visning                                                                                                                      |
+| `EDITOR_BASE_URL`                                               | Lenke til metadataeditor                                                                                                                   |
+| `SITE_URL`                                                      | Brukes i strukturert data (SEO) på detaljsiden                                                                                             |
+| `NEXT_PUBLIC_BASE_PATH`                                         | Base path, f.eks. `/beta` – **bygges inn ved build**                                                                                       |
+| `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN`, `NEXT_PUBLIC_POSTHOG_HOST` | PostHog (bygges inn ved build)                                                                                                             |
+| `NEXT_PUBLIC_DISPLAY_FULL_URL`                                  | Full fetch-URL i Next-logging (debug)                                                                                                      |
 
 ## Valg og beslutninger
 

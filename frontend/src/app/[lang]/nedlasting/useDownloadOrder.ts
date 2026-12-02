@@ -62,6 +62,7 @@ export function useDownloadOrder() {
 
     try {
       const payload = parseDownloadOrderRequest(request);
+
       const endpoint =
         provider === "ansattporten"
           ? "/download/order-restricted"

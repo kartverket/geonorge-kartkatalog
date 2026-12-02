@@ -1,0 +1,290 @@
+import { findMetadata, HttpError } from "@/app/api";
+import { getGeonorgeDownloadUrl } from "@/app/metadata/[uuid]/_utils/distributions";
+import type { AuthProvider } from "@/lib/authProvider";
+import { bffPath } from "@/lib/basePath";
+import type {
+  DownloadOptions,
+  DownloadOrderRequest,
+  DownloadOrderResult,
+} from "@/lib/schemas/download";
+import {
+  areaCodelistUrl,
+  capabilitiesEndpoint,
+  checkAvailability,
+  DownloadApiError,
+  type DownloadApiOrderLine,
+  type DownloadApiOrderReceiptFile,
+  type DownloadApiVersion,
+  DownloadInputError,
+  getAreas,
+  getCapabilities,
+  orderUrl,
+  placeOrder,
+  validatedUuid,
+} from "./downloadApi";
+
+// Kun for serverkode.
+
+export class DownloadAuthenticationRequiredError extends Error {
+  constructor() {
+    super("Authentication is required for restricted downloads");
+  }
+}
+
+const GENERIC_ORDER_FAILURE_MESSAGE =
+  "Bestillingen feilet. Prøv igjen, eller kontakt oss hvis problemet vedvarer.";
+const ACCESS_DENIED_MESSAGE =
+  "Du mangler tilgang til ett eller flere av disse datasettene.";
+const SESSION_EXPIRED_MESSAGE =
+  "Innloggingen din er utløpt. Logg inn på nytt og prøv igjen.";
+// v3 svarer med 500 og denne teksten når brukeren mangler rolle for et begrenset datasett
+const V3_MISSING_ROLE_MESSAGE = "does not have required role";
+
+/**
+ * Finner capabilities-URL-en for et datasett fra metadataen i backend, på samme
+ * måte som klienten gjør. Klienten får ikke bestemme URL-en selv, siden serveren
+ * da kunne blitt brukt til å sende forespørsler til vilkårlige verter (SSRF).
+ */
+async function resolveCapabilitiesUrl(uuid: string): Promise<string> {
+  const id = validatedUuid(uuid);
+  let metadata: Awaited<ReturnType<typeof findMetadata>>;
+  try {
+    metadata = await findMetadata(id);
+  } catch (error) {
+    throw new DownloadApiError(`Could not fetch metadata for dataset ${id}`, {
+      status: error instanceof HttpError ? error.status : null,
+      cause: error,
+    });
+  }
+
+  const url = metadata && getGeonorgeDownloadUrl(metadata.distributionGroups);
+  if (!url) {
+    throw new DownloadInputError(`Dataset ${id} has no download service`);
+  }
+  return url;
+}
+
+export async function getDownloadOptions(
+  provider: AuthProvider | null,
+  uuid: string,
+): Promise<DownloadOptions> {
+  const capabilitiesUrl = await resolveCapabilitiesUrl(uuid);
+  const endpoint = capabilitiesEndpoint(provider, capabilitiesUrl, uuid);
+  const capabilities = await getCapabilities(endpoint.url);
+  const areasUrl = areaCodelistUrl(capabilities);
+  if (!areasUrl) {
+    console.warn(
+      `No area codelist link found for dataset ${uuid}, returning no areas`,
+    );
+  }
+  const areas = areasUrl ? await getAreas(areasUrl) : [];
+
+  return {
+    areas: areas.map((area) => ({
+      area: { code: area.code, name: area.name, type: area.type ?? null },
+      projections: (area.projections ?? []).map((projection) => ({
+        code: projection.code,
+        name: projection.name,
+        codespace: projection.codespace ?? null,
+        formats: (projection.formats?.length
+          ? projection.formats
+          : (area.formats ?? [])
+        ).map((format) => ({ name: format.name })),
+      })),
+    })),
+    supportsPolygonSelection: capabilities.supportsPolygonSelection,
+    deliveryNotificationByEmail: capabilities.deliveryNotificationByEmail,
+    gridSelectionLayer: capabilities.mapSelectionLayer?.trim()
+      ? capabilities.mapSelectionLayer
+      : null,
+    maxAreaKm2: capabilities.maxArea ?? null,
+  };
+}
+
+type ResolvedOrderLine = {
+  version: DownloadApiVersion;
+  orderUrl: string;
+  supportsBundling: boolean;
+  restricted: boolean;
+  line: DownloadApiOrderLine;
+};
+
+type OrderGroupResult = DownloadOrderResult["orders"][number];
+type OrderFile = OrderGroupResult["files"][number];
+
+async function resolveOrderLine(
+  provider: AuthProvider | null,
+  item: DownloadOrderRequest["items"][number],
+  capabilitiesUrl: string,
+): Promise<ResolvedOrderLine> {
+  const endpoint = capabilitiesEndpoint(provider, capabilitiesUrl, item.uuid);
+  const capabilities = await getCapabilities(endpoint.url);
+  const url = orderUrl(capabilities);
+  if (!url) {
+    throw new DownloadApiError(`No order link found for dataset ${item.uuid}`);
+  }
+  const restricted = Boolean(capabilities.accessConstraintRequiredRole?.trim());
+
+  return {
+    version: endpoint.version,
+    orderUrl: url,
+    supportsBundling: capabilities.supportsDownloadBundling,
+    restricted,
+    line: {
+      metadataUuid: item.uuid,
+      areas: item.areas,
+      projections: item.projections,
+      formats: item.formats.map((format) => ({ name: format.name })),
+      usagePurpose: item.usagePurpose,
+      ...(item.coordinates ? { coordinates: item.coordinates } : {}),
+    },
+  };
+}
+
+function failureMessage(
+  version: DownloadApiVersion,
+  error: DownloadApiError,
+): string {
+  if (version === "v4") {
+    if (error.status === 401) return SESSION_EXPIRED_MESSAGE;
+    if (error.status === 403) return ACCESS_DENIED_MESSAGE;
+  } else if (error.body?.includes(V3_MISSING_ROLE_MESSAGE)) {
+    return ACCESS_DENIED_MESSAGE;
+  }
+  return GENERIC_ORDER_FAILURE_MESSAGE;
+}
+
+async function verifyFile(
+  file: DownloadApiOrderReceiptFile,
+): Promise<DownloadApiOrderReceiptFile> {
+  if (!file.status) return { ...file, status: "Failed", downloadUrl: null };
+  if (file.status !== "ReadyForDownload") return file;
+  // Oppstrøms tjeneste har noen ganger meldt filen klar uten å oppgi url
+  if (!file.downloadUrl) return { ...file, status: "Failed" };
+
+  const availability = await checkAvailability(file.downloadUrl);
+  return availability === "unavailable"
+    ? { ...file, status: "Failed", downloadUrl: null }
+    : file;
+}
+
+function toOrderFile(
+  file: DownloadApiOrderReceiptFile,
+  orderId: string,
+): OrderFile {
+  let url = file.downloadUrl ?? null;
+
+  if (file.isRestricted) {
+    url = `${bffPath}/download/order-restricted/${orderId}/${file.fileId}`;
+  }
+
+  return {
+    status: file.status ?? "Failed",
+    downloadUrl: url,
+    name: file.name ?? null,
+    areaName: file.areaName ?? null,
+    projectionName: file.projectionName ?? null,
+    format: file.format ?? null,
+    metadataUuid: file.metadataUuid ?? null,
+    metadataName: file.metadataName ?? null,
+  };
+}
+
+async function orderGroup(
+  request: DownloadOrderRequest,
+  group: ResolvedOrderLine[],
+  token: string | null,
+): Promise<OrderGroupResult> {
+  const { version, orderUrl, restricted } = group[0];
+
+  try {
+    const receipt = await placeOrder(
+      orderUrl,
+      {
+        email: request.email ?? "",
+        usageGroup: request.usageGroup,
+        softwareClient: "Kartkatalogen",
+        orderLines: group.map((resolved) => resolved.line),
+      },
+      restricted ? token : null,
+    );
+    const files = await Promise.all((receipt.files ?? []).map(verifyFile));
+
+    const orderRefNumber = receipt.referenceNumber ?? "";
+
+    return {
+      status: "ordered",
+      files: files.map((file) => toOrderFile(file, orderRefNumber)),
+      metadataUuids: [],
+      message: null,
+    };
+  } catch (error) {
+    if (!(error instanceof DownloadApiError)) throw error;
+
+    console.warn(`Order failed for group with url ${orderUrl}`, error);
+    return {
+      status: "failed",
+      files: [],
+      metadataUuids: group.map((resolved) => resolved.line.metadataUuid),
+      message: failureMessage(version, error),
+    };
+  }
+}
+
+/**
+ * Bestiller nedlasting direkte mot nedlastings-API-et. Datasett som støtter
+ * bunting samles i én bestilling per endepunkt; resten bestilles hver for seg.
+ * `getToken` kalles kun når bestillingen inneholder begrensede datasett.
+ */
+export async function orderDownloads(
+  provider: AuthProvider | null,
+  request: DownloadOrderRequest,
+  getToken: () => Promise<string | null>,
+): Promise<DownloadOrderResult> {
+  const uuids = [...new Set(request.items.map((item) => item.uuid))];
+  const capabilitiesUrls = new Map(
+    await Promise.all(
+      uuids.map(
+        async (uuid) => [uuid, await resolveCapabilitiesUrl(uuid)] as const,
+      ),
+    ),
+  );
+  const resolved = await Promise.all(
+    request.items.map((item) =>
+      resolveOrderLine(
+        provider,
+        item,
+        capabilitiesUrls.get(item.uuid) as string,
+      ),
+    ),
+  );
+
+  let token: string | null = null;
+  if (resolved.some((line) => line.restricted)) {
+    token = await getToken();
+    if (!token) throw new DownloadAuthenticationRequiredError();
+  }
+
+  const bundles = new Map<string, ResolvedOrderLine[]>();
+  const groups: ResolvedOrderLine[][] = [];
+  for (const line of resolved) {
+    if (!line.supportsBundling) {
+      groups.push([line]);
+      continue;
+    }
+    const key = `${line.orderUrl}|${line.restricted}`;
+    const bundle = bundles.get(key);
+    if (bundle) {
+      bundle.push(line);
+    } else {
+      const created = [line];
+      bundles.set(key, created);
+      groups.push(created);
+    }
+  }
+
+  const orders = await Promise.all(
+    groups.map((group) => orderGroup(request, group, token)),
+  );
+  return { orders };
+}

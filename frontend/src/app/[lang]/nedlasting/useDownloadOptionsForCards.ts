@@ -21,40 +21,30 @@ function getErrorMessage(body: unknown): string {
   return "Ukjent feil fra nedlastingstjenesten.";
 }
 
-export type DownloadOptionsCardInput = {
-  uuid: string;
-  capabilitiesUrl: string;
-};
-
-function buildOptionsUrl(uuid: string, capabilitiesUrl: string): string {
-  const params = new URLSearchParams();
-  if (capabilitiesUrl) params.set("capabilitiesUrl", capabilitiesUrl);
-  const query = params.toString();
-  return `${bffPath}/download/options/${encodeURIComponent(uuid)}${
-    query ? `?${query}` : ""
-  }`;
+function buildOptionsUrl(uuid: string): string {
+  return `${bffPath}/download/options/${encodeURIComponent(uuid)}`;
 }
 
 export function useDownloadOptionsForCards(
-  cards: DownloadOptionsCardInput[],
+  uuids: string[],
 ): DownloadOptionsByUuid {
   const [optionsByUuid, setOptionsByUuid] = useState<DownloadOptionsByUuid>({});
   const settledKeys = useRef(new Set<string>());
   const attemptsByKey = useRef(new Map<string, number>());
-  const cardsKey = JSON.stringify(cards);
+  const uuidsKey = JSON.stringify(uuids);
 
   useEffect(() => {
     const controller = new AbortController();
-    const currentCards: DownloadOptionsCardInput[] = JSON.parse(cardsKey);
+    const currentUuids: string[] = JSON.parse(uuidsKey);
     const timeouts: ReturnType<typeof setTimeout>[] = [];
 
-    function fetchOptions(uuid: string, capabilitiesUrl: string, key: string) {
+    function fetchOptions(uuid: string) {
       setOptionsByUuid((current) => ({
         ...current,
         [uuid]: { options: null, isLoading: true, error: null },
       }));
 
-      fetch(buildOptionsUrl(uuid, capabilitiesUrl), {
+      fetch(buildOptionsUrl(uuid), {
         signal: controller.signal,
       })
         .then(async (response) => {
@@ -71,8 +61,8 @@ export function useDownloadOptionsForCards(
             );
           }
 
-          settledKeys.current.add(key);
-          attemptsByKey.current.delete(key);
+          settledKeys.current.add(uuid);
+          attemptsByKey.current.delete(uuid);
           setOptionsByUuid((current) => ({
             ...current,
             [uuid]: { options, isLoading: false, error: null },
@@ -81,20 +71,20 @@ export function useDownloadOptionsForCards(
         .catch((cause) => {
           if (controller.signal.aborted) return;
 
-          const attempts = (attemptsByKey.current.get(key) ?? 0) + 1;
-          attemptsByKey.current.set(key, attempts);
+          const attempts = (attemptsByKey.current.get(uuid) ?? 0) + 1;
+          attemptsByKey.current.set(uuid, attempts);
 
           if (attempts < MAX_ATTEMPTS) {
             timeouts.push(
               setTimeout(() => {
-                fetchOptions(uuid, capabilitiesUrl, key);
+                fetchOptions(uuid);
               }, RETRY_DELAY_MS * attempts),
             );
             return;
           }
 
           console.error("Could not fetch download options", cause);
-          settledKeys.current.add(key);
+          settledKeys.current.add(uuid);
           setOptionsByUuid((current) => ({
             ...current,
             [uuid]: {
@@ -109,17 +99,16 @@ export function useDownloadOptionsForCards(
         });
     }
 
-    for (const { uuid, capabilitiesUrl } of currentCards) {
-      const key = JSON.stringify({ uuid, capabilitiesUrl });
-      if (settledKeys.current.has(key)) continue;
-      fetchOptions(uuid, capabilitiesUrl, key);
+    for (const uuid of currentUuids) {
+      if (settledKeys.current.has(uuid)) continue;
+      fetchOptions(uuid);
     }
 
     return () => {
       controller.abort();
       for (const timeout of timeouts) clearTimeout(timeout);
     };
-  }, [cardsKey]);
+  }, [uuidsKey]);
 
   return optionsByUuid;
 }

@@ -15,14 +15,9 @@ import io.ktor.server.routing.path
 import io.ktor.server.routing.route
 import io.ktor.server.routing.routing
 import io.ktor.server.routing.routingRoot
-import no.kartverket.geonorge.kartkatalog.auth.TokenExchangeClient
 import no.kartverket.geonorge.kartkatalog.auth.authRoutes
 import no.kartverket.geonorge.kartkatalog.config.AppConfig
 import no.kartverket.geonorge.kartkatalog.config.GeoIdAuthentication
-import no.kartverket.geonorge.kartkatalog.download.DownloadApiClient
-import no.kartverket.geonorge.kartkatalog.download.DownloadInsightGroupsResolver
-import no.kartverket.geonorge.kartkatalog.download.DownloadService
-import no.kartverket.geonorge.kartkatalog.download.downloadRoutes
 import no.kartverket.geonorge.kartkatalog.integrations.geonetwork.GeonetworkClient
 import no.kartverket.geonorge.kartkatalog.integrations.met.MetClient
 import no.kartverket.geonorge.kartkatalog.integrations.met.MetFallbackMetadataRecordSource
@@ -89,10 +84,6 @@ fun Application.configureRouting(
             appConfig.publicBaseUrl,
             appConfig.staticNorgeskartUrl,
         )
-    val downloadApiClient = DownloadApiClient(httpClient, appConfig.allowedDownloadClients)
-    val downloadInsightGroupsResolver = DownloadInsightGroupsResolver(registerClient)
-    val downloadService = DownloadService(downloadApiClient, downloadInsightGroupsResolver)
-    val tokenExchangeClient = TokenExchangeClient(httpClient, appConfig.tokenExchangeUrl)
 
     monitor.subscribe(ApplicationStopping) { httpClient.close() }
 
@@ -125,8 +116,6 @@ fun Application.configureRouting(
         apiV1 {
             searchRoutes(searchService)
             metadataRoutes(metadataService, linkedDistributionsService)
-
-            downloadRoutes(downloadService, tokenExchangeClient, authentication)
         }
 
         // Session endpoints used only by our own frontend; not part of the versioned API.
@@ -137,7 +126,6 @@ fun Application.configureRouting(
         // Pre-versioning paths, kept until clients have moved to API_V1.
         deprecatedAlias("/api") {
             searchRoutes(searchService)
-            downloadRoutes(downloadService, tokenExchangeClient, authentication)
         }
         deprecatedAlias("") {
             metadataRoutes(metadataService, linkedDistributionsService)
