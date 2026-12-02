@@ -19,6 +19,7 @@ spec:
   authRules:
     - paths:
         - /beta/bff/me
+        - /beta/bff/me/permissions
         - /beta/bff/download/order-restricted
         - /beta/bff/download/order-restricted/{**}
       denyRedirect: true

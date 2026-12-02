@@ -74,6 +74,8 @@ Klientkomponenter bruker `bffPath` (`${basePath}/bff`) i stedet for å kalle bac
 | `POST /bff/download/order-restricted` | `POST /api/v1/download/order-restricted`      | Begrensede nedlastinger (Bearer-token) |
 | `GET /bff/me/geoid`                   | `GET /api/me/geoid`                           | `AuthProvider`                         |
 | `GET /bff/me`                         | – (leser autorisasjonsheader)                 | `AuthProvider` (Ansattporten)          |
+| `GET /bff/me/roles`                   | Nedlastings-API `/api/v3/user/roles` (GeoID; første i `ALLOWED_DOWNLOAD_CLIENTS`) | – |
+| `GET /bff/me/permissions`             | Nedlastings-API `/api/v4/user/permissions` (Ansattporten; må stå i ztoperators `authRules`) | – |
 | `GET /bff/auth/geoid/login`           | `GET /auth/geoid/login`                       | Innloggingsknapp i header              |
 | `GET /bff/auth/geoid/callback`        | OIDC-callback                                 | GeoID (redirect-URI)                   |
 | `POST /bff/auth/logout`               | `GET /auth/geoid/logout` (eller Ansattporten) | Profilmeny                             |
