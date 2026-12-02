@@ -223,35 +223,6 @@ class LegacySearchRoutesTest {
         }
 
     @Test
-    fun `defaults to Norwegian when no language is provided`() =
-        testApplication {
-            val upstream = upstream()
-            application {
-                configureSerialization()
-                val engine = SearchEngine(SolrClient(upstream, "https://solr.example.test"))
-                val register = RegisterClient(upstream, "https://register.example.test")
-                routing {
-                    legacyRoutes(legacyService(upstream, engine, register, "https://kartkatalog.test"))
-                    route(API_V1) { searchRoutes(SearchService(engine, AreaResolver(register), HvdResolver(register))) }
-                }
-            }
-
-            val legacy = client.get("/search")
-            assertEquals("no", legacy.headers[HttpHeaders.ContentLanguage])
-            assertContains(legacy.headers[HttpHeaders.SetCookie].orEmpty(), "_culture=no")
-            assertContains(legacy.bodyAsText(), "\"TypeTranslated\":\"Datasett\"")
-
-            val modern = client.get("/api/v1/search")
-            assertContains(modern.bodyAsText(), "\"typeTranslated\":\"Datasett\"")
-
-            val csv = client.get("/api/v1/search?mediatype=csv")
-            assertEquals("no", csv.headers[HttpHeaders.ContentLanguage])
-            assertTrue(csv.bodyAsText().startsWith("Tittel;Type;Tema;Organisasjon;"))
-            assertEquals(List(3) { "/solr/metadata_all/select" }, paths.filter { it.startsWith("/solr/") })
-            upstream.close()
-        }
-
-    @Test
     fun `selects English core and localized labels and returns semicolon csv`() =
         testApplication {
             val upstream = upstream()

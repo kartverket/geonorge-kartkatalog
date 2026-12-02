@@ -289,7 +289,6 @@ class LinkedDistributionsService(
             uuid = uuid,
             title = language.pick(title, englishTitle).orEmpty(),
             organization = language.pick(metadataContact.organization, metadataContact.organizationEnglish),
-            typeTranslated = null,
             seriesType = hierarchyLevelName,
             thumbnailUrl =
                 thumbnails
@@ -313,7 +312,6 @@ class LinkedDistributionsService(
             uuid = uuid,
             title = title,
             organization = organization,
-            typeTranslated = null,
             seriesType = seriesType,
             thumbnailUrl = null,
             distributionUrl = distributionUrl,
