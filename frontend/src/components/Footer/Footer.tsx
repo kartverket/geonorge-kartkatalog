@@ -7,7 +7,7 @@
 import type { Route } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { getDictionary, getLocale } from "@/app/[lang]/dictionaries";
+import { getDictionary } from "@/app/[lang]/dictionaries";
 import { basePath } from "@/lib/basePath";
 import type { Dictionary } from "@/lib/i18n/dictionary";
 import styles from "./Footer.module.css";
@@ -15,7 +15,7 @@ import styles from "./Footer.module.css";
 type FooterKey = keyof Dictionary["footer"];
 
 // hrefEn: English URL where one exists; falls back to href.
-const OM_NETTSTEDET: { key: FooterKey; href: Route; hrefEn?: Route }[] = [
+const OM_NETTSTEDET: { key: FooterKey; href: Route}[] = [
   {
     key: "aboutGeonorge",
     href: "https://www.geonorge.no/aktuelt/om-geonorge/",
@@ -42,7 +42,6 @@ const KONTAKT: { prefix: FooterKey; label: string; href?: string }[] = [
 
 export async function Footer() {
   const t = (await getDictionary()).footer;
-  const locale = await getLocale();
   return (
     <footer className={styles.footer}>
       <div className={styles.inner}>
@@ -81,9 +80,7 @@ export async function Footer() {
               {OM_NETTSTEDET.map((item) => (
                 <li key={item.key}>
                   <Link
-                    href={
-                      locale === "en" && item.hrefEn ? item.hrefEn : item.href
-                    }
+                    href={item.href}
                     target="_blank"
                     rel="noopener noreferrer"
                   >
