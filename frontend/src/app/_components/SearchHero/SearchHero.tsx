@@ -83,7 +83,6 @@ export function SearchHero({ initialValue = "" }: { initialValue?: string }) {
                 <Search.Input
                   id="hero-search"
                   name="text"
-                  aria-label="Søk i Kartkatalogen"
                   placeholder="Naturvernområder, FKB-Bygning..."
                   value={searchText}
                   onChange={(event) => setSearchText(event.target.value)}
@@ -104,8 +103,7 @@ export function SearchHero({ initialValue = "" }: { initialValue?: string }) {
                       <Link href={`/metadata/${suggestion.uuid}`}>
                         <span>{suggestion.title}</span>
                         <Tag className={styles.hierarchyTag}>
-                          {" "}
-                          {getProductTypeString(suggestion.hierarchyLevel)}{" "}
+                          {getProductTypeString(suggestion.hierarchyLevel)}
                         </Tag>
                       </Link>
                     </li>
