@@ -2,7 +2,9 @@
 
 import { Heading, Search, Tag } from "@kv-designsystem/react";
 import { LocationPinFillIcon } from "@navikt/aksel-icons";
+import type { Route } from "next";
 import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { isBeta } from "@/lib/basePath";
 import { getProductTypeString } from "@/lib/productType";
@@ -15,6 +17,23 @@ export function SearchHero({ initialValue = "" }: { initialValue?: string }) {
   const [isFocused, setIsFocused] = useState(false);
   const { suggestions } = useSearchAutocomplete(searchText);
   const showSuggestions = isFocused && suggestions.length > 0;
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  // Fjerner søkeordet fra adressen så treffene oppdateres. Filtre og sortering beholdes.
+  function clearSearch() {
+    setSearchText("");
+    if (!searchParams.has("text")) return;
+
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete("text");
+    params.delete("page");
+    const query = params.toString();
+    router.push((query ? `${pathname}?${query}` : pathname) as Route, {
+      scroll: false,
+    });
+  }
 
   return (
     <section className={styles.hero}>
@@ -63,7 +82,7 @@ export function SearchHero({ initialValue = "" }: { initialValue?: string }) {
                 />
                 <Search.Clear
                   onClick={() => {
-                    setSearchText("");
+                    clearSearch();
                     trackClick("clear-search", LOCATIONS.SearchHero);
                   }}
                 />
