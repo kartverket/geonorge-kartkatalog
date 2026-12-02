@@ -160,7 +160,6 @@ function MenuLinkList({
   links: MenuLink[];
   closePanel: () => void;
 }) {
-  const locale = useLocale();
   const t = useDictionary().header.headerLinks;
   const onNavigate = (eventClicked: string) => {
     trackEvent(`${eventClicked}-clicked`, { location: LOCATIONS.HeaderMenu });
