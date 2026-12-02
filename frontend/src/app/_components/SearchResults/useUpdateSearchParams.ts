@@ -2,6 +2,7 @@
 
 import type { Route } from "next";
 import { usePathname, useRouter } from "next/navigation";
+
 type Options = {
   // Gå til side 1. Gjelder alle endringer unntatt bytte av side.
   resetPage?: boolean;
