@@ -18,6 +18,7 @@ export const FACET_CONFIG: Record<string, FacetConfig> = {
 export const RESERVED_SEARCH_PARAMS = new Set([
   "text",
   "offset",
+  "page",
   "limit",
   "orderby",
 ]);

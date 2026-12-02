@@ -21,7 +21,7 @@ import { SortDropdown } from "./SortDropdown";
 import { ToTopButton } from "./ToTopButton";
 import { useHideOnScrollDown } from "./useHideOnScrollDown";
 import { usePersistedViewMode } from "./usePersistedViewMode";
-import { useUpdateUrlProp } from "./useUpdateUrlProp";
+import { useUpdateSearchParams } from "./useUpdateSearchParams";
 import { ViewToggle } from "./ViewToggle";
 import type { ViewMode } from "./viewMode";
 
@@ -69,12 +69,14 @@ export function SearchResults({
     return () => observer.disconnect();
   }, []);
 
-  const updateUrlProp = useUpdateUrlProp();
+  const updateSearchParams = useUpdateSearchParams();
 
   const handlePageChange = (page: number) => {
     if (page === currentPage) return;
     topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    updateUrlProp("page", page.toString());
+    updateSearchParams((params) => params.set("page", page.toString()), {
+      resetPage: false,
+    });
   };
 
   const { pages, prevButtonProps, nextButtonProps } = usePagination({

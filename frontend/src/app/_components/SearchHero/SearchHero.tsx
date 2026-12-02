@@ -3,7 +3,9 @@
 import { Heading, Search, Tag } from "@kv-designsystem/react";
 import { LocationPinFillIcon } from "@navikt/aksel-icons";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
+import { useUpdateSearchParams } from "@/app/_components/SearchResults/useUpdateSearchParams";
 import { useDictionary, useLocale } from "@/components/I18nProvider";
 import { basePath } from "@/lib/basePath";
 import { localizedPath } from "@/lib/i18n";
@@ -19,6 +21,30 @@ export function SearchHero({ initialValue = "" }: { initialValue?: string }) {
   const { suggestions } = useSearchAutocomplete(searchText);
   const showSuggestions = isFocused && suggestions.length > 0;
   const productLabels = dict.productTypes;
+  const searchParams = useSearchParams();
+  const updateSearchParams = useUpdateSearchParams();
+  const [previousInitialValue, setPreviousInitialValue] =
+    useState(initialValue);
+
+  if (previousInitialValue !== initialValue) {
+    setPreviousInitialValue(initialValue);
+    setSearchText(initialValue);
+  }
+
+  // Tom tekst fjerner søkeordet. Scroller til toppen så man ser de første treffene.
+  function search(text: string) {
+    const trimmed = text.trim();
+    updateSearchParams(
+      (params) =>
+        trimmed ? params.set("text", trimmed) : params.delete("text"),
+      { scroll: true },
+    );
+  }
+
+  function clearSearch() {
+    setSearchText("");
+    if (searchParams.has("text")) search("");
+  }
 
   return (
     <section className={styles.hero}>
@@ -42,7 +68,13 @@ export function SearchHero({ initialValue = "" }: { initialValue?: string }) {
           action={`${basePath}${localizedPath(locale, "/")}`}
           method="get"
           className={styles.form}
+          onSubmit={(event) => {
+            event.preventDefault();
+            setIsFocused(false);
+            search(searchText);
+          }}
           onFocusCapture={() => setIsFocused(true)}
+          onInputCapture={() => setIsFocused(true)}
           onBlurCapture={(event) => {
             if (!event.currentTarget.contains(event.relatedTarget)) {
               setIsFocused(false);
@@ -58,7 +90,6 @@ export function SearchHero({ initialValue = "" }: { initialValue?: string }) {
                 <Search.Input
                   id="hero-search"
                   name="text"
-                  aria-label={dict.searchHero.label}
                   placeholder={dict.searchHero.placeholder}
                   value={searchText}
                   onChange={(event) => setSearchText(event.target.value)}
@@ -67,7 +98,7 @@ export function SearchHero({ initialValue = "" }: { initialValue?: string }) {
                 />
                 <Search.Clear
                   onClick={() => {
-                    setSearchText("");
+                    clearSearch();
                     trackClick("clear-search", LOCATIONS.SearchHero);
                   }}
                 />

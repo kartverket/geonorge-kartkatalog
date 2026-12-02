@@ -38,7 +38,8 @@ export default async function Home({
   }
   const searchResult = await getSearchResults({
     text,
-    offset: (page - 1) * PAGE_SIZE,
+    // Backend teller fra 1, så side 2 starter på treff 21
+    offset: (page - 1) * PAGE_SIZE + 1,
     limit: PAGE_SIZE,
     orderby: orderby || "score",
     filters: filters,

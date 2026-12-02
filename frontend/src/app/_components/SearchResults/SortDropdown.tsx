@@ -1,21 +1,16 @@
 "use client";
 
 import { Select } from "@kv-designsystem/react";
-import type { Route } from "next";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useDictionary } from "@/components/I18nProvider";
 import styles from "./SortDropdown.module.css";
+import { useUpdateSearchParams } from "./useUpdateSearchParams";
 
 export function SortDropdown({ value }: { value: string }) {
   const t = useDictionary().sort;
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
+  const updateSearchParams = useUpdateSearchParams();
 
   const handleChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
-    const params = new URLSearchParams(searchParams.toString());
-    params.set("orderby", event.target.value);
-    router.push(`${pathname}?${params.toString()}` as Route, { scroll: false });
+    updateSearchParams((params) => params.set("orderby", event.target.value));
   };
 
   return (
