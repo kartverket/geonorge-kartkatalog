@@ -29,7 +29,7 @@ import { ProfileDropdown } from "./ProfileDropdown";
 export function Header() {
   const pathname = usePathname();
   const locale = useLocale();
-  const {search, header} = useDictionary();
+  const { search, header } = useDictionary();
   const findDataHref = localizedPath(locale, "/");
   const isHome = pathname === findDataHref;
   const authState = useAuthInfo();

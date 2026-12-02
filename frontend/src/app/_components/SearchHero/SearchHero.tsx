@@ -14,7 +14,11 @@ import styles from "./SearchHero.module.css";
 import { useSearchAutocomplete } from "./useSearchAutocomplete";
 
 export function SearchHero({ initialValue = "" }: { initialValue?: string }) {
-  const {productTypes: productLabels, search: searchLabel, common} = useDictionary();
+  const {
+    productTypes: productLabels,
+    search: searchLabel,
+    common,
+  } = useDictionary();
   const locale = useLocale();
   const [searchText, setSearchText] = useState(initialValue);
   const [isFocused, setIsFocused] = useState(false);
