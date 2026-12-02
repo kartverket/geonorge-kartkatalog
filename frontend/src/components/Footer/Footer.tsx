@@ -1,9 +1,3 @@
-// forslag til avgjørelse:
-// dropper kv-komponenter
-// for at footer skal være server component
-// fordi footeren er statisk
-// kan endres senere ved å legge til use client
-
 import type { Route } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -14,7 +8,6 @@ import styles from "./Footer.module.css";
 
 type FooterKey = keyof Dictionary["footer"];
 
-// hrefEn: English URL where one exists; falls back to href.
 const OM_NETTSTEDET: { key: FooterKey; href: Route}[] = [
   {
     key: "aboutGeonorge",
