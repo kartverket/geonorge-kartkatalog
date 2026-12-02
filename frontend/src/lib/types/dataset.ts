@@ -1,10 +1,10 @@
 import type { DownloadItem } from "@/app/_components/addToDownloads/downloadStorage";
+import type { HierarchyLevel } from "@/lib/schemas/common";
 
 export type DatasetCardData = {
   uuid: string;
   title: string;
   organization: string | null;
-  typeTranslated: string | null;
   thumbnailUrl: string | null;
   distributionUrl: string | null;
   distributionProtocol: string | null;
@@ -12,7 +12,7 @@ export type DatasetCardData = {
   showMapLink: boolean;
   mapCapabilitiesUrl: string | null;
   accessState: "restricted" | "open" | "protected" | null;
-  hierarchyLevel: string | null;
+  hierarchyLevel: HierarchyLevel | null;
   seriesType: string | null;
   // Satt når datasettet er medlem av en tematisk serie. Medlemmet gir samme fil
   // som serien, så nedlasting skal legge til serien i stedet.

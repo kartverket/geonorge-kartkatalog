@@ -1,5 +1,6 @@
-import type { Route } from "next";
 import Link from "next/link";
+import { getLocale } from "@/app/[lang]/dictionaries";
+import { localizedPath } from "@/lib/i18n";
 import styles from "./Breadcrumbs.module.css";
 
 export type BreadcrumbSegment = {
@@ -11,11 +12,12 @@ export interface BreadcrumbsProps {
   segments: BreadcrumbSegment[];
 }
 
-export default function Breadcrumbs({ segments }: BreadcrumbsProps) {
+export default async function Breadcrumbs({ segments }: BreadcrumbsProps) {
+  const locale = await getLocale();
   return (
     <nav aria-label="Brødsmulesti" className={styles.breadcrumb}>
       {segments.map((segment, index) => {
-        const route = segment.href?.startsWith("/")
+        const path = segment.href?.startsWith("/")
           ? segment.href
           : `/${segment.href}`;
 
@@ -24,7 +26,7 @@ export default function Breadcrumbs({ segments }: BreadcrumbsProps) {
           <span key={key}>
             {segment.href != null ? (
               <Link
-                href={route as Route}
+                href={localizedPath(locale, path)}
                 className={index === segments.length - 1 ? styles.current : ""}
               >
                 {segment.label}

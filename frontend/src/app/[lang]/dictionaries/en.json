@@ -1,0 +1,120 @@
+{
+  "metadata": {
+    "titleTemplate": "%s | Map catalogue",
+    "title": "Map catalogue",
+    "description": "Map catalogue | Geonorge"
+  },
+  "searchHero": {
+    "heading": "Find data",
+    "label": "Search the Map catalogue",
+    "placeholder": "Protected sites, FKB-Building...",
+    "button": "Search",
+    "suggestions": "Search suggestions"
+  },
+  "searchResults": {
+    "showingCountSingular": "Showing {shown} of {total} result",
+    "showingCountPlural": "Showing {shown} of {total} results",
+    "showFilter": "Show filters",
+    "hideFilter": "Hide filters",
+    "showResultsSingular": "Show {total} result",
+    "showResultsPlural": "Show {total} results",
+    "page": "Page {page}",
+    "toTop": "Back to top"
+  },
+  "viewToggle": {
+    "label": "View",
+    "list": "List",
+    "grid": "Grid"
+  },
+  "sort": {
+    "label": "Sort search results",
+    "options": {
+      "score": "Most relevant",
+      "newest": "Newest",
+      "updated": "Last updated",
+      "title": "Title A-Å",
+      "title_desc": "Title Å-A",
+      "organization": "Organisation A-Å",
+      "organization_desc": "Organisation Å-A"
+    }
+  },
+  "facets": {
+    "showSubcategories": "Show subcategories",
+    "hideSubcategories": "Hide subcategories",
+    "showMore": "Show more",
+    "showLess": "Show less",
+    "searchIn": "Search {label}",
+    "searchPlaceholder": "Search"
+  },
+  "datasetCard": {
+    "noPreview": "No preview",
+    "website": "Website",
+    "download": "Download",
+    "copyLink": "Copy link",
+    "linkCopied": "Link copied"
+  },
+  "addToMap": {
+    "add": "Add to map",
+    "remove": "Remove from map"
+  },
+  "addToDownloads": {
+    "add": "Add to downloads",
+    "addAll": "Add all to downloads",
+    "remove": "Remove from downloads",
+    "removeAll": "Remove all from downloads"
+  },
+  "accessState": {
+    "access": {
+      "open": "Open access",
+      "restricted": "Restricted access",
+      "protected": "Protected access"
+    },
+    "dataset": {
+      "open": "Open dataset",
+      "restricted": "Restricted dataset",
+      "protected": "Protected dataset"
+    },
+    "service": {
+      "open": "Open service",
+      "restricted": "Restricted service",
+      "protected": "Protected service"
+    },
+    "servicelayer": {
+      "open": "Open service layer",
+      "restricted": "Restricted service layer",
+      "protected": "Protected service layer"
+    },
+    "software": {
+      "open": "Open application",
+      "restricted": "Restricted application",
+      "protected": "Protected application"
+    },
+    "series": {
+      "open": "Open dataset series",
+      "restricted": "Restricted dataset series",
+      "protected": "Protected dataset series"
+    }
+  },
+  "productTypes": {
+    "dataset": "Dataset",
+    "series": "Dataset series",
+    "service": "Service",
+    "servicelayer": "Service layer",
+    "software": "Application",
+    "default": "Product"
+  },
+  "productTypesDefinite": {
+    "dataset": "the dataset",
+    "series": "the dataset series",
+    "service": "the service",
+    "servicelayer": "the service layer",
+    "software": "the application",
+    "default": "the product"
+  },
+  "login": {
+    "loginRequired": "Sign in to download",
+    "loginRequiredDescription": "Access to this dataset is required before it can be added to downloads.",
+    "loginCancel": "Go back",
+    "loginRequiredConfirm": "Sign in and add"
+  }
+}
