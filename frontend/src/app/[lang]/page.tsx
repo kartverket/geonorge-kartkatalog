@@ -1,5 +1,6 @@
 import { getServerConsent } from "@cookieyes/nextjs/server";
 import { cookies } from "next/headers";
+import { getLocale } from "@/app/[lang]/dictionaries";
 import { RESERVED_SEARCH_PARAMS } from "@/lib/facets";
 import type { DatasetCardData } from "@/lib/types/dataset";
 import { SearchHero } from "../_components/SearchHero/SearchHero";
@@ -18,9 +19,10 @@ export default async function Home({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const [cookieStore, consent] = await Promise.all([
+  const [cookieStore, consent, locale] = await Promise.all([
     cookies(),
     getServerConsent({ regulation: "GDPR" }),
+    getLocale(),
   ]);
   const storedViewMode = consent?.categories.performance
     ? cookieStore.get(VIEW_MODE_COOKIE_NAME)?.value
@@ -42,6 +44,7 @@ export default async function Home({
     limit: PAGE_SIZE,
     orderby: orderby || "score",
     filters: filters,
+    lang: locale,
   });
   const results: DatasetCardData[] = searchResult.results;
 

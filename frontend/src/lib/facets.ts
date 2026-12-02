@@ -20,6 +20,7 @@ export const RESERVED_SEARCH_PARAMS = new Set([
   "offset",
   "limit",
   "orderby",
+  "lang",
 ]);
 
 /**

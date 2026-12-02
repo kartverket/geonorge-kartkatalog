@@ -373,14 +373,17 @@ export async function getSearchResults({
   offset = 1,
   orderby = "score",
   filters = {},
+  lang = DEFAULT_LOCALE,
 }: {
   text?: string;
   limit?: number;
   offset?: number;
   orderby?: string;
   filters?: Record<string, string[]>;
+  lang?: Locale;
 }): Promise<SearchResult> {
   const params = new URLSearchParams();
+  params.set("lang", lang);
   if (text?.trim()) params.set("text", text.trim());
   params.set("limit", String(limit));
   params.set("offset", String(offset));
