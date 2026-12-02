@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { getDictionary } from "@/app/[lang]/dictionaries";
+import { getDictionary, getLocale } from "@/app/[lang]/dictionaries";
 import { ContactInfoCard } from "@/app/[lang]/metadata/[uuid]/_components/ContactInfoCard";
 import ProductAlert from "@/app/[lang]/metadata/[uuid]/_components/ProductAlert";
 import { ProductTabsSection } from "@/app/[lang]/metadata/[uuid]/_components/tabs/ProductTabsSection";
@@ -47,8 +47,9 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { uuid: rawUuid } = await params;
   const uuid = decodeRouteUuid(rawUuid);
+  const locale = await getLocale();
   const [metadata, dictionary] = await Promise.all([
-    getMetadata(uuid),
+    getMetadata(uuid, true, locale),
     getDictionary(),
   ]);
   const pageTitle = metadata?.title || dictionary.metadata.title;
@@ -62,9 +63,10 @@ export default async function ProductPage({
 }) {
   const { uuid: rawUuid } = await params;
   const uuid = decodeRouteUuid(rawUuid);
+  const locale = await getLocale();
   // Startes før metadata hentes og awaites ikke her: siden vises straks, og
   // delene som trenger koblede distribusjoner strømmes inn bak <Suspense>.
-  const linkedDistributions = getLinkedDistributions(uuid).catch(
+  const linkedDistributions = getLinkedDistributions(uuid, locale).catch(
     (error: unknown): LinkedDistributions => {
       console.error("Kunne ikke laste koblede distribusjoner", error);
       return EMPTY_LINKED_DISTRIBUTIONS;
@@ -74,7 +76,7 @@ export default async function ProductPage({
     console.error("Kunne ikke laste varsler", error);
     return null;
   });
-  const metadata = await getMetadata(uuid);
+  const metadata = await getMetadata(uuid, true, locale);
   const alerts = await alertsPromise;
   const relevantAlerts = getRelevantAlerts(alerts);
   const alertsWithDetailsUrl = relevantAlerts.map((alert) => ({

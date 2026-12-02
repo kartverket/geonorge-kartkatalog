@@ -2,6 +2,7 @@ import { cacheLife } from "next/cache";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { basePath } from "@/lib/basePath";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n";
 import { type Alerts, parseAlert } from "@/lib/schemas/alerts";
 import {
   type AuthInfo,
@@ -208,14 +209,23 @@ async function fetchJson(
   }
 }
 
+// Sender alltid lang, så backenden aldri faller tilbake til _culture-cookie/Accept-Language.
+function langQuery(lang: Locale): string {
+  return `?lang=${lang}`;
+}
+
 /**
  * Fetch metadata for a dataset by UUID.
  * Intended for server-side usage (Next.js server components / getServerSideProps, etc.).
  */
 export const getMetadata = cache(
-  async (uuid: string, notFoundOn404 = true): Promise<ProductMetadata> => {
+  async (
+    uuid: string,
+    notFoundOn404 = true,
+    lang: Locale = DEFAULT_LOCALE,
+  ): Promise<ProductMetadata> => {
     if (!uuid) throw new Error("uuid is required");
-    const url = `${API_V1}/metadata/${encodeURIComponent(uuid)}`;
+    const url = `${API_V1}/metadata/${encodeURIComponent(uuid)}${langQuery(lang)}`;
     // Fetch as unknown and validate the shape with Zod before returning typed data
     const body = await fetchJson(url, { method: "GET" }, { notFoundOn404 });
     return parseProductMetadata(body);
@@ -242,9 +252,10 @@ export async function findMetadata(
  */
 export async function getLinkedDistributions(
   uuid: string,
+  lang: Locale = DEFAULT_LOCALE,
 ): Promise<LinkedDistributions> {
   if (!uuid) throw new Error("uuid is required");
-  const url = `${API_V1}/metadata/${encodeURIComponent(uuid)}/linked-distributions`;
+  const url = `${API_V1}/metadata/${encodeURIComponent(uuid)}/linked-distributions${langQuery(lang)}`;
   const body = await fetchJson(
     url,
     { method: "GET" },
