@@ -8,6 +8,7 @@ import { Suspense } from "react";
 import AddToDownloadsButton from "@/app/_components/addToDownloads/AddToDownloadsButton";
 import type { DownloadItem } from "@/app/_components/addToDownloads/downloadStorage";
 import AddToMapButton from "@/app/_components/addToMap/AddToMapButton";
+import { getDictionary } from "@/app/[lang]/dictionaries";
 import {
   getDownloadItem,
   getGeonorgeFileDownloadUrl,
@@ -29,7 +30,7 @@ import styles from "./ProductActions.module.css";
 import { ProductActionSkeleton } from "./Skeletons";
 import { TrackedActionLinkButton } from "./TrackedActionLinkButton";
 
-export function ProductActions({
+export async function ProductActions({
   linkedDistributions,
   metadata,
   uuid,
@@ -38,6 +39,8 @@ export function ProductActions({
   metadata: ProductMetadata;
   uuid: string;
 }) {
+  const { common, productPage } = await getDictionary();
+  const t = productPage.actions;
   const fileDownloadUrl = getGeonorgeFileDownloadUrl(
     metadata.distributionGroups,
   );
@@ -60,7 +63,7 @@ export function ProductActions({
           eventName="download-file-distribution-from-product-actions"
           href={fileDownloadUrl}
           icon={<DownloadIcon aria-hidden />}
-          title="Last ned"
+          title={common.download}
           variant="primary"
         />
       )}
@@ -69,19 +72,19 @@ export function ProductActions({
           eventName="show-product-page"
           href={metadata.productPageUrl}
           icon={<ExternalLinkIcon aria-hidden />}
-          title="Vis produktside"
+          title={t.productPage}
         />
       )}
       <TrackedActionLinkButton
         eventName="show-metadata-xml"
         href={getMetadataXmlUrl(uuid)}
         icon={<FileTextIcon aria-hidden />}
-        title="Vis metadata XML"
+        title={t.metadataXml}
       />
       {/*TODO: GN-227 håndtere at noen datasett ikke burde redigeres fra denne editUrl-en*/}
       <TrackedActionLinkButton
         eventName="edit-metadata"
-        title="Rediger metadata"
+        title={t.editMetadata}
         href={getEditUrl(uuid)}
         icon={<PencilIcon aria-hidden />}
       />

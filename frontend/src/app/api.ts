@@ -2,6 +2,7 @@ import { cacheLife } from "next/cache";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { basePath } from "@/lib/basePath";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n";
 import { type Alerts, parseAlert } from "@/lib/schemas/alerts";
 import {
   type AuthInfo,
@@ -208,14 +209,23 @@ async function fetchJson(
   }
 }
 
+// Sender alltid lang, så backenden aldri faller tilbake til _culture-cookie/Accept-Language.
+function langQuery(lang: Locale): string {
+  return `?lang=${lang}`;
+}
+
 /**
  * Fetch metadata for a dataset by UUID.
  * Intended for server-side usage (server components and route handlers).
  */
 export const getMetadata = cache(
-  async (uuid: string, notFoundOn404 = true): Promise<ProductMetadata> => {
+  async (
+    uuid: string,
+    notFoundOn404 = true,
+    lang: Locale = DEFAULT_LOCALE,
+  ): Promise<ProductMetadata> => {
     if (!uuid) throw new Error("uuid is required");
-    const url = `${API_V1}/metadata/${encodeURIComponent(uuid)}`;
+    const url = `${API_V1}/metadata/${encodeURIComponent(uuid)}${langQuery(lang)}`;
     // Fetch as unknown and validate the shape with Zod before returning typed data
     const body = await fetchJson(url, { method: "GET" }, { notFoundOn404 });
     return parseProductMetadata(body);
@@ -242,9 +252,10 @@ export async function findMetadata(
  */
 export async function getLinkedDistributions(
   uuid: string,
+  lang: Locale = DEFAULT_LOCALE,
 ): Promise<LinkedDistributions> {
   if (!uuid) throw new Error("uuid is required");
-  const url = `${API_V1}/metadata/${encodeURIComponent(uuid)}/linked-distributions`;
+  const url = `${API_V1}/metadata/${encodeURIComponent(uuid)}/linked-distributions${langQuery(lang)}`;
   const body = await fetchJson(
     url,
     { method: "GET" },
@@ -254,15 +265,21 @@ export async function getLinkedDistributions(
   return parseLinkedDistributions(body);
 }
 
+// Register svarer på norsk uten lang, så lang sendes bare for andre språk.
+function registerLangQuery(lang: Locale): string {
+  return lang === DEFAULT_LOCALE ? "" : `?lang=${lang}`;
+}
+
 /**
  * Fetch FAIR status for a dataset by UUID.
  * Intended for server-side usage (server components and route handlers).
  */
 export async function getFairStatus(
   uuid: string,
+  lang: Locale = DEFAULT_LOCALE,
 ): Promise<ProductFairStatus | null> {
   if (!uuid) throw new Error("uuid is required");
-  const url = `${REGISTER_BASE_URL}/api/fair/${encodeURIComponent(uuid)}`;
+  const url = `${REGISTER_BASE_URL}/api/fair/${encodeURIComponent(uuid)}${registerLangQuery(lang)}`;
   const body = await fetchJson(
     url,
     { method: "GET" },
@@ -362,14 +379,17 @@ export async function getSearchResults({
   offset = 1,
   orderby = "score",
   filters = {},
+  lang = DEFAULT_LOCALE,
 }: {
   text?: string;
   limit?: number;
   offset?: number;
   orderby?: string;
   filters?: Record<string, string[]>;
+  lang?: Locale;
 }): Promise<SearchResult> {
   const params = new URLSearchParams();
+  params.set("lang", lang);
   if (text?.trim()) params.set("text", text.trim());
   params.set("limit", String(limit));
   params.set("offset", String(offset));

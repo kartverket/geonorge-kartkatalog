@@ -1,19 +1,21 @@
 "use client";
 
-import { useDictionary } from "@/components/I18nProvider";
+import { useDictionary, useLocale } from "@/components/I18nProvider";
 import { MarkdownText } from "@/components/MarkdownText/MarkdownText";
+import { intlLocale, type Locale } from "@/lib/i18n";
+import { format } from "@/lib/i18n/dictionary";
 import type { Alerts } from "@/lib/schemas/alerts";
 import type { HierarchyLevel } from "@/lib/schemas/common";
 
 type AlertWithDetailsUrl = Alerts[number] & { detailsUrl: string | null };
 
-function formatEffectiveDate(effectiveDate: string | null) {
+function formatEffectiveDate(locale: Locale, effectiveDate: string | null) {
   if (!effectiveDate) return null;
 
   const date = new Date(effectiveDate);
   if (Number.isNaN(date.getTime())) return null;
 
-  return date.toLocaleDateString("nb-NO", {
+  return date.toLocaleDateString(intlLocale(locale), {
     day: "2-digit",
     month: "2-digit",
     year: "2-digit",
@@ -27,7 +29,9 @@ export default function ProductAlert({
   alerts: AlertWithDetailsUrl[];
   hierarchyLevel: HierarchyLevel | null;
 }) {
-  const t = useDictionary().productTypes;
+  const { productTypes, productPage } = useDictionary();
+  const locale = useLocale();
+  const t = productPage.alert;
   const alertsWithNotes = alerts.flatMap((alert) => {
     if (!alert.note) return [];
 
@@ -37,7 +41,7 @@ export default function ProductAlert({
       {
         alert,
         note: parsedAlertNote.body.textContent || alert.note,
-        effectiveDate: formatEffectiveDate(alert.effectiveDate),
+        effectiveDate: formatEffectiveDate(locale, alert.effectiveDate),
       },
     ];
   });
@@ -46,12 +50,14 @@ export default function ProductAlert({
     return null;
   }
 
-  const typeLabel = hierarchyLevel ? t[hierarchyLevel] : t.default;
+  const typeLabel = hierarchyLevel
+    ? productTypes[hierarchyLevel]
+    : productTypes.default;
 
   return (
     <div className="ds-alert" data-color="info">
       <h2 className="ds-heading" data-size="xs">
-        Varsler for {typeLabel}
+        {format(t.heading, { type: typeLabel })}
       </h2>
       <ul>
         {alertsWithNotes.map(({ alert, note, effectiveDate }, index) => {
@@ -59,11 +65,12 @@ export default function ProductAlert({
           return (
             <li key={key}>
               {alert.alertType}
-              {effectiveDate && ` – gjelder fra ${effectiveDate}`}
+              {effectiveDate &&
+                ` – ${format(t.effectiveFrom, { date: effectiveDate })}`}
               {alert.detailsUrl && (
                 <>
                   {" ("}
-                  <a href={alert.detailsUrl}>Gå til varsel</a>
+                  <a href={alert.detailsUrl}>{t.goToAlert}</a>
                   {")"}
                 </>
               )}

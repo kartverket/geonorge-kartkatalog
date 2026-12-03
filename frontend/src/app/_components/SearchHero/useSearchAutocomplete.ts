@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useLocale } from "@/components/I18nProvider";
 import { bffPath } from "@/lib/basePath";
 import { parseSearchResult, type SearchResult } from "@/lib/schemas/search";
 
@@ -15,6 +16,7 @@ export type SearchSuggestion = Pick<
 
 export function useSearchAutocomplete(searchText: string) {
   const [suggestions, setSuggestions] = useState<SearchSuggestion[]>([]);
+  const locale = useLocale();
 
   useEffect(() => {
     const text = searchText.trim();
@@ -32,6 +34,7 @@ export function useSearchAutocomplete(searchText: string) {
           limit: String(SUGGESTION_LIMIT),
           offset: "1",
           orderby: "score",
+          lang: locale,
         });
         const response = await fetch(`${bffPath}/search?${params}`, {
           method: "GET",
@@ -64,7 +67,7 @@ export function useSearchAutocomplete(searchText: string) {
       controller.abort();
       window.clearTimeout(timeoutId);
     };
-  }, [searchText]);
+  }, [searchText, locale]);
 
   return { suggestions };
 }

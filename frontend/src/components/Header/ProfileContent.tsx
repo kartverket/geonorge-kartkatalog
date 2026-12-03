@@ -2,6 +2,7 @@
 
 import { Avatar, Button, Divider, Heading } from "@kv-designsystem/react";
 import { LeaveIcon, PersonCircleIcon } from "@navikt/aksel-icons";
+import { useDictionary } from "@/components/I18nProvider";
 import { bffPath } from "@/lib/basePath";
 import { type Location, trackClick } from "@/posthog/posthog";
 import styles from "./ProfileContent.module.css";
@@ -13,10 +14,11 @@ export function ProfileContent({
   location: Location;
   userName: string;
 }) {
+  const t = useDictionary().header;
   return (
     <div className={styles.content}>
       <div className={styles.profiles}>
-        <Heading data-size="2xs">Profil</Heading>
+        <Heading data-size="2xs">{t.profile}</Heading>
         <Button
           variant="tertiary"
           onClick={() => trackClick("personal-profile", location)}
@@ -32,7 +34,7 @@ export function ProfileContent({
           onClick={() => trackClick("my-page", location)}
         >
           <PersonCircleIcon aria-hidden />
-          Min side
+          {t.myPage}
         </Button>
         <form
           action={`${bffPath}/auth/logout`}
@@ -46,7 +48,7 @@ export function ProfileContent({
             onClick={() => trackClick("logout", location)}
           >
             <LeaveIcon aria-hidden />
-            Logg ut
+            {t.logout}
           </Button>
         </form>
       </div>

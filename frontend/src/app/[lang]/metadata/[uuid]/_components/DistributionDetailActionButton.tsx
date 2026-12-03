@@ -1,6 +1,7 @@
 import { DownloadIcon, ExternalLinkIcon } from "@navikt/aksel-icons";
 import AddToDownloadsButton from "@/app/_components/addToDownloads/AddToDownloadsButton";
 import type { DownloadItem } from "@/app/_components/addToDownloads/downloadStorage";
+import { getDictionary } from "@/app/[lang]/dictionaries";
 import { CopyButton } from "@/app/[lang]/metadata/[uuid]/_components/CopyButton";
 import { DistributionActionLinkButton } from "@/app/[lang]/metadata/[uuid]/_components/DistributionActionLinkButton";
 import {
@@ -17,7 +18,7 @@ import type { AccessState } from "@/lib/schemas/common";
 import type { DistributionGroup } from "@/lib/schemas/product";
 import { LOCATIONS } from "@/posthog/posthog";
 
-export function DistributionDetailActionButton({
+export async function DistributionDetailActionButton({
   uuid,
   title,
   organizationName,
@@ -59,6 +60,8 @@ export function DistributionDetailActionButton({
   }
 
   const firstUrl = group.entries[0]?.url ?? null;
+  const { common, productPage } = await getDictionary();
+  const t = productPage.actions;
 
   if (!firstUrl) return null;
 
@@ -114,7 +117,7 @@ export function DistributionDetailActionButton({
         size="sm"
         href={firstUrl}
         icon={<DownloadIcon aria-hidden />}
-        title="Last ned"
+        title={common.download}
         eventName="download-file-distribution-from-accordion-summary"
         trackingProperties={trackingProperties}
       />
@@ -127,7 +130,7 @@ export function DistributionDetailActionButton({
         size="sm"
         href={firstUrl}
         icon={<ExternalLinkIcon aria-hidden />}
-        title="Åpne nettside"
+        title={t.openWebsite}
         eventName="open-download-distribution-from-accordion-summary"
         trackingProperties={trackingProperties}
       />

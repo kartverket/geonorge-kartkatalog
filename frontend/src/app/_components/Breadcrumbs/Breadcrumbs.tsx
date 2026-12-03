@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getLocale } from "@/app/[lang]/dictionaries";
+import { getDictionary, getLocale } from "@/app/[lang]/dictionaries";
 import { localizedPath } from "@/lib/i18n";
 import styles from "./Breadcrumbs.module.css";
 
@@ -13,9 +13,15 @@ export interface BreadcrumbsProps {
 }
 
 export default async function Breadcrumbs({ segments }: BreadcrumbsProps) {
-  const locale = await getLocale();
+  const [locale, dictionary] = await Promise.all([
+    getLocale(),
+    getDictionary(),
+  ]);
   return (
-    <nav aria-label="Brødsmulesti" className={styles.breadcrumb}>
+    <nav
+      aria-label={dictionary.breadcrumbs.label}
+      className={styles.breadcrumb}
+    >
       {segments.map((segment, index) => {
         const path = segment.href?.startsWith("/")
           ? segment.href

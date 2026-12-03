@@ -16,7 +16,7 @@ import { useEffect, useRef, useState } from "react";
 import { useSelectedDownloadUuids } from "@/app/_components/addToDownloads/useDownloads";
 import { useMapItems } from "@/app/_components/addToMap/useMap";
 import { useAuthInfo } from "@/components/AuthProvider";
-import { useLocale } from "@/components/I18nProvider";
+import { useDictionary, useLocale } from "@/components/I18nProvider";
 import { basePath, bffPath, isBeta } from "@/lib/basePath";
 import { localizedPath } from "@/lib/i18n";
 import { LOCATIONS, trackClick } from "@/posthog/posthog";
@@ -29,6 +29,7 @@ import { ProfileDropdown } from "./ProfileDropdown";
 export function Header() {
   const pathname = usePathname();
   const locale = useLocale();
+  const { search, header } = useDictionary();
   const findDataHref = localizedPath(locale, "/");
   const isHome = pathname === findDataHref;
   const authState = useAuthInfo();
@@ -113,7 +114,7 @@ export function Header() {
                 onClick={() => trackHeaderClick("finn-data")}
               >
                 <MagnifyingGlassIcon aria-hidden />
-                Finn data
+                {search.findData}
               </Link>
             </Button>
             <Button asChild variant="tertiary" className={styles.showFromXl}>
@@ -128,7 +129,7 @@ export function Header() {
                   )}
                   <LocationPinIcon aria-hidden />
                 </Badge.Position>
-                Kart
+                {header.map}
               </Link>
             </Button>
             <Button asChild variant="tertiary" className={styles.showFromXl}>
@@ -146,7 +147,7 @@ export function Header() {
                   )}
                   <DownloadIcon aria-hidden />
                 </Badge.Position>
-                Nedlasting
+                {header.downloads}
               </Link>
             </Button>
             {authReady &&
@@ -184,7 +185,7 @@ export function Header() {
             <Button
               ref={menuButtonRef}
               variant="tertiary"
-              aria-label="Meny"
+              aria-label={header.menu}
               aria-expanded={openPanel === "menu"}
               aria-controls="header-menu-panel"
               onClick={() => togglePanel("menu")}
@@ -207,7 +208,7 @@ export function Header() {
                   <MenuHamburgerIcon aria-hidden />
                 )}
               </Badge.Position>
-              <span className={styles.showFromSm}>Meny</span>
+              <span className={styles.showFromSm}>{header.menu}</span>
             </Button>
           </div>
         </div>

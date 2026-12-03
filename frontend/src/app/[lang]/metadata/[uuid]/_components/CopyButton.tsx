@@ -4,6 +4,7 @@ import { Button } from "@kv-designsystem/react";
 import { CheckmarkIcon, FilesIcon } from "@navikt/aksel-icons";
 import type { MouseEvent } from "react";
 import { useCopyUrl } from "@/app/[lang]/metadata/[uuid]/_utils/hooks";
+import { useDictionary } from "@/components/I18nProvider";
 import { LOCATIONS, trackClick } from "@/posthog/posthog";
 import styles from "./CopyButton.module.css";
 
@@ -22,6 +23,7 @@ export function CopyButton({
   preventAccordionToggle?: boolean;
   size?: "sm" | "md" | "lg";
 }) {
+  const { common } = useDictionary();
   const { copied, copy } = useCopyUrl(url);
 
   const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
@@ -43,10 +45,10 @@ export function CopyButton({
     >
       <span className={styles.swap}>
         <span className={`${styles.state} ${copied ? styles.stateHidden : ""}`}>
-          <FilesIcon aria-hidden /> Kopier lenke
+          <FilesIcon aria-hidden /> {common.copyLink}
         </span>
         <span className={`${styles.state} ${copied ? "" : styles.stateHidden}`}>
-          <CheckmarkIcon aria-hidden /> Kopiert
+          <CheckmarkIcon aria-hidden /> {common.copied}
         </span>
       </span>
     </Button>

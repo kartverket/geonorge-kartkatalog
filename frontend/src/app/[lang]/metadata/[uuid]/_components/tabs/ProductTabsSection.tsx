@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { getDictionary } from "@/app/[lang]/dictionaries";
+import { getDictionary, getLocale } from "@/app/[lang]/dictionaries";
 import { DistributionTabSkeleton } from "@/app/[lang]/metadata/[uuid]/_components/Skeletons";
 import { TabPanel } from "@/app/[lang]/metadata/[uuid]/_components/shared/TabPanel";
 import { DistributionTab } from "@/app/[lang]/metadata/[uuid]/_components/tabs/DistributionTab";
@@ -18,6 +18,7 @@ import {
   getProduktspesifikasjon,
   getTegneregler,
 } from "@/app/api";
+import { format } from "@/lib/i18n/dictionary";
 import type {
   LinkedDistributions,
   ProductMetadata,
@@ -32,8 +33,9 @@ export async function ProductTabsSection({
   metadata: ProductMetadata;
   linkedDistributions: Promise<LinkedDistributions>;
 }) {
+  const locale = await getLocale();
   const [
-    { productTypesDefinite },
+    { productTypesDefinite, productPage },
     [
       fairStatusResult,
       tegnereglerResult,
@@ -43,7 +45,7 @@ export async function ProductTabsSection({
   ] = await Promise.all([
     getDictionary(),
     Promise.allSettled([
-      getFairStatus(uuid),
+      getFairStatus(uuid, locale),
       getTegneregler(uuid),
       getProduktark(uuid),
       getProduktspesifikasjon(uuid),
@@ -83,18 +85,17 @@ export async function ProductTabsSection({
     produktspesifikasjon,
   });
 
+  const t = productPage.tabs;
   const tabs: TabDefinition[] = [
     {
       value: "distribution",
-      label: `Distribusjoner for ${productTypeDefinite}`,
+      label: format(t.distribution, { type: productTypeDefinite }),
     },
-    { value: "info", label: `Informasjon om ${productTypeDefinite}` },
+    { value: "info", label: format(t.info, { type: productTypeDefinite }) },
     ...(showDocumentation
-      ? [{ value: "documentation", label: "Dokumentasjon" }]
+      ? [{ value: "documentation", label: t.documentation }]
       : []),
-    ...(fairStatus
-      ? [{ value: "quality", label: "Metadatakvalitet (FAIR)" }]
-      : []),
+    ...(fairStatus ? [{ value: "quality", label: t.quality }] : []),
   ];
 
   return (

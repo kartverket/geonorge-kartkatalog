@@ -22,3 +22,20 @@ export function withLocale(pathname: string, locale: Locale): string {
 export function localizedPath(locale: Locale, pathname: string): Route {
   return withLocale(pathname, locale) as Route;
 }
+
+export function otherLocale(locale: Locale): Locale {
+  return locale === "no" ? "en" : "no";
+}
+
+export function switchLocalePath(
+  pathname: string,
+  target: Locale,
+  search = "",
+): Route {
+  const query = search && !search.startsWith("?") ? `?${search}` : search;
+  return `${withLocale(pathname, target)}${query}` as Route;
+}
+
+export function intlLocale(locale: Locale): "nb-NO" | "en-GB" {
+  return locale === "en" ? "en-GB" : "nb-NO";
+}

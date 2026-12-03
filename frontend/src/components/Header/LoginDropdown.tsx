@@ -4,6 +4,7 @@ import { Button, Dropdown } from "@kv-designsystem/react";
 import { EnterIcon } from "@navikt/aksel-icons";
 import type { Route } from "next";
 import Image from "next/image";
+import { useDictionary } from "@/components/I18nProvider";
 import { basePath } from "@/lib/basePath";
 import styles from "./LoginDropdown.module.css";
 
@@ -22,6 +23,7 @@ export function LoginDropdown({
   onOpen: () => void;
   onNavigate: (provider: "geoid" | "ansattporten") => void;
 }) {
+  const t = useDictionary().header;
   return (
     <>
       <Button
@@ -31,7 +33,7 @@ export function LoginDropdown({
         onClick={onOpen}
       >
         <EnterIcon aria-hidden />
-        Logg inn
+        {t.login}
       </Button>
       <Dropdown id={id}>
         <Dropdown.List>
@@ -45,7 +47,7 @@ export function LoginDropdown({
                   height={33}
                   className={styles.providerIcon}
                 />
-                Logg inn med GeoID
+                {t.loginWithGeoId}
               </a>
             </Dropdown.Button>
           </Dropdown.Item>
@@ -62,7 +64,7 @@ export function LoginDropdown({
                   height={33}
                   className={styles.providerIcon}
                 />
-                Logg inn med Ansattporten
+                {t.loginWithAnsattporten}
               </a>
             </Dropdown.Button>
           </Dropdown.Item>
