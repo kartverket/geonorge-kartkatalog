@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  Button,
-  Heading,
-  Pagination,
-  usePagination,
-} from "@kv-designsystem/react";
+import { Button, Heading } from "@kv-designsystem/react";
 import { FunnelIcon } from "@navikt/aksel-icons";
 import { type ReactNode, Suspense, useEffect, useRef, useState } from "react";
 import { useDictionary } from "@/components/I18nProvider";
@@ -15,13 +10,13 @@ import type { DatasetCardData } from "@/lib/types/dataset";
 import { DatasetCard } from "../DatasetCard/DatasetCard";
 import { FacetSidebar } from "../FacetSidebar/FacetSidebar";
 import { ActiveFilters } from "./ActiveFilters";
+import { SearchPagination } from "./SearchPagination";
 import styles from "./SearchResults.module.css";
 import { Sidebar } from "./Sidebar";
 import { SortDropdown } from "./SortDropdown";
 import { ToTopButton } from "./ToTopButton";
 import { useHideOnScrollDown } from "./useHideOnScrollDown";
 import { usePersistedViewMode } from "./usePersistedViewMode";
-import { useUpdateSearchParams } from "./useUpdateSearchParams";
 import { ViewToggle } from "./ViewToggle";
 import type { ViewMode } from "./viewMode";
 
@@ -68,23 +63,6 @@ export function SearchResults({
     observer.observe(heroEl);
     return () => observer.disconnect();
   }, []);
-
-  const updateSearchParams = useUpdateSearchParams();
-
-  const handlePageChange = (page: number) => {
-    if (page === currentPage) return;
-    topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    updateSearchParams((params) => params.set("page", page.toString()), {
-      resetPage: false,
-    });
-  };
-
-  const { pages, prevButtonProps, nextButtonProps } = usePagination({
-    currentPage,
-    setCurrentPage: handlePageChange,
-    totalPages: Math.ceil(totalCount / pageSize),
-    showPages: 7,
-  });
 
   const resultsClassName = `${styles.results} ${
     viewMode === "list" ? styles.list : styles.grid
@@ -163,31 +141,13 @@ export function SearchResults({
               </div>
 
               <div className={styles.loadMoreSection}>
-                <Pagination>
-                  <Pagination.List>
-                    <Pagination.Item>
-                      <Pagination.Button {...prevButtonProps} />
-                    </Pagination.Item>
-
-                    {pages.map(({ page, itemKey, buttonProps }) => (
-                      <Pagination.Item key={itemKey}>
-                        {typeof page === "number" && (
-                          <Pagination.Button
-                            asChild
-                            aria-label={format(t.page, { page })}
-                            {...buttonProps}
-                          >
-                            <p>{page}</p>
-                          </Pagination.Button>
-                        )}
-                      </Pagination.Item>
-                    ))}
-
-                    <Pagination.Item>
-                      <Pagination.Button {...nextButtonProps} />
-                    </Pagination.Item>
-                  </Pagination.List>
-                </Pagination>
+                <Suspense fallback={null}>
+                  <SearchPagination
+                    currentPage={currentPage}
+                    totalPages={Math.ceil(totalCount / pageSize)}
+                    scrollTargetRef={topRef}
+                  />
+                </Suspense>
 
                 <div className={styles.toTopButton}>
                   <ToTopButton />
