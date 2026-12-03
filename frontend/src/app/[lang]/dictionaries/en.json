@@ -9,7 +9,11 @@
     "copyLink": "Copy link",
     "backToFrontPage": "Back to the front page",
     "copied": "Copied",
-    "and": "and"
+    "and": "and",
+    "cancel": "Cancel",
+    "remove": "Remove",
+    "showDetails": "Show details",
+    "hideDetails": "Hide details"
   },
   "metadata": {
     "titleTemplate": "%s | Map catalogue",
@@ -276,6 +280,156 @@
     "notFound": {
       "heading": "Dataset not found",
       "description": "There is no metadata for this ID."
+    }
+  },
+  "downloadPage": {
+    "breadcrumb": "File download",
+    "heading": "File download - {step}",
+    "steps": {
+      "label": "Order progress",
+      "order": "Order",
+      "download": "Download"
+    },
+    "required": "Required",
+    "suggestion": {
+      "noOptions": "No options available",
+      "placeholder": "Select an option",
+      "noMatches": "No matches",
+      "allSelected": "All options are selected",
+      "clear": "Clear search"
+    },
+    "instructions": {
+      "heading": "How to order your downloads:",
+      "chooseOptions": "Select area, projections and formats.",
+      "bulkAutoFill": "Common selections are filled in automatically when the dataset is available for the selected geographical areas, projections and formats.",
+      "bulkManual": "If a common selection cannot be used for all the selected datasets, the values must be set manually. A warning is shown when this happens."
+    },
+    "list": {
+      "loading": "Loading datasets...",
+      "empty": "No datasets in downloads",
+      "loadError": "Could not retrieve all the datasets added to downloads.",
+      "selectedHeading": "Your selected datasets ({count})",
+      "productPage": "View product page"
+    },
+    "options": {
+      "loading": "Retrieving download options...",
+      "error": "Could not retrieve download options for this dataset.",
+      "addArea": "Add another area"
+    },
+    "areaBlock": {
+      "removeArea": "Remove area",
+      "area": "Geographical area",
+      "projection": "Projection",
+      "format": "Format",
+      "customArea": "Custom area drawn on map",
+      "gridPlaceholder": "Select one or more tiles",
+      "gridNoOptions": "No tiles available",
+      "areaPlaceholder": "Select an area",
+      "projectionPlaceholder": "Select one or more projections",
+      "projectionNoOptions": "No projections available for the selected area",
+      "formatPlaceholder": "Select one or more formats",
+      "formatNoOptions": "No formats available for the selected projections",
+      "cellsSelected": {
+        "one": "1 tile selected",
+        "other": "{count} tiles selected"
+      },
+      "selectFromMap": "Select from map",
+      "uploadFile": "Upload your own file"
+    },
+    "bulk": {
+      "heading": "Selections for all datasets",
+      "applyToAll": "Apply to all",
+      "missingAreas": {
+        "one": "1 dataset does not have the selected areas.",
+        "other": "{count} datasets do not have the selected areas."
+      },
+      "missingProjections": {
+        "one": "1 dataset does not have the selected projections.",
+        "other": "{count} datasets do not have the selected projections."
+      },
+      "missingFormats": {
+        "one": "1 dataset does not have the selected formats.",
+        "other": "{count} datasets do not have the selected formats."
+      }
+    },
+    "overwriteDialog": {
+      "heading": "Do you want to overwrite?",
+      "description": "One or more of the selected products already have manually selected areas. Do you want to overwrite them with the common selection, or add the common selection as new areas in addition?",
+      "append": "No, add",
+      "overwrite": "Yes, overwrite"
+    },
+    "missingInput": {
+      "heading": "To continue, you must correct the following errors:",
+      "item": "{title} is missing {fields}.",
+      "area": "geographical area",
+      "projection": "projection",
+      "format": "format"
+    },
+    "drawArea": {
+      "heading": "Draw area on map",
+      "description": "Draw a polygon on the map to select a custom download area.",
+      "selectedArea": "Selected area: {area} km² (max {max} km²)",
+      "tooLarge": "The area is too large to download. Drag the corners or edges of the polygon to make it smaller.",
+      "confirm": "Use this area"
+    },
+    "gridSelect": {
+      "heading": "Select tiles from map",
+      "description": "Click the tiles you want to download, and click again to remove a tile. Grey tiles cannot be selected.",
+      "confirm": "Use selected tiles"
+    },
+    "order": {
+      "heading": "Please fill in",
+      "info": "The information is only used to give us an overview of how the products are used, and is not linked to you as a person.",
+      "userGroup": "User group",
+      "userGroupPlaceholder": "Select user group",
+      "purpose": "Purpose",
+      "purposePlaceholder": "Select purpose",
+      "email": "Email",
+      "emailDescription": {
+        "one": "You have selected a dataset that requires an email address to receive the download link.",
+        "other": "You have selected one or more datasets that require an email address to receive the download link."
+      },
+      "emailPlaceholder": "your@email.com",
+      "insightGroupsError": "Could not retrieve user groups and purposes for ordering.",
+      "removeAll": "Remove all datasets",
+      "submit": "Order datasets",
+      "submitting": "Ordering datasets...",
+      "authError": "Could not verify your sign-in. Try reloading the page."
+    },
+    "orderErrors": {
+      "default": "Could not complete the order. Please try again.",
+      "badRequest": "The order contains invalid selections. Check your selections and try again.",
+      "unauthorized": "You must be signed in to order restricted datasets. Sign in and try again.",
+      "badGateway": "The download service did not respond as expected. Please try again later.",
+      "network": "Could not reach the service. Check your network connection and try again.",
+      "failedOrder": "Could not order {titles}: {message}",
+      "generic": "The order failed. Try again, or contact us if the problem persists.",
+      "accessDenied": "You do not have access to one or more of these datasets.",
+      "sessionExpired": "Your sign-in has expired. Sign in again and try again."
+    },
+    "removeAllDialog": {
+      "heading": "Are you sure?",
+      "description": "This removes all datasets and selections from the download basket. This cannot be undone.",
+      "confirm": "Yes, remove all"
+    },
+    "summary": {
+      "ready": "Ready for download ({count})",
+      "unavailable": "Not available ({count})",
+      "processing": "Processing ({count})",
+      "projection": "Projection",
+      "formats": "Formats",
+      "unavailableAtProvider": "Not available from the provider",
+      "formatProcessing": "{format} (processing)",
+      "unknownArea": "Unknown area",
+      "unknownProjection": "Unknown projection",
+      "file": "File",
+      "emailNotice": "You will receive an email with a download link when the files are ready. It is safe to close this page in the meantime.",
+      "finish": "Finish and go to the Map catalogue"
+    },
+    "finishDialog": {
+      "heading": "Clear the download page and go to the Map catalogue",
+      "description": "The links to the files on this page will be lost. Download what you need before you continue.",
+      "confirm": "Yes, go to the Map catalogue"
     }
   }
 }

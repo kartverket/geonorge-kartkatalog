@@ -11,7 +11,8 @@ import {
 } from "@/lib/schemas/auth";
 import {
   type DownloadInsightGroups,
-  parseRegisterCodeListLabels,
+  parseRegisterCodeListValues,
+  type RegisterCodeListValue,
 } from "@/lib/schemas/download";
 import {
   type LinkedDistributions,
@@ -409,35 +410,41 @@ export async function getSearchResults({
   return parseSearchResult(body);
 }
 
-async function getRegisterCodeListLabels(name: string): Promise<string[]> {
+async function getRegisterCodeListValues(
+  name: string,
+  lang: Locale,
+): Promise<RegisterCodeListValue[]> {
   "use cache";
   cacheLife("days");
 
-  const url = `${REGISTER_BASE_URL}/api/metadata-kodelister/${encodeURIComponent(name)}`;
+  const url = `${REGISTER_BASE_URL}/api/metadata-kodelister/${encodeURIComponent(name)}${registerLangQuery(lang)}`;
   const body = await fetchJson(
     url,
     { method: "GET", headers: { "Accept-Language": "no" } },
     { notFoundOn404: false },
   );
-  return parseRegisterCodeListLabels(body);
+  return parseRegisterCodeListValues(body);
 }
 
 // Feil caches ikke, slik at en midlertidig feil i registeret ikke gir tomme lister i et døgn
-async function getRegisterCodeListLabelsOrEmpty(
+async function getRegisterCodeListValuesOrEmpty(
   name: string,
-): Promise<string[]> {
+  lang: Locale,
+): Promise<RegisterCodeListValue[]> {
   try {
-    return await getRegisterCodeListLabels(name);
+    return await getRegisterCodeListValues(name, lang);
   } catch (error) {
     console.warn(`Failed to fetch code list ${name}`, error);
     return [];
   }
 }
 
-export async function getDownloadInsightGroups(): Promise<DownloadInsightGroups> {
+export async function getDownloadInsightGroups(
+  lang: Locale = DEFAULT_LOCALE,
+): Promise<DownloadInsightGroups> {
   const [formal, brukergrupper] = await Promise.all([
-    getRegisterCodeListLabelsOrEmpty("formal"),
-    getRegisterCodeListLabelsOrEmpty("brukergrupper"),
+    getRegisterCodeListValuesOrEmpty("formal", lang),
+    getRegisterCodeListValuesOrEmpty("brukergrupper", lang),
   ]);
   return { formal, brukergrupper };
 }

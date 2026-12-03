@@ -1,6 +1,8 @@
 "use client";
 
 import { Heading, List, Paragraph } from "@kv-designsystem/react";
+import { useDictionary } from "@/components/I18nProvider";
+import { format } from "@/lib/i18n/dictionary";
 import { BulkDownloadSelectionForm } from "./BulkDownloadSelectionForm";
 import { DownloadSelectionCard } from "./DownloadSelectionCard";
 import styles from "./DownloadSelectionList.module.css";
@@ -44,6 +46,7 @@ export function DownloadSelectionList({
   onApplyToAll,
   isOrdering = false,
 }: DownloadSelectionListProps) {
+  const t = useDictionary().downloadPage;
   const optionsList = cards.map(
     (card) => optionsByUuid[card.uuid]?.options ?? null,
   );
@@ -58,34 +61,27 @@ export function DownloadSelectionList({
       {selectedDownloadCount > 0 ? (
         <div className={styles.infoSection}>
           <Heading level={2} data-size={"xs"}>
-            Slik bestiller du for å laste ned:
+            {t.instructions.heading}
           </Heading>
           <List.Unordered>
             <List.Item>
-              Velg område, projeksjoner og formater.
-              {showBulkSelection
-                ? " Fellesvalg fylles ut automatisk når datasettet er tilgjengelig for de valgte geografiske områdene, projeksjonene og formatene."
-                : null}
+              {t.instructions.chooseOptions}
+              {showBulkSelection ? ` ${t.instructions.bulkAutoFill}` : null}
             </List.Item>
             {showBulkSelection ? (
-              <List.Item>
-                Dersom et fellesvalg ikke kan benyttes for alle de valgte
-                datasettene, må verdiene angis manuelt. Det vises da et varsel.
-              </List.Item>
+              <List.Item>{t.instructions.bulkManual}</List.Item>
             ) : null}
           </List.Unordered>
         </div>
       ) : null}
       {!hasHydrated || isLoading ? (
-        <Paragraph aria-live="polite">Laster datasett...</Paragraph>
+        <Paragraph aria-live="polite">{t.list.loading}</Paragraph>
       ) : selectedDownloadCount === 0 ? (
-        <Paragraph>Ingen datasett lagt til nedlasting</Paragraph>
+        <Paragraph>{t.list.empty}</Paragraph>
       ) : (
         <>
           {hasLoadError ? (
-            <Paragraph aria-live="polite">
-              Kunne ikke hente alle datasettene lagt til nedlasting.
-            </Paragraph>
+            <Paragraph aria-live="polite">{t.list.loadError}</Paragraph>
           ) : null}
 
           {showBulkSelection ? (
@@ -102,7 +98,7 @@ export function DownloadSelectionList({
             data-size={"sm"}
             className={styles.selectedDatasetsHeading}
           >
-            Dine valgte datasett ({selectedDownloadCount})
+            {format(t.list.selectedHeading, { count: selectedDownloadCount })}
           </Heading>
           <div className={styles.results}>
             {cards.map((card, index) => (
@@ -111,7 +107,6 @@ export function DownloadSelectionList({
                 {...card}
                 options={optionsByUuid[card.uuid]?.options ?? null}
                 isLoadingOptions={optionsByUuid[card.uuid]?.isLoading ?? true}
-                optionsError={optionsByUuid[card.uuid]?.error ?? null}
                 selection={selections[card.uuid] ?? EMPTY_DOWNLOAD_SELECTION}
                 onSelectionChangeAction={onSelectionChange}
                 isOrdering={isOrdering}

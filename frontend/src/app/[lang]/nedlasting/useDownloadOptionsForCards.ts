@@ -18,7 +18,7 @@ function getErrorMessage(body: unknown): string {
     return body.error;
   }
 
-  return "Ukjent feil fra nedlastingstjenesten.";
+  return "Unknown error from the download service";
 }
 
 function buildOptionsUrl(uuid: string): string {
@@ -41,7 +41,7 @@ export function useDownloadOptionsForCards(
     function fetchOptions(uuid: string) {
       setOptionsByUuid((current) => ({
         ...current,
-        [uuid]: { options: null, isLoading: true, error: null },
+        [uuid]: { options: null, isLoading: true },
       }));
 
       fetch(buildOptionsUrl(uuid), {
@@ -56,16 +56,14 @@ export function useDownloadOptionsForCards(
 
           const options = parseDownloadOptions(body);
           if (options.areas.length === 0) {
-            throw new Error(
-              "Ingen tilgjengelige områder for dette datasettet.",
-            );
+            throw new Error("No available areas for this dataset");
           }
 
           settledKeys.current.add(uuid);
           attemptsByKey.current.delete(uuid);
           setOptionsByUuid((current) => ({
             ...current,
-            [uuid]: { options, isLoading: false, error: null },
+            [uuid]: { options, isLoading: false },
           }));
         })
         .catch((cause) => {
@@ -83,18 +81,12 @@ export function useDownloadOptionsForCards(
             return;
           }
 
+          // Den rå feilen logges; brukeren får en generell, oversatt melding
           console.error("Could not fetch download options", cause);
           settledKeys.current.add(uuid);
           setOptionsByUuid((current) => ({
             ...current,
-            [uuid]: {
-              options: null,
-              isLoading: false,
-              error:
-                cause instanceof Error
-                  ? cause.message
-                  : "Ukjent feil fra nedlastingstjenesten.",
-            },
+            [uuid]: { options: null, isLoading: false },
           }));
         });
     }

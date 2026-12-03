@@ -18,7 +18,6 @@ export type DownloadCard = {
 export type DownloadOptionsState = {
   options: DownloadOptions | null;
   isLoading: boolean;
-  error: string | null;
 };
 
 export type DownloadOptionsByUuid = Record<string, DownloadOptionsState>;
