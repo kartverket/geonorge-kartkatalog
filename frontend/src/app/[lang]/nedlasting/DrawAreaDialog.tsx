@@ -51,8 +51,8 @@ export function DrawAreaDialog({
   onCloseAction,
   onConfirmAction,
 }: DrawAreaDialogProps) {
-  const dictionary = useDictionary();
-  const t = dictionary.downloadPage.drawArea;
+  const { downloadPage, common } = useDictionary();
+  const t = downloadPage.drawArea;
   const locale = useLocale();
   const componentRef = useRef<HTMLDivElement>(null);
   const [areaM2, setAreaM2] = useState<number | null>(null);
@@ -163,7 +163,7 @@ export function DrawAreaDialog({
       <Dialog.Block>
         <div className={styles.buttonRow}>
           <Button type="button" variant="secondary" onClick={onCloseAction}>
-            {dictionary.common.cancel}
+            {common.cancel}
           </Button>
           <Button
             type="button"

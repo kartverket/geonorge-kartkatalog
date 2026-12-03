@@ -17,12 +17,11 @@ import type { GroupedProduct } from "./downloadOrderGrouping";
 export function ProductGroup({ product }: { product: GroupedProduct }) {
   const [expanded, setExpanded] = useState(true);
   const detailsId = useId();
-  const dictionary = useDictionary();
-  const t = dictionary.productTypes;
-  const tSummary = dictionary.downloadPage.summary;
+  const { common, productTypes, downloadPage } = useDictionary();
+  const tSummary = downloadPage.summary;
   const typeLabel = product.hierarchyLevel
-    ? t[product.hierarchyLevel]
-    : t.default;
+    ? productTypes[product.hierarchyLevel]
+    : productTypes.default;
 
   return (
     <Card className={styles.card}>
@@ -32,11 +31,7 @@ export function ProductGroup({ product }: { product: GroupedProduct }) {
           data-size="sm"
           aria-expanded={expanded}
           aria-controls={detailsId}
-          aria-label={
-            expanded
-              ? dictionary.common.hideDetails
-              : dictionary.common.showDetails
-          }
+          aria-label={expanded ? common.hideDetails : common.showDetails}
           onClick={() => setExpanded((isExpanded) => !isExpanded)}
         >
           {expanded ? (

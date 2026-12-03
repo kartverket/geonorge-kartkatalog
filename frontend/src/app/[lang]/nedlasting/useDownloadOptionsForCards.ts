@@ -18,7 +18,7 @@ function getErrorMessage(body: unknown): string {
     return body.error;
   }
 
-  return "Unknown error from the download service";
+  return "Ukjent feil fra nedlastingstjenesten.";
 }
 
 function buildOptionsUrl(uuid: string): string {
@@ -56,7 +56,9 @@ export function useDownloadOptionsForCards(
 
           const options = parseDownloadOptions(body);
           if (options.areas.length === 0) {
-            throw new Error("No available areas for this dataset");
+            throw new Error(
+              "Ingen tilgjengelige områder for dette datasettet.",
+            );
           }
 
           settledKeys.current.add(uuid);

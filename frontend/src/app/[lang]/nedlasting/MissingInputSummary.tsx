@@ -17,9 +17,9 @@ export function MissingInputSummary({
   }[];
   className?: string;
 }) {
-  const dictionary = useDictionary();
-  const t = dictionary.downloadPage.missingInput;
-  const and = ` ${dictionary.common.and} `;
+  const { common, downloadPage } = useDictionary();
+  const t = downloadPage.missingInput;
+  const and = ` ${common.and} `;
   // ds-error-summary fokuserer seg selv når den vises, noe som får nettleseren
   // til å scrolle den inn i synsfeltet. Vi nuller ut det hoppet her, siden
   // komponenten ikke har noen måte å skru av selve autofokuseringen på.

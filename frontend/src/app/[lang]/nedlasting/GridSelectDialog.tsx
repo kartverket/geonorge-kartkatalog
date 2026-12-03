@@ -55,8 +55,7 @@ export function GridSelectDialog({
   onCloseAction,
   onConfirmAction,
 }: GridSelectDialogProps) {
-  const dictionary = useDictionary();
-  const t = dictionary.downloadPage;
+  const { downloadPage, common } = useDictionary();
   const componentRef = useRef<HTMLDivElement>(null);
   // Valgene i kartet lagres først når brukeren trykker bekreft-knappen
   const [draftCodes, setDraftCodes] = useState(selectedCodes);
@@ -111,9 +110,9 @@ export function GridSelectDialog({
     <Dialog open onClose={onCloseAction} className={styles.dialog}>
       <Dialog.Block className={styles.titleBlock}>
         <Heading level={2} data-size="xs">
-          {t.gridSelect.heading}
+          {downloadPage.gridSelect.heading}
         </Heading>
-        <Paragraph>{t.gridSelect.description}</Paragraph>
+        <Paragraph>{downloadPage.gridSelect.description}</Paragraph>s
       </Dialog.Block>
       <Dialog.Block className={styles.mapBlock}>
         <div className={styles.mapContainer} ref={componentRef}>
@@ -128,8 +127,8 @@ export function GridSelectDialog({
         <Paragraph data-size="sm">
           {format(
             draftCodes.length === 1
-              ? t.areaBlock.cellsSelected.one
-              : t.areaBlock.cellsSelected.other,
+              ? downloadPage.areaBlock.cellsSelected.one
+              : downloadPage.areaBlock.cellsSelected.other,
             { count: draftCodes.length },
           )}
         </Paragraph>
@@ -137,14 +136,14 @@ export function GridSelectDialog({
       <Dialog.Block>
         <div className={styles.buttonRow}>
           <Button type="button" variant="secondary" onClick={onCloseAction}>
-            {dictionary.common.cancel}
+            {common.cancel}
           </Button>
           <Button
             type="button"
             variant="primary"
             onClick={() => onConfirmAction(draftCodes)}
           >
-            {t.gridSelect.confirm}
+            {downloadPage.gridSelect.confirm}
           </Button>
         </div>
       </Dialog.Block>

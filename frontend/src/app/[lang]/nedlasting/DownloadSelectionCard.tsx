@@ -47,12 +47,13 @@ export function DownloadSelectionCard({
   isOrdering = false,
   defaultExpanded = false,
 }: DownloadSelectionCardProps) {
-  const dictionary = useDictionary();
-  const t = dictionary.productTypes;
+  const { productTypes, common, downloadPage } = useDictionary();
   const [expanded, setExpanded] = useState(defaultExpanded);
   const locale = useLocale();
 
-  const typeLabel = hierarchyLevel ? t[hierarchyLevel] : t.default;
+  const typeLabel = hierarchyLevel
+    ? productTypes[hierarchyLevel]
+    : productTypes.default;
 
   const detailsId = useId();
 
@@ -65,11 +66,7 @@ export function DownloadSelectionCard({
             data-size="sm"
             aria-expanded={expanded}
             aria-controls={detailsId}
-            aria-label={
-              expanded
-                ? dictionary.common.hideDetails
-                : dictionary.common.showDetails
-            }
+            aria-label={expanded ? common.hideDetails : common.showDetails}
             onClick={() => setExpanded((isExpanded) => !isExpanded)}
           >
             {expanded ? (
@@ -116,7 +113,7 @@ export function DownloadSelectionCard({
               }
             >
               <ExternalLinkIcon aria-hidden={"true"} />
-              <span>{dictionary.downloadPage.list.productPage}</span>
+              <span>{downloadPage.list.productPage}</span>
             </a>
           </Button>
           <AddToDownloadsButton

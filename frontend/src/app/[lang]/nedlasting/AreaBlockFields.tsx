@@ -44,8 +44,8 @@ export function AreaBlockFields({
   onChangeFormatsAction,
   onRemoveAction,
 }: AreaBlockFieldsProps) {
-  const dictionary = useDictionary();
-  const t = dictionary.downloadPage.areaBlock;
+  const { common, downloadPage } = useDictionary();
+  const t = downloadPage.areaBlock;
   const [isDrawingArea, setIsDrawingArea] = useState(false);
   const [isSelectingGrid, setIsSelectingGrid] = useState(false);
 
@@ -101,7 +101,7 @@ export function AreaBlockFields({
                 data-size="sm"
                 onClick={() => onChangePolygonAction(null)}
               >
-                {dictionary.common.remove}
+                {common.remove}
               </Button>
             </div>
           ) : onChangeGridCells ? (
