@@ -62,7 +62,7 @@ export function SearchPagination({
       <Pagination.List>
         <Pagination.Item>
           {hasPrev ? (
-            <Pagination.Button asChild>
+            <Pagination.Button asChild aria-label={t.previousPage}>
               {pageLink(currentPage - 1)}
             </Pagination.Button>
           ) : (
@@ -87,7 +87,7 @@ export function SearchPagination({
 
         <Pagination.Item>
           {hasNext ? (
-            <Pagination.Button asChild>
+            <Pagination.Button asChild aria-label={t.nextPage}>
               {pageLink(currentPage + 1)}
             </Pagination.Button>
           ) : (

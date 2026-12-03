@@ -19,6 +19,8 @@
     "showResultsSingular": "Vis {total} treff",
     "showResultsPlural": "Vis {total} treff",
     "page": "Side {page}",
+    "previousPage": "Forrige side",
+    "nextPage": "Neste side",
     "toTop": "Til toppen"
   },
   "viewToggle": {
