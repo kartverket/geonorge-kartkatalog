@@ -100,18 +100,17 @@ export function selectAreaBlockGridCells(
   return updateBlock(selection, blockIndex, (block) => {
     // Beholder projeksjoner og formater som fortsatt støttes av alle valgte
     // ruter, så brukeren slipper å velge på nytt når flere ruter legges til
-    const nextBlock: DownloadAreaBlock = { ...EMPTY_AREA_BLOCK, gridCellCodes };
-    const projectionCodes = resolveAreaBlockAvailability(options, nextBlock)
-      .projectionOptions.map((projection) => projection.code)
+    const gridCells = options
+      ? getMatchingGridCells(options, gridCellCodes)
+      : [];
+    const projectionCodes = resolveProjectionOptions(gridCells)
+      .map((projection) => projection.code)
       .filter((code) => block.projectionCodes.includes(code));
-    const formatNames = resolveAreaBlockAvailability(options, {
-      ...nextBlock,
-      projectionCodes,
-    })
-      .formatOptions.map((format) => format.name)
+    const formatNames = resolveFormatOptions(gridCells, projectionCodes)
+      .map((format) => format.name)
       .filter((name) => block.formatNames.includes(name));
 
-    return { ...nextBlock, projectionCodes, formatNames };
+    return { ...EMPTY_AREA_BLOCK, gridCellCodes, projectionCodes, formatNames };
   });
 }
 
