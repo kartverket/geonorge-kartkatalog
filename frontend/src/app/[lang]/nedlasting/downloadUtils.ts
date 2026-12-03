@@ -439,58 +439,42 @@ export function filterAreaBlockForProduct(
     if (!options.supportsPolygonSelection) return { ...EMPTY_AREA_BLOCK };
 
     const referenceArea = resolvePolygonReferenceArea(options.areas);
-    const referenceAreas = referenceArea ? [referenceArea] : [];
-
-    const projectionOptions = resolveProjectionOptions(referenceAreas);
-    const projectionCodeSet = new Set(bulkBlock.projectionCodes);
-    const projectionCodes = projectionOptions
-      .filter((projection) => projectionCodeSet.has(projection.code))
-      .map((projection) => projection.code);
-
-    const formatOptions = resolveFormatOptions(referenceAreas, projectionCodes);
-    const formatNameSet = new Set(
-      bulkBlock.formatNames.map((name) => name.trim()),
-    );
-    const formatNames = formatOptions
-      .filter((format) => formatNameSet.has(formatKey(format)))
-      .map((format) => format.name);
-
     return {
-      areaCode: null,
+      ...EMPTY_AREA_BLOCK,
       polygon: bulkBlock.polygon,
-      gridCellCodes: [],
-      projectionCodes,
-      formatNames,
+      ...pickSupportedChoices(referenceArea ? [referenceArea] : [], bulkBlock),
     };
   }
-
-  if (!bulkBlock.areaCode) return { ...EMPTY_AREA_BLOCK };
 
   const matchingArea = getMatchingArea(options, bulkBlock.areaCode);
   if (!matchingArea) return { ...EMPTY_AREA_BLOCK };
 
-  const matchingAreas = [matchingArea];
-  const projectionOptions = resolveProjectionOptions(matchingAreas);
+  return {
+    ...EMPTY_AREA_BLOCK,
+    areaCode: matchingArea.area.code,
+    ...pickSupportedChoices([matchingArea], bulkBlock),
+  };
+}
+
+// Plukker ut projeksjonene og formatene fra fellesvalget som datasettet støtter i
+// områdene. Formatnavn sammenlignes uten mellomrom, men datasettets eget navn beholdes.
+function pickSupportedChoices(
+  areas: DownloadAreaOption[],
+  bulkBlock: DownloadAreaBlock,
+): Pick<DownloadAreaBlock, "projectionCodes" | "formatNames"> {
   const projectionCodeSet = new Set(bulkBlock.projectionCodes);
-  const projectionCodes = projectionOptions
+  const projectionCodes = resolveProjectionOptions(areas)
     .filter((projection) => projectionCodeSet.has(projection.code))
     .map((projection) => projection.code);
 
-  const formatOptions = resolveFormatOptions(matchingAreas, projectionCodes);
   const formatNameSet = new Set(
     bulkBlock.formatNames.map((name) => name.trim()),
   );
-  const formatNames = formatOptions
+  const formatNames = resolveFormatOptions(areas, projectionCodes)
     .filter((format) => formatNameSet.has(formatKey(format)))
     .map((format) => format.name);
 
-  return {
-    areaCode: matchingArea.area.code,
-    polygon: null,
-    gridCellCodes: [],
-    projectionCodes,
-    formatNames,
-  };
+  return { projectionCodes, formatNames };
 }
 
 export function appendBulkAreaBlocks(
