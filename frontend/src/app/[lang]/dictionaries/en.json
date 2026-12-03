@@ -20,8 +20,8 @@
     "title": "Map catalogue",
     "description": "Map catalogue | Geonorge"
   },
-  "searchHero": {
-    "heading": "Find data",
+  "search": {
+    "findData": "Find data",
     "label": "Search the Map catalogue",
     "placeholder": "Protected sites, FKB-Building...",
     "suggestions": "Search suggestions"
@@ -281,6 +281,59 @@
       "heading": "Dataset not found",
       "description": "There is no metadata for this ID."
     }
+  },
+  "header": {
+    "map": "Map",
+    "downloads": "Downloads",
+    "menu": "Menu",
+    "mainMenu": "Main menu",
+    "profile": "Profile",
+    "myPage": "My account",
+    "logout": "Sign out",
+    "login": "Sign in",
+    "loginWithGeoId": "Sign in with GeoID",
+    "loginWithAnsattporten": "Sign in with Ansattporten",
+    "switchLanguage": "Bytt til norsk",
+    "switchLanguageShort": "NO",
+    "sections": {
+      "mapData": "Map data",
+      "news": "News",
+      "geodataWork": "Geospatial work",
+      "tools": "Tools"
+    },
+    "headerLinks": {
+      "mapCatalogue": "Map catalogue",
+      "accessAndPasswords": "Access and passwords",
+      "datasetsInGeonorge": "Datasets in Geonorge",
+      "latestNews": "News",
+      "alerts": "Service notifications",
+      "aboutGeonorge": "About Geonorge",
+      "standardisation": "Standardisation",
+      "guides": "Guides",
+      "geographicInfrastructure": "Geographic infrastructure",
+      "publicMapBase": "The public map base (DOK)",
+      "administrativeInformation": "Administrative information",
+      "inspire": "Inspire",
+      "registers": "Registers",
+      "productSpecificationTools": "Tools and guides for product specifications",
+      "apis": "APIs and interfaces",
+      "otherResources": "Other resources",
+      "myPage": "My account"
+    }
+  },
+  "footer": {
+    "logoAlt": "Geonorge logo white",
+    "serviceFrom": "A service from",
+    "inCollaborationWith": "In collaboration with",
+    "footerMenu": "Footer menu",
+    "aboutSite": "About the website",
+    "contact": "Contact",
+    "aboutGeonorge": "About Geonorge",
+    "accessibilityStatement": "Accessibility statement",
+    "privacyAndCookies": "Privacy and use of cookies",
+    "phone": "Phone: ",
+    "email": "Email: ",
+    "orgNumber": "Org. no.: "
   },
   "downloadPage": {
     "breadcrumb": "File download",

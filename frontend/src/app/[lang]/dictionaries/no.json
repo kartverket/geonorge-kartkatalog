@@ -20,8 +20,8 @@
     "title": "Kartkatalogen",
     "description": "Kartkatalogen | Geonorge"
   },
-  "searchHero": {
-    "heading": "Finn data",
+  "search": {
+    "findData": "Finn data",
     "label": "Søk i Kartkatalogen",
     "placeholder": "Naturvernområder, FKB-Bygning...",
     "suggestions": "Søkeforslag"
@@ -281,6 +281,59 @@
       "heading": "Datasettet ble ikke funnet",
       "description": "Det finnes ingen metadata for denne IDen."
     }
+  },
+  "header": {
+    "map": "Kart",
+    "downloads": "Nedlasting",
+    "menu": "Meny",
+    "mainMenu": "Hovedmeny",
+    "profile": "Profil",
+    "myPage": "Min side",
+    "logout": "Logg ut",
+    "login": "Logg inn",
+    "loginWithGeoId": "Logg inn med GeoID",
+    "loginWithAnsattporten": "Logg inn med Ansattporten",
+    "switchLanguage": "Switch to English",
+    "switchLanguageShort": "EN",
+    "sections": {
+      "mapData": "Kartdata",
+      "news": "Aktuelt",
+      "geodataWork": "Geodataarbeid",
+      "tools": "Verktøy"
+    },
+    "headerLinks": {
+      "mapCatalogue": "Kartkatalogen",
+      "accessAndPasswords": "Tilgang og passord",
+      "datasetsInGeonorge": "Datasett i Geonorge",
+      "latestNews": "Nyheter",
+      "alerts": "Varsler og driftsmeldinger",
+      "aboutGeonorge": "Om Geonorge",
+      "standardisation": "Standardisering",
+      "guides": "Veiledere",
+      "geographicInfrastructure": "Geografisk infrastruktur",
+      "publicMapBase": "Det offentlige kartgrunnlaget",
+      "administrativeInformation": "Forvaltningsinformasjon",
+      "inspire": "Inspire",
+      "registers": "Registrene",
+      "productSpecificationTools": "Verktøy og veiledere for produktspesifikasjoner",
+      "apis": "API-er og grensesnitt",
+      "otherResources": "Andre ressurser",
+      "myPage": "Min side"
+    }
+  },
+  "footer": {
+    "logoAlt": "Geonorge logo hvit",
+    "serviceFrom": "En tjeneste fra",
+    "inCollaborationWith": "I samarbeid med",
+    "footerMenu": "Footermeny",
+    "aboutSite": "Om nettstedet",
+    "contact": "Kontakt",
+    "aboutGeonorge": "Om Geonorge",
+    "accessibilityStatement": "Tilgjengelighetserklæring",
+    "privacyAndCookies": "Personvern og bruk av cookies",
+    "phone": "Telefon: ",
+    "email": "E-post: ",
+    "orgNumber": "Org. nr.: "
   },
   "downloadPage": {
     "breadcrumb": "Filnedlasting",

@@ -2,6 +2,7 @@
 
 import { Avatar, Button, Divider, Dropdown } from "@kv-designsystem/react";
 import { LeaveIcon } from "@navikt/aksel-icons";
+import { useDictionary } from "@/components/I18nProvider";
 import { bffPath } from "@/lib/basePath";
 import { LOCATIONS, trackClick } from "@/posthog/posthog";
 
@@ -14,6 +15,7 @@ export function ProfileDropdown({
   className?: string;
   posthogClick: () => void;
 }) {
+  const t = useDictionary().header;
   return (
     <>
       <Button
@@ -26,7 +28,7 @@ export function ProfileDropdown({
         {userName}
       </Button>
       <Dropdown id="profile-dropdown">
-        <Dropdown.Heading>Profil</Dropdown.Heading>
+        <Dropdown.Heading>{t.profile}</Dropdown.Heading>
         <Dropdown.List>
           <Dropdown.Item>
             <Dropdown.Button
@@ -49,7 +51,7 @@ export function ProfileDropdown({
                 onClick={() => trackClick("logout", LOCATIONS.HeaderDropdown)}
               >
                 <LeaveIcon aria-hidden />
-                Logg ut
+                {t.logout}
               </Dropdown.Button>
             </form>
           </Dropdown.Item>
