@@ -372,6 +372,10 @@
     "areaBlock": {
       "removeArea": "Remove area",
       "area": "Geographical area",
+      "landsdekkende": "nationwide",
+      "fylke": "county",
+      "kommune": "municipality",
+      "celle": "cell",
       "projection": "Projection",
       "format": "Format",
       "customArea": "Custom area drawn on map",

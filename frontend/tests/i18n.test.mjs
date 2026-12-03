@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { getAreaSuggestionOptions } from "../src/app/[lang]/nedlasting/downloadUtils.ts";
 import { format } from "../src/lib/i18n/dictionary.ts";
 import { isLocale, localizedPath, withLocale } from "../src/lib/i18n/index.ts";
 

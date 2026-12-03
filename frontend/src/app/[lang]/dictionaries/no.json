@@ -372,6 +372,10 @@
     "areaBlock": {
       "removeArea": "Fjern område",
       "area": "Geografisk område",
+      "landsdekkende": "landsdekkende",
+      "fylke": "fylke",
+      "kommune": "kommune",
+      "celle": "celle",
       "projection": "Projeksjon",
       "format": "Format",
       "customArea": "Egendefinert område tegnet på kart",

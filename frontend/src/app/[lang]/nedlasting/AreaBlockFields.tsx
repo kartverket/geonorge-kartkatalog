@@ -11,6 +11,7 @@ import type {
   DownloadAreaBlock,
   DownloadAreaBlockAvailability,
 } from "./downloadUtils";
+import { getAreaSuggestionOptions } from "./downloadUtils";
 import { GridSelectDialog } from "./GridSelectDialog";
 import { isSupportedGridLayer } from "./gridLayers";
 import { MultiSuggestion } from "./MultiSuggestion";
@@ -46,6 +47,12 @@ export function AreaBlockFields({
 }: AreaBlockFieldsProps) {
   const { common, downloadPage } = useDictionary();
   const t = downloadPage.areaBlock;
+  const areaTypeLabels: Record<string, string> = {
+    landsdekkende: t.landsdekkende,
+    fylke: t.fylke,
+    kommune: t.kommune,
+    celle: t.celle,
+  };
   const [isDrawingArea, setIsDrawingArea] = useState(false);
   const [isSelectingGrid, setIsSelectingGrid] = useState(false);
 
@@ -132,12 +139,7 @@ export function AreaBlockFields({
             <SingleSuggestion
               selectedValue={block.areaCode}
               onChangeAction={onChangeAreaAction}
-              options={areaOptions.map((option) => ({
-                label: option.area.type
-                  ? `${option.area.name} (${option.area.type})`
-                  : option.area.name,
-                value: option.area.code,
-              }))}
+              options={getAreaSuggestionOptions(areaOptions, areaTypeLabels)}
               placeholder={t.areaPlaceholder}
               isOrdering={isOrdering}
             />
