@@ -56,24 +56,28 @@ function isEmptyAreaBlock(block: DownloadAreaBlock): boolean {
   return !block.areaCode && !block.polygon && block.gridCellCodes.length === 0;
 }
 
+// Bytter ut blokken på blockIndex og lar resten stå
+function updateBlock(
+  selection: DownloadSelection,
+  blockIndex: number,
+  update: (block: DownloadAreaBlock) => DownloadAreaBlock,
+): DownloadSelection {
+  return {
+    areaBlocks: selection.areaBlocks.map((block, index) =>
+      index === blockIndex ? update(block) : block,
+    ),
+  };
+}
+
 export function selectAreaBlockArea(
   selection: DownloadSelection,
   blockIndex: number,
   areaCode: string | null,
 ): DownloadSelection {
-  return {
-    areaBlocks: selection.areaBlocks.map((block, index) =>
-      index === blockIndex
-        ? {
-            areaCode,
-            polygon: null,
-            gridCellCodes: [],
-            projectionCodes: [],
-            formatNames: [],
-          }
-        : block,
-    ),
-  };
+  return updateBlock(selection, blockIndex, () => ({
+    ...EMPTY_AREA_BLOCK,
+    areaCode,
+  }));
 }
 
 export function selectAreaBlockPolygon(
@@ -81,19 +85,10 @@ export function selectAreaBlockPolygon(
   blockIndex: number,
   polygon: string | null,
 ): DownloadSelection {
-  return {
-    areaBlocks: selection.areaBlocks.map((block, index) =>
-      index === blockIndex
-        ? {
-            areaCode: null,
-            polygon,
-            gridCellCodes: [],
-            projectionCodes: [],
-            formatNames: [],
-          }
-        : block,
-    ),
-  };
+  return updateBlock(selection, blockIndex, () => ({
+    ...EMPTY_AREA_BLOCK,
+    polygon,
+  }));
 }
 
 export function selectAreaBlockGridCells(
@@ -102,32 +97,22 @@ export function selectAreaBlockGridCells(
   gridCellCodes: string[],
   options: DownloadOptions | null,
 ): DownloadSelection {
-  return {
-    areaBlocks: selection.areaBlocks.map((block, index) => {
-      if (index !== blockIndex) return block;
+  return updateBlock(selection, blockIndex, (block) => {
+    // Beholder projeksjoner og formater som fortsatt støttes av alle valgte
+    // ruter, så brukeren slipper å velge på nytt når flere ruter legges til
+    const nextBlock: DownloadAreaBlock = { ...EMPTY_AREA_BLOCK, gridCellCodes };
+    const projectionCodes = resolveAreaBlockAvailability(options, nextBlock)
+      .projectionOptions.map((projection) => projection.code)
+      .filter((code) => block.projectionCodes.includes(code));
+    const formatNames = resolveAreaBlockAvailability(options, {
+      ...nextBlock,
+      projectionCodes,
+    })
+      .formatOptions.map((format) => format.name)
+      .filter((name) => block.formatNames.includes(name));
 
-      // Beholder projeksjoner og formater som fortsatt støttes av alle valgte
-      // ruter, så brukeren slipper å velge på nytt når flere ruter legges til
-      const nextBlock: DownloadAreaBlock = {
-        areaCode: null,
-        polygon: null,
-        gridCellCodes,
-        projectionCodes: [],
-        formatNames: [],
-      };
-      const projectionCodes = resolveAreaBlockAvailability(options, nextBlock)
-        .projectionOptions.map((projection) => projection.code)
-        .filter((code) => block.projectionCodes.includes(code));
-      const formatNames = resolveAreaBlockAvailability(options, {
-        ...nextBlock,
-        projectionCodes,
-      })
-        .formatOptions.map((format) => format.name)
-        .filter((name) => block.formatNames.includes(name));
-
-      return { ...nextBlock, projectionCodes, formatNames };
-    }),
-  };
+    return { ...nextBlock, projectionCodes, formatNames };
+  });
 }
 
 export function selectAreaBlockProjections(
@@ -135,13 +120,11 @@ export function selectAreaBlockProjections(
   blockIndex: number,
   projectionCodes: string[],
 ): DownloadSelection {
-  return {
-    areaBlocks: selection.areaBlocks.map((block, index) =>
-      index === blockIndex
-        ? { ...block, projectionCodes, formatNames: [] }
-        : block,
-    ),
-  };
+  return updateBlock(selection, blockIndex, (block) => ({
+    ...block,
+    projectionCodes,
+    formatNames: [],
+  }));
 }
 
 export function selectAreaBlockFormats(
@@ -149,11 +132,10 @@ export function selectAreaBlockFormats(
   blockIndex: number,
   formatNames: string[],
 ): DownloadSelection {
-  return {
-    areaBlocks: selection.areaBlocks.map((block, index) =>
-      index === blockIndex ? { ...block, formatNames } : block,
-    ),
-  };
+  return updateBlock(selection, blockIndex, (block) => ({
+    ...block,
+    formatNames,
+  }));
 }
 
 export function addAreaBlock(selection: DownloadSelection): DownloadSelection {
