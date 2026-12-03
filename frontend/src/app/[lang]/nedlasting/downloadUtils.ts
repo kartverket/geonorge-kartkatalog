@@ -6,6 +6,10 @@ import type {
   DownloadOrderProjectionInput,
 } from "@/lib/schemas/download";
 
+export type DownloadAreaOption = DownloadOptions["areas"][number];
+type DownloadProjectionOption = DownloadAreaOption["projections"][number];
+type DownloadFormat = DownloadProjectionOption["formats"][number];
+
 export type DownloadCard = {
   uuid: string;
   title: string;
@@ -46,6 +50,11 @@ const EMPTY_AREA_BLOCK: DownloadAreaBlock = {
 export const EMPTY_DOWNLOAD_SELECTION: DownloadSelection = {
   areaBlocks: [EMPTY_AREA_BLOCK],
 };
+
+// Uten område, tegnet polygon eller valgte ruter
+function isEmptyAreaBlock(block: DownloadAreaBlock): boolean {
+  return !block.areaCode && !block.polygon && block.gridCellCodes.length === 0;
+}
 
 export function selectAreaBlockArea(
   selection: DownloadSelection,
@@ -175,10 +184,7 @@ export function canAddAreaBlock(
         .map((option) => option.area.code),
     ),
   );
-  const emptyBlockCount = selection.areaBlocks.filter(
-    (block) =>
-      !block.areaCode && !block.polygon && block.gridCellCodes.length === 0,
-  ).length;
+  const emptyBlockCount = selection.areaBlocks.filter(isEmptyAreaBlock).length;
   return unusedAreaCodes.size > emptyBlockCount;
 }
 
@@ -198,7 +204,7 @@ function getMissingAreaBlockFields(
 ): MissingDownloadSelectionField[] {
   const missingFields: MissingDownloadSelectionField[] = [];
 
-  if (!block.areaCode && !block.polygon && block.gridCellCodes.length === 0) {
+  if (isEmptyAreaBlock(block)) {
     missingFields.push("area");
   }
   if (block.projectionCodes.length === 0) missingFields.push("projection");
@@ -542,10 +548,6 @@ export function appendBulkAreaBlocks(
 
   return merged.length > 0 ? merged : [{ ...EMPTY_AREA_BLOCK }];
 }
-
-export type DownloadAreaOption = DownloadOptions["areas"][number];
-type DownloadProjectionOption = DownloadAreaOption["projections"][number];
-type DownloadFormat = DownloadProjectionOption["formats"][number];
 
 function toDownloadOrderArea(
   option: DownloadAreaOption,
