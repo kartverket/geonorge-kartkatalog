@@ -31,31 +31,6 @@ data class RegisterCodeListItem(
 }
 
 @Serializable
-data class RegisterOrganizationsResponse(
-    @SerialName("containeditems")
-    val containedItems: List<RegisterOrganizationItem> = emptyList(),
-)
-
-@Serializable
-data class RegisterOrganizationItem(
-    val label: String,
-    @SerialName("ShortName")
-    val shortName: String? = null,
-)
-
-@Serializable
-data class RegisterSubRegisterResponse(
-    @SerialName("containeditems")
-    val containedItems: List<RegisterSubRegisterItem> = emptyList(),
-)
-
-@Serializable
-data class RegisterSubRegisterItem(
-    val label: String,
-    val id: String? = null,
-)
-
-@Serializable
 data class RegisterTegnereglerItem(
     val id: String? = null,
     val label: String? = null,

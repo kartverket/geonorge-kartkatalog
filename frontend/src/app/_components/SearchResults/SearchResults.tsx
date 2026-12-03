@@ -32,7 +32,6 @@ type SearchResultsProps = {
   pageSize: number;
   currentPage: number;
   totalCount: number;
-  searchText: string;
   orderby: string;
   facets: SearchResult["facets"];
 };

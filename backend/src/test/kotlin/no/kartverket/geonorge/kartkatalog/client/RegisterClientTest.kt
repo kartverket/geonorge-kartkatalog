@@ -83,30 +83,6 @@ class RegisterClientTest {
         }
 
     @Test
-    fun `getSubRegister hits correct path and parses response`() =
-        runBlocking {
-            mockResponse("""{"containeditems": [{"label": "Grunnleggende", "id": "1"}]}""")
-            val response = client.getSubRegister("metadata-kodelister/kartverket/norge-digitalt-tjenesteerklaering")
-            assertEquals(
-                "/api/subregister/metadata-kodelister/kartverket/norge-digitalt-tjenesteerklaering",
-                capturedPath,
-            )
-            assertEquals(1, response.containedItems.size)
-            assertEquals("Grunnleggende", response.containedItems.first().label)
-        }
-
-    @Test
-    fun `getOrganizations hits correct path and parses response`() =
-        runBlocking {
-            mockResponse("""{"containeditems": [{"label": "Kartverket", "ShortName": "KV"}]}""")
-            val response = client.getOrganizations()
-            assertEquals("/api/register/organisasjoner", capturedPath)
-            assertEquals(1, response.containedItems.size)
-            assertEquals("Kartverket", response.containedItems.first().label)
-            assertEquals("KV", response.containedItems.first().shortName)
-        }
-
-    @Test
     fun `throws RegisterException on non-success status`() =
         runBlocking {
             mockResponse(content = "", status = HttpStatusCode.InternalServerError)

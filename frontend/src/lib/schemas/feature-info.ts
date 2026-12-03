@@ -47,10 +47,6 @@ export const FeatureInfoResultSchema = z.object({
   }),
 });
 
-export type FeatureInfoText = z.infer<typeof FeatureInfoTextSchema>;
-export type DatasetCoverageFeatureInfo = z.infer<
-  typeof DatasetCoverageFeatureInfoSchema
->;
 export type FeatureInfoResult = z.infer<typeof FeatureInfoResultSchema>;
 export type FeatureInfoResults = (FeatureInfoResult | null)[];
 
