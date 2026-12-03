@@ -5,12 +5,12 @@ import { PlusIcon } from "@navikt/aksel-icons";
 import type { DownloadOptions } from "@/lib/schemas/download";
 import { AreaBlockFields } from "./AreaBlockFields";
 import styles from "./DownloadOptionsForm.module.css";
+import { resolveAreaBlockAvailability } from "./downloadAvailability";
 import {
   addAreaBlock,
   canAddAreaBlock,
   type DownloadSelection,
   removeAreaBlock,
-  resolveAreaBlockAvailability,
   setBlockArea,
   setBlockFormats,
   setBlockGridCells,
