@@ -91,11 +91,7 @@ export function DownloadOptionsForm({
             }
             onChangeProjectionsAction={(projectionCodes) =>
               onSelectionChangeAction(
-                setBlockProjections(
-                  selection,
-                  blockIndex,
-                  projectionCodes,
-                ),
+                setBlockProjections(selection, blockIndex, projectionCodes),
               )
             }
             onChangeFormatsAction={(formatNames) =>

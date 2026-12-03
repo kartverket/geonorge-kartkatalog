@@ -101,11 +101,7 @@ export function BulkDownloadSelectionForm({
                   }
                   onChangeFormatsAction={(formatNames) =>
                     updateSelection(
-                      setBlockFormats(
-                        selection,
-                        blockIndex,
-                        formatNames,
-                      ),
+                      setBlockFormats(selection, blockIndex, formatNames),
                     )
                   }
                   onRemoveAction={() =>
