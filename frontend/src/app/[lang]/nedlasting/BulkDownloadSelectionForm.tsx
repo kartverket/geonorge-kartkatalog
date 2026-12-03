@@ -15,10 +15,10 @@ import {
   getDownloadSelectionGapCounts,
   removeAreaBlock,
   resolveUnionDownloadAvailability,
-  selectAreaBlockArea,
-  selectAreaBlockFormats,
-  selectAreaBlockPolygon,
-  selectAreaBlockProjections,
+  setBlockArea,
+  setBlockFormats,
+  setBlockPolygon,
+  setBlockProjections,
 } from "./downloadUtils";
 
 const EMPTY_BULK_SELECTION: DownloadSelection = {
@@ -87,12 +87,12 @@ export function BulkDownloadSelectionForm({
                   canRemove={selection.areaBlocks.length > 1}
                   onChangeAreaAction={(areaCode) =>
                     updateSelection(
-                      selectAreaBlockArea(selection, blockIndex, areaCode),
+                      setBlockArea(selection, blockIndex, areaCode),
                     )
                   }
                   onChangeProjectionsAction={(projectionCodes) =>
                     updateSelection(
-                      selectAreaBlockProjections(
+                      setBlockProjections(
                         selection,
                         blockIndex,
                         projectionCodes,
@@ -101,7 +101,7 @@ export function BulkDownloadSelectionForm({
                   }
                   onChangeFormatsAction={(formatNames) =>
                     updateSelection(
-                      selectAreaBlockFormats(
+                      setBlockFormats(
                         selection,
                         blockIndex,
                         formatNames,
@@ -113,7 +113,7 @@ export function BulkDownloadSelectionForm({
                   }
                   onChangePolygonAction={(polygon) =>
                     updateSelection(
-                      selectAreaBlockPolygon(selection, blockIndex, polygon),
+                      setBlockPolygon(selection, blockIndex, polygon),
                     )
                   }
                 />

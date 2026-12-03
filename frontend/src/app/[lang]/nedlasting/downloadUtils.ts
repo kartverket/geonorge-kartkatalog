@@ -69,7 +69,7 @@ function updateBlock(
   };
 }
 
-export function selectAreaBlockArea(
+export function setBlockArea(
   selection: DownloadSelection,
   blockIndex: number,
   areaCode: string | null,
@@ -80,7 +80,7 @@ export function selectAreaBlockArea(
   }));
 }
 
-export function selectAreaBlockPolygon(
+export function setBlockPolygon(
   selection: DownloadSelection,
   blockIndex: number,
   polygon: string | null,
@@ -91,7 +91,7 @@ export function selectAreaBlockPolygon(
   }));
 }
 
-export function selectAreaBlockGridCells(
+export function setBlockGridCells(
   selection: DownloadSelection,
   blockIndex: number,
   gridCellCodes: string[],
@@ -114,7 +114,7 @@ export function selectAreaBlockGridCells(
   });
 }
 
-export function selectAreaBlockProjections(
+export function setBlockProjections(
   selection: DownloadSelection,
   blockIndex: number,
   projectionCodes: string[],
@@ -126,7 +126,7 @@ export function selectAreaBlockProjections(
   }));
 }
 
-export function selectAreaBlockFormats(
+export function setBlockFormats(
   selection: DownloadSelection,
   blockIndex: number,
   formatNames: string[],
