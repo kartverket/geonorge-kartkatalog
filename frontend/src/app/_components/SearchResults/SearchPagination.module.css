@@ -1,0 +1,4 @@
+/* globals.css gir alle lenker color: inherit utenfor lag, og det slår designsystemets knappefarge. */
+.pageLink {
+  color: var(--dsc-button-color);
+}
