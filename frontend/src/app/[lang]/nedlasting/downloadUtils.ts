@@ -507,7 +507,8 @@ export function appendBulkAreaBlocks(
         new Set([...matchingBlock.formatNames, ...newBlock.formatNames]),
       );
     } else {
-      merged.push(newBlock);
+      // Kopi, så vi aldri endrer blokkene vi fikk inn når flere har samme område
+      merged.push({ ...newBlock });
     }
   }
 
