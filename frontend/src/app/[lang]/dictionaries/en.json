@@ -30,6 +30,8 @@
     "showResultsSingular": "Show {total} result",
     "showResultsPlural": "Show {total} results",
     "page": "Page {page}",
+    "previousPage": "Previous page",
+    "nextPage": "Next page",
     "toTop": "Back to top"
   },
   "viewToggle": {
