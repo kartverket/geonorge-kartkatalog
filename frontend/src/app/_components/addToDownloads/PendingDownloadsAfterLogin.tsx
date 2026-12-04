@@ -19,6 +19,10 @@ export function PendingDownloadsAfterLogin() {
     // Avbrutt innlogging: glem det som ventet, og ikke send brukeren noe sted
     if (!pending || authStatus !== "authenticated") return;
 
+    // TODO: Datasettene legges til uten tilgangssjekk (can-order), som AddToDownloadsButton
+    // gjør ved klikk. Det er greit så lenge «Logg inn og legg til» sender til GeoID, som vi
+    // ikke kan sjekke på forhånd. Sender den til Ansattporten, bør begrensede datasett
+    // sjekkes med fetchDownloadAccess her først.
     addItemsToDownloads(pending.items);
 
     const currentUrl = window.location.pathname + window.location.search;
