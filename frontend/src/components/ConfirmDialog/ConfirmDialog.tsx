@@ -1,6 +1,7 @@
 "use client";
 
 import { Button, Dialog, Heading, Paragraph } from "@kv-designsystem/react";
+import { useDictionary } from "@/components/I18nProvider";
 import styles from "./ConfirmDialog.module.css";
 
 type ConfirmDialogProps = {
@@ -18,11 +19,12 @@ export function ConfirmDialog({
   open,
   heading,
   description,
-  cancelLabel = "Avbryt",
+  cancelLabel,
   onCancelAction,
   confirmLabel,
   onConfirmAction,
 }: ConfirmDialogProps) {
+  const { common } = useDictionary();
   const hasConfirm = Boolean(confirmLabel && onConfirmAction);
 
   return (
@@ -42,7 +44,7 @@ export function ConfirmDialog({
             variant={hasConfirm ? "secondary" : "primary"}
             onClick={onCancelAction}
           >
-            {cancelLabel}
+            {cancelLabel ?? common.cancel}
           </Button>
           {hasConfirm ? (
             <Button type="button" variant="primary" onClick={onConfirmAction}>

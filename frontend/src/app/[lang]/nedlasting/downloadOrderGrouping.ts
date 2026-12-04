@@ -29,9 +29,16 @@ export type GroupedProduct = {
   areas: GroupedArea[];
 };
 
+type FallbackLabels = {
+  unknownArea: string;
+  unknownProjection: string;
+  file: string;
+};
+
 export function groupOrderedProducts(
   orderResult: DownloadOrderResult,
   cards: DownloadCard[],
+  fallbacks: FallbackLabels,
 ): GroupedProduct[] {
   const files = orderResult.orders.flatMap((order) =>
     order.status === "ordered" ? order.files : [],
@@ -52,16 +59,20 @@ export function groupOrderedProducts(
     const card = cards.find((c) => c.uuid === uuid);
 
     const areaNames = Array.from(
-      new Set(productFiles.map((file) => file.areaName ?? "Ukjent område")),
+      new Set(
+        productFiles.map((file) => file.areaName ?? fallbacks.unknownArea),
+      ),
     );
 
     const areas: GroupedArea[] = areaNames.map((areaName) => {
       const areaFiles = productFiles.filter(
-        (file) => (file.areaName ?? "Ukjent område") === areaName,
+        (file) => (file.areaName ?? fallbacks.unknownArea) === areaName,
       );
       const projectionNames = Array.from(
         new Set(
-          areaFiles.map((file) => file.projectionName ?? "Ukjent projeksjon"),
+          areaFiles.map(
+            (file) => file.projectionName ?? fallbacks.unknownProjection,
+          ),
         ),
       );
 
@@ -71,11 +82,12 @@ export function groupOrderedProducts(
           formats: areaFiles
             .filter(
               (file) =>
-                (file.projectionName ?? "Ukjent projeksjon") === projectionName,
+                (file.projectionName ?? fallbacks.unknownProjection) ===
+                projectionName,
             )
             .map((file, index) => ({
               key: `${file.metadataUuid}-${areaName}-${projectionName}-${index}`,
-              label: file.format ?? file.name ?? "Fil",
+              label: file.format ?? file.name ?? fallbacks.file,
               downloadUrl: file.downloadUrl ?? null,
               isReady: file.status === "ReadyForDownload",
               isFailed: file.status === "Failed",

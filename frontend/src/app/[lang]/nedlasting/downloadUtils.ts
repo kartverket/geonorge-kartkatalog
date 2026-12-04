@@ -18,7 +18,6 @@ export type DownloadCard = {
 export type DownloadOptionsState = {
   options: DownloadOptions | null;
   isLoading: boolean;
-  error: string | null;
 };
 
 export type DownloadOptionsByUuid = Record<string, DownloadOptionsState>;
@@ -546,6 +545,22 @@ export function appendBulkAreaBlocks(
 export type DownloadAreaOption = DownloadOptions["areas"][number];
 type DownloadProjectionOption = DownloadAreaOption["projections"][number];
 type DownloadFormat = DownloadProjectionOption["formats"][number];
+
+export function getAreaSuggestionOptions(
+  areas: DownloadAreaOption[],
+  areaTypeLabels: Record<string, string>,
+): { label: string; value: string }[] {
+  return areas.map(({ area }) => {
+    const areaType = area.type
+      ? (areaTypeLabels[area.type] ?? area.type)
+      : null;
+
+    return {
+      label: areaType ? `${area.name} (${areaType})` : area.name,
+      value: area.code,
+    };
+  });
+}
 
 function toDownloadOrderArea(
   option: DownloadAreaOption,

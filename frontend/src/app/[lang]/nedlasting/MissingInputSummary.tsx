@@ -1,6 +1,10 @@
+"use client";
+
 import { ErrorSummary } from "@kv-designsystem/react";
 import { useLayoutEffect, useRef } from "react";
 import type { MissingDownloadSelectionField } from "@/app/[lang]/nedlasting/downloadUtils";
+import { useDictionary } from "@/components/I18nProvider";
+import { format } from "@/lib/i18n/dictionary";
 
 export function MissingInputSummary({
   productsWithMissingFields,
@@ -13,6 +17,9 @@ export function MissingInputSummary({
   }[];
   className?: string;
 }) {
+  const { common, downloadPage } = useDictionary();
+  const t = downloadPage.missingInput;
+  const and = ` ${common.and} `;
   // ds-error-summary fokuserer seg selv når den vises, noe som får nettleseren
   // til å scrolle den inn i synsfeltet. Vi nuller ut det hoppet her, siden
   // komponenten ikke har noen måte å skru av selve autofokuseringen på.
@@ -28,27 +35,23 @@ export function MissingInputSummary({
   }, []);
 
   function formatMissingFields(fields: MissingDownloadSelectionField[]) {
-    const FIELD_LABELS = {
-      area: "geografisk område",
-      format: "format",
-      projection: "projeksjon",
-    } as const;
-    const labels = fields.map((field) => FIELD_LABELS[field]);
+    const labels = fields.map((field) => t[field]);
 
     if (labels.length < 2) return labels[0];
-    if (labels.length === 2) return labels.join(" og ");
+    if (labels.length === 2) return labels.join(and);
 
-    return `${labels.slice(0, -1).join(", ")} og ${labels.at(-1)}`;
+    return `${labels.slice(0, -1).join(", ")}${and}${labels.at(-1)}`;
   }
   return (
     <ErrorSummary className={className}>
-      <ErrorSummary.Heading>
-        For å gå videre må du rette opp følgende feil:
-      </ErrorSummary.Heading>
+      <ErrorSummary.Heading>{t.heading}</ErrorSummary.Heading>
       <ErrorSummary.List>
         {productsWithMissingFields.map(({ uuid, title, missingFields }) => (
           <ErrorSummary.Item key={uuid}>
-            {title} mangler {formatMissingFields(missingFields)}.
+            {format(t.item, {
+              title,
+              fields: formatMissingFields(missingFields) ?? "",
+            })}
           </ErrorSummary.Item>
         ))}
       </ErrorSummary.List>
