@@ -78,7 +78,7 @@ export function DatasetCard({ viewMode = "grid", ...p }: DatasetCardProps) {
               className={styles.thumbnail}
             />
           ) : (
-            <div className={styles.thumbnailFallback}>{t.noPreview}</div>
+            <div className={styles.thumbnailFallback}>{t.noThumbnail}</div>
           )}
         </div>
         <div className={styles.contentWrapper}>
