@@ -112,7 +112,7 @@ export function GridSelectDialog({
         <Heading level={2} data-size="xs">
           {downloadPage.gridSelect.heading}
         </Heading>
-        <Paragraph>{downloadPage.gridSelect.description}</Paragraph>s
+        <Paragraph>{downloadPage.gridSelect.description}</Paragraph>
       </Dialog.Block>
       <Dialog.Block className={styles.mapBlock}>
         <div className={styles.mapContainer} ref={componentRef}>
