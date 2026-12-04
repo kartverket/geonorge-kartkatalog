@@ -5,6 +5,7 @@ import { Button } from "@kv-designsystem/react";
 import { DownloadIcon, TrashIcon } from "@navikt/aksel-icons";
 import { type MouseEvent, useState } from "react";
 import { createPortal } from "react-dom";
+import { fetchDownloadAccess } from "@/app/_components/addToDownloads/downloadAccess";
 import {
   addItemsToDownloads,
   type DownloadItem,
@@ -12,7 +13,6 @@ import {
 } from "@/app/_components/addToDownloads/downloadStorage";
 import { savePendingDownloads } from "@/app/_components/addToDownloads/pendingDownloads";
 import { useAreAllItemsSelectedForDownload } from "@/app/_components/addToDownloads/useDownloads";
-import { fetchDownloadAccess } from "@/app/_components/addToDownloads/downloadAccess";
 import { useAuthInfo } from "@/components/AuthProvider";
 import { ConfirmDialog } from "@/components/ConfirmDialog/ConfirmDialog";
 import { useDictionary } from "@/components/I18nProvider";
