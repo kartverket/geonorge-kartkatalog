@@ -33,6 +33,7 @@ const UUID_PATTERN =
 const JSON_TIMEOUT_MS = 15_000;
 const ORDER_TIMEOUT_MS = 60_000;
 const AVAILABILITY_TIMEOUT_MS = 3_000;
+const CAN_ORDER_TIMEOUT_MS = 5_000;
 
 function parseHttpUrl(value: string): URL | null {
   try {
@@ -91,6 +92,16 @@ export function capabilitiesEndpoint(
   }
 
   return { version: "v3", url: `${url.href.replace(/\/+$/, "")}/${id}` };
+}
+
+/** Adressen til tilgangssjekken (v4). Null når nedlastings-API-et ikke er vårt eget. */
+export function canOrderEndpoint(
+  capabilitiesUrl: string,
+  uuid: string,
+): string | null {
+  const url = parseHttpUrl(capabilitiesUrl);
+  if (!url || !isTokenDestinationAllowed(url.href)) return null;
+  return `${url.origin}/api/v4/datasets/${validatedUuid(uuid)}/can-order`;
 }
 
 function allowedTokenOrigins(): Set<string> {
@@ -323,6 +334,35 @@ export async function checkAvailability(
     return "unknown";
   } catch (error) {
     console.warn(`Download availability check failed for ${url}`, error);
+    return "unknown";
+  }
+}
+
+export type CanOrderResult = "allowed" | "denied" | "unknown";
+
+/**
+ * Spør nedlastings-API-et (v4) om brukeren har rolle til å bestille datasettet.
+ * Alt annet enn 204 (tillatt) og 403 (mangler rolle) gir "unknown", slik at
+ * brukeren ikke stoppes når sjekken ikke kan gjøres.
+ */
+export async function checkCanOrder(
+  url: string,
+  token: string,
+): Promise<CanOrderResult> {
+  if (!isTokenDestinationAllowed(url)) return "unknown";
+
+  try {
+    const response = await send(
+      url,
+      { headers: { Authorization: `Bearer ${token}` } },
+      CAN_ORDER_TIMEOUT_MS,
+    );
+    await response.body?.cancel();
+    if (response.status === 204) return "allowed";
+    if (response.status === 403) return "denied";
+    return "unknown";
+  } catch (error) {
+    console.warn(`Can-order check failed for ${url}`, error);
     return "unknown";
   }
 }

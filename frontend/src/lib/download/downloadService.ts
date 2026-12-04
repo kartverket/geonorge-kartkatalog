@@ -9,8 +9,11 @@ import type {
 } from "@/lib/schemas/download";
 import {
   areaCodelistUrl,
+  type CanOrderResult,
+  canOrderEndpoint,
   capabilitiesEndpoint,
   checkAvailability,
+  checkCanOrder,
   DownloadApiError,
   type DownloadApiOrderLine,
   type DownloadApiOrderReceiptFile,
@@ -99,6 +102,24 @@ export async function getDownloadOptions(
       : null,
     maxAreaKm2: capabilities.maxArea ?? null,
   };
+}
+
+/**
+ * Sjekker om brukeren kan bestille et begrenset datasett. Bare Ansattporten-brukere
+ * mot Geonorges eget nedlastings-API kan sjekkes (v4), alle andre får "unknown".
+ */
+export async function checkDownloadAccess(
+  provider: AuthProvider | null,
+  uuid: string,
+  getToken: () => Promise<string | null>,
+): Promise<CanOrderResult> {
+  if (provider !== "ansattporten") return "unknown";
+
+  const url = canOrderEndpoint(await resolveCapabilitiesUrl(uuid), uuid);
+  if (!url) return "unknown";
+
+  const token = await getToken();
+  return token ? checkCanOrder(url, token) : "unknown";
 }
 
 type ResolvedOrderLine = {
