@@ -5,10 +5,8 @@ import { XMarkIcon } from "@navikt/aksel-icons";
 import { useState } from "react";
 import styles from "./DownloadOptionsForm.module.css";
 import { DrawAreaDialog } from "./DrawAreaDialog";
-import type {
-  DownloadAreaBlock,
-  DownloadAreaBlockAvailability,
-} from "./downloadUtils";
+import type { DownloadAreaBlockAvailability } from "./downloadAvailability";
+import type { DownloadAreaBlock } from "./downloadUtils";
 import { GridSelectDialog } from "./GridSelectDialog";
 import { isSupportedGridLayer } from "./gridLayers";
 import { MultiSuggestion } from "./MultiSuggestion";
