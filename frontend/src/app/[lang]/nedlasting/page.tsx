@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { getLocale } from "@/app/[lang]/dictionaries";
 import { localizedPath } from "@/lib/i18n";
-import { DownloadPageContent } from "./DownloadPageContent";
+import { DownloadPageContent } from "./_components/DownloadPageContent";
 import styles from "./page.module.css";
 
 export default async function NedlastingPage() {
