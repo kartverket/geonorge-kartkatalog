@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { bffPath } from "@/lib/basePath";
 import { parseProductMetadata } from "@/lib/schemas/product";
-import type { DownloadCard } from "./downloadUtils";
+import type { DownloadCard } from "../_utils/downloadUtils";
 
 type StoredDownloadMetadata = {
   accessIsOpendata?: unknown;

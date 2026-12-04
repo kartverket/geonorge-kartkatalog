@@ -14,9 +14,9 @@ import { localizedPath } from "@/lib/i18n";
 import type { HierarchyLevel } from "@/lib/schemas/common";
 import type { DownloadOptions } from "@/lib/schemas/download";
 import { LOCATIONS, trackClick } from "@/posthog/posthog";
+import type { DownloadSelection } from "../_utils/downloadUtils";
 import { DownloadOptionsForm } from "./DownloadOptionsForm";
 import styles from "./DownloadSelectionCard.module.css";
-import type { DownloadSelection } from "./downloadUtils";
 
 export type DownloadSelectionCardProps = {
   uuid: string;

@@ -10,8 +10,8 @@ import { useId, useState } from "react";
 import { AccessStateTag } from "@/components/AccessStateTag/AccessStateTag";
 import { useDictionary } from "@/components/I18nProvider";
 import { LOCATIONS, trackClick } from "@/posthog/posthog";
+import type { GroupedProduct } from "../_utils/downloadOrderGrouping";
 import styles from "./DownloadOrderSummary.module.css";
-import type { GroupedProduct } from "./downloadOrderGrouping";
 
 export function ProductGroup({ product }: { product: GroupedProduct }) {
   const [expanded, setExpanded] = useState(true);

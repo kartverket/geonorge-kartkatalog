@@ -1,8 +1,11 @@
 import { Heading } from "@kv-designsystem/react";
 import type { DownloadOrderResult } from "@/lib/schemas/download";
+import {
+  filterProducts,
+  groupOrderedProducts,
+} from "../_utils/downloadOrderGrouping";
+import type { DownloadCard } from "../_utils/downloadUtils";
 import styles from "./DownloadOrderSummary.module.css";
-import { filterProducts, groupOrderedProducts } from "./downloadOrderGrouping";
-import type { DownloadCard } from "./downloadUtils";
 import { ProductGroup } from "./ProductGroup";
 
 export function DownloadOrderSummary({

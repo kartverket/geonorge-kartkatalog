@@ -12,12 +12,12 @@ import Stroke from "ol/style/Stroke";
 import Style from "ol/style/Style";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import MapComponent from "@/app/_components/MapComponent/MapComponent";
-import styles from "./DrawAreaDialog.module.css";
 import {
   type GridLayerName,
   getGridLayerDataProjection,
   getGridLayerUrl,
-} from "./gridLayers";
+} from "../_utils/gridLayers";
+import styles from "./DrawAreaDialog.module.css";
 
 const SELECTED_STYLE = new Style({
   fill: new Fill({ color: "rgba(0, 96, 190, 0.4)" }),

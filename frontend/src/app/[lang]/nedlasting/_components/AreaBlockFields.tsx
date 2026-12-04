@@ -3,12 +3,12 @@
 import { Button, Field, Label, Paragraph } from "@kv-designsystem/react";
 import { XMarkIcon } from "@navikt/aksel-icons";
 import { useState } from "react";
+import type { DownloadAreaBlockAvailability } from "../_utils/downloadAvailability";
+import type { DownloadAreaBlock } from "../_utils/downloadUtils";
+import { isSupportedGridLayer } from "../_utils/gridLayers";
 import styles from "./DownloadOptionsForm.module.css";
 import { DrawAreaDialog } from "./DrawAreaDialog";
-import type { DownloadAreaBlockAvailability } from "./downloadAvailability";
-import type { DownloadAreaBlock } from "./downloadUtils";
 import { GridSelectDialog } from "./GridSelectDialog";
-import { isSupportedGridLayer } from "./gridLayers";
 import { MultiSuggestion } from "./MultiSuggestion";
 import { RequiredTag } from "./RequiredTag";
 import { SingleSuggestion } from "./SingleSuggestion";

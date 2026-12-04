@@ -1,6 +1,6 @@
 import { ErrorSummary } from "@kv-designsystem/react";
 import { useLayoutEffect, useRef } from "react";
-import type { MissingDownloadSelectionField } from "@/app/[lang]/nedlasting/downloadUtils";
+import type { MissingDownloadSelectionField } from "@/app/[lang]/nedlasting/_utils/downloadUtils";
 
 export function MissingInputSummary({
   productsWithMissingFields,
