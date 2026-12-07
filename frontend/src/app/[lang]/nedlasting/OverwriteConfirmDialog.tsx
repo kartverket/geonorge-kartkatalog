@@ -1,6 +1,7 @@
 "use client";
 
 import { Button, Dialog, Heading, Paragraph } from "@kv-designsystem/react";
+import { useDictionary } from "@/components/I18nProvider";
 import styles from "./OverwriteConfirmDialog.module.css";
 
 type OverwriteConfirmDialogProps = {
@@ -16,27 +17,24 @@ export function OverwriteConfirmDialog({
   onAppendAction,
   onCancelAction,
 }: OverwriteConfirmDialogProps) {
+  const t = useDictionary().downloadPage.overwriteDialog;
   return (
     <Dialog open={open} onClose={onCancelAction}>
       <Dialog.Block>
         <Heading level={2} data-size="xs">
-          Ønsker du å overskrive?
+          {t.heading}
         </Heading>
       </Dialog.Block>
       <Dialog.Block>
-        <Paragraph>
-          Ett eller flere av de valgte produktene har allerede manuelt valgte
-          områder. Vil du overskrive disse med fellesvalget, eller legge
-          fellesvalget til som nye områder i tillegg?
-        </Paragraph>
+        <Paragraph>{t.description}</Paragraph>
       </Dialog.Block>
       <Dialog.Block>
         <div className={styles.buttonRow}>
           <Button type="button" variant="secondary" onClick={onAppendAction}>
-            Nei, legg til
+            {t.append}
           </Button>
           <Button type="button" variant="primary" onClick={onConfirmAction}>
-            Ja, overskriv
+            {t.overwrite}
           </Button>
         </div>
       </Dialog.Block>

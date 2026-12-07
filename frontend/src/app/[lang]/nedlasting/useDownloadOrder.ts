@@ -11,16 +11,19 @@ import {
 } from "@/lib/schemas/download";
 import { LOCATIONS, trackEvent } from "@/posthog/posthog";
 
-const DEFAULT_ORDER_ERROR = "Kunne ikke fullføre bestillingen. Prøv igjen.";
+// Nøkler i ordboken under downloadPage.orderErrors
+export type OrderErrorKey =
+  | "default"
+  | "badRequest"
+  | "unauthorized"
+  | "badGateway"
+  | "network";
 
-const ORDER_ERROR_BY_STATUS: Record<number, string> = {
-  400: "Bestillingen inneholder ugyldige valg. Sjekk valgene dine og prøv igjen.",
-  401: "Du må være logget inn for å bestille begrensede datasett. Logg inn og prøv igjen.",
-  502: "Nedlastingstjenesten svarte ikke som forventet. Prøv igjen senere.",
+const ORDER_ERROR_BY_STATUS: Record<number, OrderErrorKey> = {
+  400: "badRequest",
+  401: "unauthorized",
+  502: "badGateway",
 };
-
-const NETWORK_ORDER_ERROR =
-  "Fikk ikke kontakt med tjenesten. Sjekk nettforbindelsen og prøv igjen.";
 
 function getErrorCode(responseText: string): string | null {
   try {
@@ -38,18 +41,22 @@ function getErrorCode(responseText: string): string | null {
 
 export function useDownloadOrder() {
   const [isOrdering, setIsOrdering] = useState(false);
-  const [orderError, setOrderError] = useState<string | null>(null);
+  const [orderError, setOrderError] = useState<OrderErrorKey | null>(null);
   const [orderResult, setOrderResult] = useState<DownloadOrderResult | null>(
     null,
   );
 
-  function failOrder(message: string, status: number | null, cause: unknown) {
+  function failOrder(
+    errorKey: OrderErrorKey,
+    status: number | null,
+    cause: unknown,
+  ) {
     console.error("Bestillingen feilet", { status, cause });
     trackEvent("download-order-failed", {
       location: LOCATIONS.DownloadPage,
       status,
     });
-    setOrderError(message);
+    setOrderError(errorKey);
   }
 
   async function submitOrder(
@@ -90,7 +97,7 @@ export function useDownloadOrder() {
           response = await postOrder();
         } else {
           failOrder(
-            ORDER_ERROR_BY_STATUS[response.status] ?? DEFAULT_ORDER_ERROR,
+            ORDER_ERROR_BY_STATUS[response.status] ?? "default",
             response.status,
             errorText,
           );
@@ -100,7 +107,7 @@ export function useDownloadOrder() {
 
       if (!response.ok) {
         failOrder(
-          ORDER_ERROR_BY_STATUS[response.status] ?? DEFAULT_ORDER_ERROR,
+          ORDER_ERROR_BY_STATUS[response.status] ?? "default",
           response.status,
           await response.text(),
         );
@@ -115,7 +122,7 @@ export function useDownloadOrder() {
     } catch (error) {
       // fetch kaster TypeError når nettverkskallet i seg selv feiler
       failOrder(
-        error instanceof TypeError ? NETWORK_ORDER_ERROR : DEFAULT_ORDER_ERROR,
+        error instanceof TypeError ? "network" : "default",
         null,
         error,
       );

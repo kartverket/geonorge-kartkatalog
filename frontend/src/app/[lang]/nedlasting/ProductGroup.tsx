@@ -9,6 +9,7 @@ import {
 import { useId, useState } from "react";
 import { AccessStateTag } from "@/components/AccessStateTag/AccessStateTag";
 import { useDictionary } from "@/components/I18nProvider";
+import { format as formatText } from "@/lib/i18n/dictionary";
 import { LOCATIONS, trackClick } from "@/posthog/posthog";
 import styles from "./DownloadOrderSummary.module.css";
 import type { GroupedProduct } from "./downloadOrderGrouping";
@@ -16,10 +17,11 @@ import type { GroupedProduct } from "./downloadOrderGrouping";
 export function ProductGroup({ product }: { product: GroupedProduct }) {
   const [expanded, setExpanded] = useState(true);
   const detailsId = useId();
-  const t = useDictionary().productTypes;
+  const { common, productTypes, downloadPage } = useDictionary();
+  const tSummary = downloadPage.summary;
   const typeLabel = product.hierarchyLevel
-    ? t[product.hierarchyLevel]
-    : t.default;
+    ? productTypes[product.hierarchyLevel]
+    : productTypes.default;
 
   return (
     <Card className={styles.card}>
@@ -29,7 +31,7 @@ export function ProductGroup({ product }: { product: GroupedProduct }) {
           data-size="sm"
           aria-expanded={expanded}
           aria-controls={detailsId}
-          aria-label={expanded ? "Skjul detaljer" : "Vis detaljer"}
+          aria-label={expanded ? common.hideDetails : common.showDetails}
           onClick={() => setExpanded((isExpanded) => !isExpanded)}
         >
           {expanded ? (
@@ -63,8 +65,8 @@ export function ProductGroup({ product }: { product: GroupedProduct }) {
                 {area.areaName}
               </Heading>
               <div className={styles.columnHeaderRow}>
-                <span>Projeksjon</span>
-                <span>Formater</span>
+                <span>{tSummary.projection}</span>
+                <span>{tSummary.formats}</span>
               </div>
               {area.projections.map((projection) => (
                 <div
@@ -109,7 +111,7 @@ export function ProductGroup({ product }: { product: GroupedProduct }) {
                           >
                             {format.label}{" "}
                             <Tag data-color="danger" data-size="sm">
-                              Ikke tilgjengelig hos leverandøren
+                              {tSummary.unavailableAtProvider}
                             </Tag>
                           </span>
                         );
@@ -117,7 +119,9 @@ export function ProductGroup({ product }: { product: GroupedProduct }) {
 
                       return (
                         <span key={format.key} className={styles.formatPending}>
-                          {format.label} (under behandling)
+                          {formatText(tSummary.formatProcessing, {
+                            format: format.label,
+                          })}
                         </span>
                       );
                     })}

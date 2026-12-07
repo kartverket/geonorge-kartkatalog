@@ -29,11 +29,13 @@ import {
 import { MultiSuggestion } from "@/app/[lang]/nedlasting/MultiSuggestion";
 import { useAuthInfo } from "@/components/AuthProvider";
 import { ConfirmDialog } from "@/components/ConfirmDialog/ConfirmDialog";
-import { useLocale } from "@/components/I18nProvider";
-import { localizedPath } from "@/lib/i18n";
+import { useDictionary, useLocale } from "@/components/I18nProvider";
+import { intlLocale, localizedPath } from "@/lib/i18n";
+import { format } from "@/lib/i18n/dictionary";
 import {
   type DownloadInsightGroups,
   DownloadOrderEmailSchema,
+  type RegisterCodeListValue,
 } from "@/lib/schemas/download";
 import { LOCATIONS, trackClick, trackEvent } from "@/posthog/posthog";
 import { DownloadOrderSummary } from "./DownloadOrderSummary";
@@ -57,6 +59,7 @@ export function DownloadPageContentClient({
   insightGroups,
 }: DownloadPageContentClientProps) {
   const locale = useLocale();
+  const t = useDictionary().downloadPage;
   const authState = useAuthInfo();
   const selectedDownloadUuids = useSelectedDownloadUuids();
   const [hasHydrated, setHasHydrated] = useState(false);
@@ -225,12 +228,31 @@ export function DownloadPageContentClient({
 
   const isValidEmail = DownloadOrderEmailSchema.safeParse(email.trim()).success;
 
+  function sortedInsightOptions(values: RegisterCodeListValue[]) {
+    return [...values].sort((a, b) =>
+      a.label.localeCompare(b.label, intlLocale(locale)),
+    );
+  }
+
+  const userGroupOptions = sortedInsightOptions(insightGroups.brukergrupper);
+  const purposeOptions = sortedInsightOptions(insightGroups.formal);
+  // Lagrede valg kan være utdaterte, f.eks. norske etiketter fra før
+  // kodeverdier ble brukt, så bare gyldige koder tas med
+  const validUsageGroup = userGroupOptions.some(
+    (option) => option.value === usageGroup,
+  )
+    ? usageGroup
+    : "";
+  const validUsagePurpose = usagePurpose.filter((purpose) =>
+    purposeOptions.some((option) => option.value === purpose),
+  );
+
   const canOrder =
     cards.length > 0 &&
     cards.length === selectedDownloadUuids.length &&
     productsWithMissingFields.length === 0 &&
-    usageGroup !== "" &&
-    usagePurpose.length > 0 &&
+    validUsageGroup !== "" &&
+    validUsagePurpose.length > 0 &&
     (!requiresEmail || isValidEmail) &&
     (authState.status === "anonymous" ||
       authState.status === "authenticated" ||
@@ -250,10 +272,10 @@ export function DownloadPageContentClient({
     void submitOrder(
       {
         email: requiresEmail && email.trim() ? email.trim() : undefined,
-        usageGroup,
+        usageGroup: validUsageGroup,
         items: downloadableProducts.map((item) => ({
           ...item,
-          usagePurpose,
+          usagePurpose: validUsagePurpose,
         })),
       },
       authState.status === "authenticated" ? authState.provider : null,
@@ -307,21 +329,25 @@ export function DownloadPageContentClient({
           key={`failed-${order.metadataUuids.join("-")}`}
           aria-live="polite"
         >
-          Kunne ikke bestille{" "}
-          {order.metadataUuids
-            .map(
-              (uuid) =>
-                cardsInOrder.find((card) => card.uuid === uuid)?.title ?? uuid,
-            )
-            .join(", ")}
-          : {order.message ?? "Ukjent feil."}
+          {format(t.orderErrors.failedOrder, {
+            titles: order.metadataUuids
+              .map(
+                (uuid) =>
+                  cardsInOrder.find((card) => card.uuid === uuid)?.title ??
+                  uuid,
+              )
+              .join(", "),
+            message: t.orderErrors[order.failureCode ?? "generic"],
+          })}
         </Paragraph>
       )) ?? [];
 
   return (
     <>
       <Heading data-size={"lg"} level={1} ref={headingRef} tabIndex={-1}>
-        Filnedlastning - {step === "bestilling" ? "Bestilling" : "Nedlasting"}
+        {format(t.heading, {
+          step: step === "bestilling" ? t.steps.order : t.steps.download,
+        })}
       </Heading>
       <DownloadStepper step={step} />
       <OverwriteConfirmDialog
@@ -332,9 +358,9 @@ export function DownloadPageContentClient({
       />
       <ConfirmDialog
         open={showRemoveAllConfirm}
-        heading="Er du sikker?"
-        description="Dette fjerner alle datasett og valg fra nedlastingskurven. Dette kan ikke angres."
-        confirmLabel="Ja, fjern alle"
+        heading={t.removeAllDialog.heading}
+        description={t.removeAllDialog.description}
+        confirmLabel={t.removeAllDialog.confirm}
         onConfirmAction={() => {
           clearDownloads();
           setSelections({});
@@ -345,9 +371,9 @@ export function DownloadPageContentClient({
       />
       <ConfirmDialog
         open={showFinishConfirm}
-        heading="Tøm nedlastingssiden og gå til Kartkatalogen"
-        description="Lenkene til filene på denne siden blir borte. Last ned det du trenger før du går videre."
-        confirmLabel="Ja, gå til Kartkatalogen"
+        heading={t.finishDialog.heading}
+        description={t.finishDialog.description}
+        confirmLabel={t.finishDialog.confirm}
         onConfirmAction={() => {
           // Siden beholder tilstanden når man navigerer bort og tilbake
           // (cacheComponents), så den må nullstilles før vi går
@@ -378,49 +404,38 @@ export function DownloadPageContentClient({
             <section className={styles.orderSectionWrapper}>
               <section className={styles.orderSection}>
                 <Heading level={2} data-size={"sm"}>
-                  Vennligst fyll ut
+                  {t.order.heading}
                 </Heading>
                 <div className={styles.infoRow}>
                   <ValidationMessage data-color="info">
-                    Opplysningene brukes kun til å gi oss oversikt over bruken
-                    av produktene, og knyttes ikke til deg som person.
+                    {t.order.info}
                   </ValidationMessage>
                 </div>
                 <form onSubmit={handleSubmit}>
                   <div className={styles.userInputs}>
                     <Field>
                       <Label>
-                        Brukergruppe
-                        <RequiredTag hidden={usageGroup !== ""} />
+                        {t.order.userGroup}
+                        <RequiredTag hidden={validUsageGroup !== ""} />
                       </Label>
                       <SingleSuggestion
-                        selectedValue={usageGroup || null}
+                        selectedValue={validUsageGroup || null}
                         onChangeAction={(value) => setUsageGroup(value ?? "")}
-                        options={[...insightGroups.brukergrupper]
-                          .sort((a, b) => a.localeCompare(b, "nb"))
-                          .map((group) => ({
-                            label: group,
-                            value: group,
-                          }))}
-                        placeholder="Velg brukergruppe"
+                        options={userGroupOptions}
+                        placeholder={t.order.userGroupPlaceholder}
                         isOrdering={isOrdering}
                       />
                     </Field>
                     <Field>
                       <Label>
-                        Formål
-                        <RequiredTag hidden={usagePurpose.length > 0} />
+                        {t.order.purpose}
+                        <RequiredTag hidden={validUsagePurpose.length > 0} />
                       </Label>
                       <MultiSuggestion
-                        selectedValues={usagePurpose}
+                        selectedValues={validUsagePurpose}
                         onChangeAction={setUsagePurpose}
-                        options={[...insightGroups.formal]
-                          .sort((a, b) => a.localeCompare(b, "nb"))
-                          .map((purpose) => ({
-                            label: purpose,
-                            value: purpose,
-                          }))}
-                        placeholder="Velg formål"
+                        options={purposeOptions}
+                        placeholder={t.order.purposePlaceholder}
                         isOrdering={isOrdering}
                       />
                     </Field>
@@ -430,20 +445,20 @@ export function DownloadPageContentClient({
                     <div className={styles.userInputs}>
                       <Field>
                         <Label>
-                          E-post
+                          {t.order.email}
                           <RequiredTag hidden={isValidEmail} />
                         </Label>
                         <Field.Description>
                           {cards.length > 1
-                            ? "Du har valgt ett eller flere datasett som krever e-postadresse for å motta nedlastingslenke."
-                            : "Du har valgt et datasett som krever e-postadresse for å motta nedlastingslenke."}
+                            ? t.order.emailDescription.other
+                            : t.order.emailDescription.one}
                         </Field.Description>
                         <Input
                           type="email"
                           value={email}
                           onChange={(event) => setEmail(event.target.value)}
                           disabled={isOrdering}
-                          placeholder="din@epost.no"
+                          placeholder={t.order.emailPlaceholder}
                         />
                       </Field>
                       <div aria-hidden="true" />
@@ -452,7 +467,7 @@ export function DownloadPageContentClient({
 
                   {!hasInsightGroupOptions ? (
                     <Paragraph aria-live="polite">
-                      Kunne ikke hente brukergrupper og formål for bestilling.
+                      {t.order.insightGroupsError}
                     </Paragraph>
                   ) : null}
 
@@ -467,7 +482,7 @@ export function DownloadPageContentClient({
                       }
                     >
                       <TrashIcon aria-hidden />
-                      Fjern alle datasett
+                      {t.order.removeAll}
                     </Button>
                     <Button
                       type="submit"
@@ -475,22 +490,19 @@ export function DownloadPageContentClient({
                       disabled={!canOrder}
                     >
                       {!isOrdering && <ArrowRightIcon aria-hidden />}
-                      {isOrdering
-                        ? "Bestiller datasett..."
-                        : "Bestill datasett"}
+                      {isOrdering ? t.order.submitting : t.order.submit}
                     </Button>
                   </div>
                 </form>
 
                 {orderError ? (
-                  <Paragraph aria-live="polite">{orderError}</Paragraph>
+                  <Paragraph aria-live="polite">
+                    {t.orderErrors[orderError]}
+                  </Paragraph>
                 ) : null}
                 {failedOrderMessages}
                 {authState.status === "error" ? (
-                  <Paragraph aria-live="polite">
-                    Kunne ikke bekrefte innloggingen. Prøv å laste siden på
-                    nytt.
-                  </Paragraph>
+                  <Paragraph aria-live="polite">{t.order.authError}</Paragraph>
                 ) : null}
               </section>
             </section>
@@ -510,8 +522,7 @@ export function DownloadPageContentClient({
             ) : null}
             {hasProcessingFiles && orderEmailProvided ? (
               <Alert data-color="info" className={styles.processingAlert}>
-                Du vil få en e-post med nedlastingslenke når filene er klare.
-                Det er trygt å lukke denne siden i mellomtiden.
+                {t.summary.emailNotice}
               </Alert>
             ) : null}
             <div className={styles.finishButtonContainer}>
@@ -520,7 +531,7 @@ export function DownloadPageContentClient({
                 variant="primary"
                 onClick={() => setShowFinishConfirm(true)}
               >
-                Avslutt og gå til kartkatalogen
+                {t.summary.finish}
               </Button>
             </div>
           </section>

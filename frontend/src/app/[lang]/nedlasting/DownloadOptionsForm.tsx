@@ -2,6 +2,7 @@
 
 import { Button } from "@kv-designsystem/react";
 import { PlusIcon } from "@navikt/aksel-icons";
+import { useDictionary } from "@/components/I18nProvider";
 import type { DownloadOptions } from "@/lib/schemas/download";
 import { AreaBlockFields } from "./AreaBlockFields";
 import styles from "./DownloadOptionsForm.module.css";
@@ -19,7 +20,6 @@ import {
 } from "./downloadUtils";
 
 type DownloadOptionsFormProps = {
-  error: string | null;
   isLoading: boolean;
   isOrdering?: boolean;
   options: DownloadOptions | null;
@@ -28,23 +28,16 @@ type DownloadOptionsFormProps = {
 };
 
 export function DownloadOptionsForm({
-  error,
   isLoading,
   isOrdering = false,
   options,
   selection,
   onSelectionChangeAction,
 }: DownloadOptionsFormProps) {
-  if (isLoading) return <p>Henter nedlastingsvalg...</p>;
+  const t = useDictionary().downloadPage.options;
+  if (isLoading) return <p>{t.loading}</p>;
 
-  if (!options) {
-    return (
-      <p>
-        Kunne ikke hente nedlastingsvalg for dette datasettet.
-        {error ? ` ${error}` : null}
-      </p>
-    );
-  }
+  if (!options) return <p>{t.error}</p>;
 
   return (
     <div className={styles.areaBlocks}>
@@ -113,7 +106,7 @@ export function DownloadOptionsForm({
             onClick={() => onSelectionChangeAction(addAreaBlock(selection))}
           >
             <PlusIcon aria-hidden />
-            Legg til nytt område
+            {t.addArea}
           </Button>
         </div>
       ) : null}

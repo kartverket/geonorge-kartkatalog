@@ -2,6 +2,7 @@
 
 import { Suggestion } from "@kv-designsystem/react";
 import { useRef } from "react";
+import { useDictionary } from "@/components/I18nProvider";
 import styles from "./SingleSuggestion.module.css";
 
 export type SuggestionOption = {
@@ -22,18 +23,20 @@ type SingleSuggestionProps = {
 export function SingleSuggestion({
   disabled = false,
   isOrdering = false,
-  noOptionsLabel = "Ingen alternativer tilgjengelig",
+  noOptionsLabel,
   onChangeAction,
   options,
-  placeholder = "Velg alternativ",
+  placeholder,
   selectedValue,
 }: SingleSuggestionProps) {
+  const t = useDictionary().downloadPage.suggestion;
   const inputRef = useRef<HTMLInputElement>(null);
   const optionByValue = new Map(
     options.map((option) => [option.value, option]),
   );
   const selected = selectedValue ? optionByValue.get(selectedValue) : undefined;
-  const emptyLabel = options.length === 0 ? noOptionsLabel : "Ingen treff";
+  const emptyLabel =
+    options.length === 0 ? (noOptionsLabel ?? t.noOptions) : t.noMatches;
 
   return (
     <Suggestion
@@ -55,10 +58,10 @@ export function SingleSuggestion({
     >
       <Suggestion.Input
         ref={inputRef}
-        placeholder={placeholder}
+        placeholder={placeholder ?? t.placeholder}
         disabled={options.length === 0 || isOrdering || disabled}
       />
-      <Suggestion.Clear aria-label="Tøm søk" />
+      <Suggestion.Clear aria-label={t.clear} />
       <Suggestion.List>
         <Suggestion.Empty>{emptyLabel}</Suggestion.Empty>
         {options.map((option) => (

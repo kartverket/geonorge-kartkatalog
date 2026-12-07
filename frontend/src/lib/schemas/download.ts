@@ -56,11 +56,22 @@ const DownloadOrderFileSchema = z.object({
   metadataName: z.string().nullable(),
 });
 
+// Klienten slår opp teksten for feilkoden i ordboken
+export const DownloadOrderFailureCodeSchema = z.enum([
+  "generic",
+  "accessDenied",
+  "sessionExpired",
+]);
+
+export type DownloadOrderFailureCode = z.infer<
+  typeof DownloadOrderFailureCodeSchema
+>;
+
 const DownloadOrderGroupResultSchema = z.object({
   status: z.enum(["ordered", "failed"]),
   files: z.array(DownloadOrderFileSchema),
   metadataUuids: z.array(z.string()),
-  message: z.string().nullable(),
+  failureCode: DownloadOrderFailureCodeSchema.nullable(),
 });
 
 export const DownloadOrderResultSchema = z.object({
@@ -140,23 +151,51 @@ export function parseDownloadOrderRequest(body: unknown): DownloadOrderRequest {
   return DownloadOrderRequestSchema.parse(body);
 }
 
+// value er kodeverdien som sendes til nedlastings-API-et, label er språktilpasset visningstekst
+const RegisterCodeListValueSchema = z.object({
+  value: z.string(),
+  label: z.string(),
+});
+
+export type RegisterCodeListValue = z.infer<typeof RegisterCodeListValueSchema>;
+
 export const DownloadInsightGroupsSchema = z.object({
-  formal: z.array(z.string()),
-  brukergrupper: z.array(z.string()),
+  formal: z.array(RegisterCodeListValueSchema),
+  brukergrupper: z.array(RegisterCodeListValueSchema),
 });
 
 export type DownloadInsightGroups = z.infer<typeof DownloadInsightGroupsSchema>;
 
+// Statusen er oversatt når kodelisten hentes på engelsk
+const VALID_REGISTER_STATUSES = new Set(["Gyldig", "Valid"]);
+
 const RegisterCodeListSchema = z.object({
   containeditems: z
-    .array(z.object({ label: z.string(), status: z.string().nullish() }))
+    .array(
+      z.object({
+        label: z.string(),
+        codevalue: z.string().nullish(),
+        status: z.string().nullish(),
+      }),
+    )
     .default([]),
 });
 
-/** Gyldige verdier fra en kodeliste i registeret. */
-export function parseRegisterCodeListLabels(body: unknown): string[] {
-  const labels = RegisterCodeListSchema.parse(body)
-    .containeditems.filter((item) => item.status === "Gyldig")
-    .map((item) => item.label);
-  return [...new Set(labels)];
+/** Gyldige verdier fra en kodeliste i registeret, unike på kodeverdi. */
+export function parseRegisterCodeListValues(
+  body: unknown,
+): RegisterCodeListValue[] {
+  const valuesByCode = new Map<string, RegisterCodeListValue>();
+  for (const item of RegisterCodeListSchema.parse(body).containeditems) {
+    if (!item.codevalue || !VALID_REGISTER_STATUSES.has(item.status ?? "")) {
+      continue;
+    }
+    if (!valuesByCode.has(item.codevalue)) {
+      valuesByCode.set(item.codevalue, {
+        value: item.codevalue,
+        label: item.label,
+      });
+    }
+  }
+  return [...valuesByCode.values()];
 }
