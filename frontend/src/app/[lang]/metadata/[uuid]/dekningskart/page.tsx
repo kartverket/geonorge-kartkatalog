@@ -13,7 +13,7 @@ export default async function DekningskartPage({
 }) {
   const uuid = (await params).uuid;
   const metadata = await getMetadata(uuid);
-  const { coverageMap: t } = await getDictionary();
+  const { coverageMap: t, metadata: d } = await getDictionary();
   if (!shouldShowCoverageMap(metadata)) {
     return <p>{t.noCoverage}</p>;
   }
@@ -35,8 +35,8 @@ export default async function DekningskartPage({
       <div className={styles.breadcrumbContainer}>
         <Breadcrumbs
           segments={[
-            { label: "Geonorge", href: "" },
-            { label: "Kartkatalogen", href: "" },
+            { label: "Geonorge", href: "https://www.geonorge.no/" },
+            { label: d.title, href: "" },
             {
               label: metadata.title ?? "-",
               href: `metadata/${uuid}`,

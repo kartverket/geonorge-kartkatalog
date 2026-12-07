@@ -17,7 +17,7 @@ import { useSelectedDownloadUuids } from "@/app/_components/addToDownloads/useDo
 import { useMapItems } from "@/app/_components/addToMap/useMap";
 import { useAuthInfo } from "@/components/AuthProvider";
 import { useDictionary, useLocale } from "@/components/I18nProvider";
-import { basePath, bffPath, isBeta } from "@/lib/basePath";
+import { basePath, bffPath } from "@/lib/basePath";
 import { localizedPath } from "@/lib/i18n";
 import { LOCATIONS, trackClick } from "@/posthog/posthog";
 import styles from "./Header.module.css";
@@ -49,7 +49,6 @@ export function Header() {
   const downloadCount = useSelectedDownloadUuids().length;
   const menuCount = mapCount + downloadCount;
 
-  const geonorgeHref = isBeta ? "https://www.geonorge.no/" : findDataHref;
   const mapHref =
     "https://kartkatalog.geonorge.no/kart?lat=7197860&lon=396722&zoom=4";
   const downloadHref = localizedPath(locale, "/nedlasting");
@@ -90,7 +89,7 @@ export function Header() {
       <header className={styles.header}>
         <div className={styles.inner}>
           <Link
-            href={geonorgeHref}
+            href="https://www.geonorge.no/"
             onClick={() => trackHeaderClick("geonorge-logo")}
           >
             <Image
