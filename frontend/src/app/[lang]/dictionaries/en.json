@@ -207,7 +207,7 @@
       "validityPeriod": "Validity period",
       "validFrom": "From {date}",
       "validTo": "Until {date}",
-      "geographicArea": "Geographical area",
+      "geographicArea": "Geographic area",
       "coordinates": "Geographic extent",
       "boundingBox": "North {north}°, South {south}°, East {east}°, West {west}°",
       "cloudCover": "Cloud cover percentage",
