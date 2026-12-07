@@ -105,17 +105,22 @@ export async function getDownloadOptions(
 }
 
 /**
- * Sjekker om brukeren kan bestille et begrenset datasett. Bare Ansattporten-brukere
- * mot Geonorges eget nedlastings-API kan sjekkes (v4), alle andre får "unknown".
+ * Sjekker om brukeren kan bestille et begrenset datasett, mot Geonorges eget
+ * nedlastings-API: v4 for Ansattporten og v3 for GeoID. Ikke innlogget, andre
+ * nedlastings-API-er og feil gir "unknown".
  */
 export async function checkDownloadAccess(
   provider: AuthProvider | null,
   uuid: string,
   getToken: () => Promise<string | null>,
 ): Promise<CanOrderResult> {
-  if (provider !== "ansattporten") return "unknown";
+  if (!provider) return "unknown";
 
-  const url = canOrderEndpoint(await resolveCapabilitiesUrl(uuid), uuid);
+  const url = canOrderEndpoint(
+    provider,
+    await resolveCapabilitiesUrl(uuid),
+    uuid,
+  );
   if (!url) return "unknown";
 
   const token = await getToken();
