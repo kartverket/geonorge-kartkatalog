@@ -227,7 +227,7 @@
     },
     "documentation": {
       "tegnereglerTitle": "Cartographic specification",
-      "tegnereglerDescription": "The cartography specification explains how the data should be visualized om maps, including the use of symbols, colours and styling",
+      "tegnereglerDescription": "The cartographic specification explains how the data should be visualized in maps, including the use of symbols, colours and styling",
       "viewTegneregler": "View cartographic specification",
       "viewCartography": "View digital cartography",
       "produktarkTitle": "Product sheet",
@@ -270,7 +270,7 @@
     },
     "error": {
       "heading": "Something went wrong",
-      "description": "Unable to load this page, Try again, or return to the frontpage.",
+      "description": "Unable to load this page. Try again, or return to the front page.",
       "reload": "Reload"
     },
     "notFound": {
