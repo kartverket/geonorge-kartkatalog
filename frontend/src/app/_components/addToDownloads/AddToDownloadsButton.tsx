@@ -16,8 +16,8 @@ import { useAuthInfo } from "@/components/AuthProvider";
 import { ConfirmDialog } from "@/components/ConfirmDialog/ConfirmDialog";
 import { useDictionary } from "@/components/I18nProvider";
 import { bffPath } from "@/lib/basePath";
+import { format } from "@/lib/i18n/dictionary";
 import { type Location, trackClick } from "@/posthog/posthog";
-import {format} from "@/lib/i18n/dictionary";
 
 export default function AddToDownloadsButton({
   items,

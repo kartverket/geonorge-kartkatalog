@@ -57,7 +57,9 @@ export default function ProductAlert({
   return (
     <div className="ds-alert" data-color="info">
       <h2 className="ds-heading" data-size="xs">
-        {alertsWithNotes.length === 1 ? format(t.headingSingular, { type: typeLabel }) : format(t.headingPlural, { type: typeLabel })}
+        {alertsWithNotes.length === 1
+          ? format(t.headingSingular, { type: typeLabel })
+          : format(t.headingPlural, { type: typeLabel })}
       </h2>
       <ul>
         {alertsWithNotes.map(({ alert, note, effectiveDate }, index) => {
