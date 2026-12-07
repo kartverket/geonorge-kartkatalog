@@ -26,15 +26,20 @@ export default async function Breadcrumbs({ segments }: BreadcrumbsProps) {
         const path = segment.href?.startsWith("/")
           ? segment.href
           : `/${segment.href}`;
+        // Check if link is external by testing if it start with http(s)://
+        // Needed to handle breadcrumb link to geonorge.no
+        const isExternal = /^https?:\/\//.test(segment.href ?? "");
+        const className = index === segments.length - 1 ? styles.current : "";
 
         const key = `breadcrumb-${index}`;
         return (
           <span key={key}>
-            {segment.href != null ? (
-              <Link
-                href={localizedPath(locale, path)}
-                className={index === segments.length - 1 ? styles.current : ""}
-              >
+            {isExternal ? (
+              <a href={segment.href} className={className}>
+                {segment.label}
+              </a>
+            ) : segment.href != null ? (
+              <Link href={localizedPath(locale, path)} className={className}>
                 {segment.label}
               </Link>
             ) : (
