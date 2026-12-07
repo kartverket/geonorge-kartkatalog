@@ -369,7 +369,10 @@ export async function checkCanOrder(
     await response.body?.cancel();
     if (response.status === 204) return "allowed";
     if (response.status === 403) return "denied";
-    console.warn(`Can-order check for ${url} returned ${response.status}`);
+    console.warn(
+      `Can-order check for ${url} returned ${response.status}` +
+        (response.redirected ? ` after redirect to ${response.url}` : ""),
+    );
     return "unknown";
   } catch (error) {
     console.warn(`Can-order check failed for ${url}`, error);
