@@ -9,6 +9,9 @@ const DownloadAccessSchema = z.object({
 
 export type DownloadAccess = z.infer<typeof DownloadAccessSchema>["access"];
 
+// Svarer ikke BFF innen fristen, blir svaret "unknown", så knappen ikke blir hengende
+const ACCESS_CHECK_TIMEOUT_MS = 10_000;
+
 /** Spør BFF om brukeren har rolle til å laste ned datasettet. Feil gir "unknown". */
 export async function fetchDownloadAccess(
   uuid: string,
@@ -20,7 +23,10 @@ export async function fetchDownloadAccess(
   try {
     const response = await fetch(
       `${bffPath}/download/${path}/${encodeURIComponent(uuid)}`,
-      { cache: "no-store" },
+      {
+        cache: "no-store",
+        signal: AbortSignal.timeout(ACCESS_CHECK_TIMEOUT_MS),
+      },
     );
     if (!response.ok) return "unknown";
     const parsed = DownloadAccessSchema.safeParse(await response.json());
