@@ -10,10 +10,10 @@ const NO_STORE = { "Cache-Control": "no-store" };
  * bruker samme innlogging som nettleseren valgte, og ikke den som står i cookien.
  */
 export function canOrderHandler(provider: AuthProvider) {
-  return async function GET(
+  return async (
     request: NextRequest,
     { params }: { params: Promise<{ uuid: string }> },
-  ) {
+  ) => {
     const { uuid } = await params;
 
     try {
