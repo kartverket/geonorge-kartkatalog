@@ -1,0 +1,89 @@
+"use client";
+
+import { Divider, Heading } from "@kv-designsystem/react";
+import { useDictionary } from "@/components/I18nProvider";
+import type { ConformanceItem } from "@/lib/schemas/product";
+import styles from "./ConformanceTab.module.css";
+
+export const ConformanceTab = ({
+  conformance,
+}: {
+  conformance: ConformanceItem;
+}) => {
+  const { productPage } = useDictionary();
+  return (
+    <div className={styles.conformanceTabContainer}>
+      <Heading data-size="xs">{productPage.tabs.conformance}</Heading>
+      {conformance.qualitySpecifications.map((item) => (
+        <ConformanceLine
+          key={`qualitySpecifications-${crypto.randomUUID()}`}
+          standard={item.title}
+          date={item.date}
+          explanation={item.explanation}
+          status={
+            item.pass
+              ? productPage.conformance.pass
+              : productPage.conformance.fail
+          }
+        />
+      ))}
+      {conformance.dataQualityMeasures.map((item) => (
+        <ConformanceLine
+          key={`dataQualityMeasures-${crypto.randomUUID()}`}
+          standard={item.measureDescription ?? "lol"}
+          result={`${item.value}`}
+          explanation={item.nameOfMeasure}
+        />
+      ))}
+    </div>
+  );
+};
+
+interface ConformanceLineProps {
+  standard: string;
+  date?: string | null;
+  result?: string | null;
+  explanation?: string | null;
+  status?: string | null;
+}
+
+const ConformanceLine = ({
+  standard,
+  date,
+  explanation,
+  status,
+  result,
+}: ConformanceLineProps) => {
+  const { productPage } = useDictionary();
+  return (
+    <>
+      <div>
+        <p>
+          <strong>{productPage.conformance.standard}: </strong> {standard}
+        </p>
+        {date != null && (
+          <p>
+            <strong>{productPage.conformance.date}: </strong> {date}
+          </p>
+        )}
+        {result != null && (
+          <p>
+            <strong>{productPage.conformance.result} :</strong> {result}
+          </p>
+        )}
+        {explanation != null && (
+          <p>
+            <strong>{productPage.conformance.explanation}: </strong>
+            {explanation}
+          </p>
+        )}
+        {status != null && (
+          <p>
+            <strong>{productPage.conformance.status}: </strong> {status}
+          </p>
+        )}
+      </div>
+      <Divider />
+    </>
+  );
+};

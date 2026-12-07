@@ -35,6 +35,23 @@ export const ReferenceSystemSchema = z.object({
   title: z.string().nullable(),
 });
 
+export const QualitySpecificationSchema = z.object({
+  title: z.string(),
+  date: z.string().nullable(),
+  dateType: z.string().nullable(),
+  explanation: z.string().nullable(),
+  pass: z.boolean().nullable(),
+  specificationHref: z.string().nullable(),
+  specificationIdentifier: z.string().nullable(),
+});
+
+export const DataQualityMeasureSchema = z.object({
+  nameOfMeasure: z.string().nullable(),
+  measureDescription: z.string().nullable(),
+  value: z.number().nullable(),
+  valueUnit: z.string().nullable(),
+});
+
 export const DistributionEntrySchema = z.object({
   url: z.string(),
   formatNames: z.array(z.string()),
@@ -124,7 +141,14 @@ export const ProductMetadataSchema = z.object({
   referenceSystems: z.array(ReferenceSystemSchema),
   distributionGroups: z.array(DistributionGroupSchema),
   coverageData: CoverageDataSchema.nullable(),
+  qualitySpecifications: z.array(QualitySpecificationSchema),
+  dataQualityMeasures: z.array(DataQualityMeasureSchema),
 });
+
+export type ConformanceItem = {
+  qualitySpecifications: z.infer<typeof QualitySpecificationSchema>[];
+  dataQualityMeasures: z.infer<typeof DataQualityMeasureSchema>[];
+};
 
 export type ProductConstraints = Partial<ProductLegalConstraints> & {
   securityConstraints: string | null;
