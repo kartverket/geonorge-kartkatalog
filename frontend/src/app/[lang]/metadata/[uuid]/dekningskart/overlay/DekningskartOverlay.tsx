@@ -6,8 +6,9 @@ import {
   Checkbox,
   Details,
   Heading,
+  Tooltip,
 } from "@kv-designsystem/react";
-import { XMarkIcon } from "@navikt/aksel-icons";
+import { QuestionmarkCircleIcon, XMarkIcon } from "@navikt/aksel-icons";
 import type { Coordinate } from "ol/coordinate";
 import type { FeatureInfo } from "@/app/_components/MapComponent/Content";
 import type { ProductMetadata } from "@/lib/schemas/product";
@@ -38,13 +39,14 @@ interface DekningskartOverlayProps {
   onFeatureInfoClose: () => void;
   locationClickedInfo?: LocationClickedInfo | null;
 }
-
 const SymbologyBox = ({
   status,
   label,
+  tooltip,
 }: {
   status?: string;
   label?: string;
+  tooltip?: string;
 }) => (
   <div className={styles.symbologyBox}>
     <div
@@ -52,6 +54,11 @@ const SymbologyBox = ({
       style={{ backgroundColor: statusColors.get(status ?? "") }}
     />
     <span>{label}</span>
+    {tooltip && (
+      <Tooltip content={tooltip}>
+        <QuestionmarkCircleIcon />
+      </Tooltip>
+    )}
   </div>
 );
 
@@ -149,6 +156,7 @@ export const DekningskartOverlay = ({
                         key={id}
                         status={id}
                         label={LayerIdToName.get(id)}
+                        tooltip={LayerIdToName.get(id)}
                       />
                     ),
                 )}

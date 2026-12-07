@@ -9,8 +9,8 @@ import type { CoverageDataSource } from "@/lib/schemas/product";
 export const LayerIdToName = new Map<string, string>([
   ["overview", "Kommune"],
   ["coverage", "Rutenett"],
-  ["fullstendig", "Fullstendig kartlagt"],
-  ["ufullstendig", "Ufullstendig kartlagt"],
+  ["fullstendig", "Fullstendig"],
+  ["ufullstendig", "Ufullstendig"],
   ["ikkeKartlagt", "Ikke kartlagt"],
   ["ikkeRelevant", "Ikke relevant"],
 ]);
