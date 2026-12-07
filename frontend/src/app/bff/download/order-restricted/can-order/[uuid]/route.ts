@@ -1,3 +1,5 @@
-// Egen sti for Ansattporten slik at ztoperator legger på tokenet,
-// uten at det stenger ute GeoID-brukere på /bff/download/can-order.
-export { GET } from "../../../can-order/[uuid]/route";
+import { canOrderHandler } from "../../../canOrderHandler";
+
+// Tilgangssjekk for Ansattporten. Ligger under order-restricted fordi ztoperator
+// bare legger på tokenet der.
+export const GET = canOrderHandler("ansattporten");
