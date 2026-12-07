@@ -216,6 +216,7 @@
       "license": "Access and usage restrictions",
       "useLimitations": "Use limitations",
       "accessConstraints": "Access constraints",
+      "useConstraints": "Use constraints",
       "licenseField": "License",
       "securityLevel": "Security classification",
       "processHistory": "Process history",

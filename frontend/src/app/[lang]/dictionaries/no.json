@@ -216,6 +216,7 @@
       "license": "Tilgangs- og bruksvilkår",
       "useLimitations": "Bruksbegrensninger",
       "accessConstraints": "Tilgangsrestriksjoner",
+      "useConstraints": "Bruksrestriksjoner",
       "licenseField": "Lisens",
       "securityLevel": "Sikkerhetsnivå",
       "processHistory": "Prosesshistorie",
