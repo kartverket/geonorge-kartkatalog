@@ -5,7 +5,7 @@ import { Button } from "@kv-designsystem/react";
 import { DownloadIcon, TrashIcon } from "@navikt/aksel-icons";
 import { type MouseEvent, useState } from "react";
 import { createPortal } from "react-dom";
-import { fetchDownloadAccess } from "@/app/_components/addToDownloads/downloadAccess";
+import { findDeniedUuids } from "@/app/_components/addToDownloads/downloadAccess";
 import {
   addItemsToDownloads,
   type DownloadItem,
@@ -78,33 +78,12 @@ export default function AddToDownloadsButton({
 
   const resolvedTrackingItem = trackingItem ?? validItems[0];
 
-  // Bare Ansattporten-brukere kan sjekkes på forhånd (se checkDownloadAccess).
-  // Andre får tilgangsfeilen når de bestiller.
-  async function findDeniedUuids(): Promise<Set<string>> {
-    if (
-      authState.status !== "authenticated" ||
-      authState.provider !== "ansattporten"
-    ) {
-      return new Set();
-    }
-    const restrictedItems = addableItems.filter(
-      (item) => item.accessType?.toLocaleLowerCase() !== "open",
-    );
-    if (restrictedItems.length === 0) return new Set();
-
+  // Innloggede brukere sjekkes før datasettene legges til (se checkDownloadAccess)
+  async function checkDeniedUuids(): Promise<Set<string>> {
+    if (authState.status !== "authenticated") return new Set();
     setIsCheckingAccess(true);
     try {
-      const results = await Promise.all(
-        restrictedItems.map(
-          async (item) =>
-            [item.uuid, await fetchDownloadAccess(item.uuid)] as const,
-        ),
-      );
-      return new Set(
-        results
-          .filter(([, access]) => access === "denied")
-          .map(([uuid]) => uuid),
-      );
+      return await findDeniedUuids(addableItems, authState.provider);
     } finally {
       setIsCheckingAccess(false);
     }
@@ -144,7 +123,7 @@ export default function AddToDownloadsButton({
       return;
     }
 
-    const deniedUuids = await findDeniedUuids();
+    const deniedUuids = await checkDeniedUuids();
     const allowedItems = addableItems.filter(
       (item) => !deniedUuids.has(item.uuid),
     );
