@@ -14,7 +14,6 @@ export const ProductKeywordSchema = z.object({
 
 export const LegalConstraintsSchema = z.object({
   accessConstraints: z.string().nullable(),
-  useConstraints: z.string().nullable(),
   useLimitations: z.array(z.string()),
   otherConstraintsLink: z.string().nullable(),
   otherConstraintsLinkText: z.string().nullable(),

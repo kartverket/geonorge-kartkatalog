@@ -271,7 +271,6 @@ function LicenseAccordion({
   const {
     useLimitations,
     accessConstraints,
-    useConstraints,
     otherConstraintsLink,
     otherConstraintsLinkText,
     securityConstraints,
@@ -280,7 +279,6 @@ function LicenseAccordion({
   const fields: Field[] = [
     { label: t.useLimitations, content: useLimitations?.join(", ") },
     { label: t.accessConstraints, content: accessConstraints },
-    { label: t.useConstraints, content: useConstraints },
     {
       label: t.licenseField,
       content: otherConstraintsLink && (
