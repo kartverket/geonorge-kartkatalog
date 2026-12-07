@@ -209,7 +209,7 @@
       "validTo": "Til {date}",
       "geographicArea": "Geografisk område",
       "coordinates": "Geografisk utstrekning",
-      "boundingBox": "Nord {north}°, Sør {south}°, Øst {east}°, Vest {west}°",
+      "boundingBox": "Nord {north}, Sør {south}, Øst {east}, Vest {west}",
       "cloudCover": "Skydekke prosent",
       "help": "Hjelp til bruk",
       "readMore": "Les mer",

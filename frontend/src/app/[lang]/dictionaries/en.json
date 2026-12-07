@@ -209,7 +209,7 @@
       "validTo": "Until {date}",
       "geographicArea": "Geographic area",
       "coordinates": "Geographic extent",
-      "boundingBox": "North {north}°, South {south}°, East {east}°, West {west}°",
+      "boundingBox": "North {north}, South {south}, East {east}, West {west}",
       "cloudCover": "Cloud cover percentage",
       "help": "Usage guidance",
       "readMore": "Read more",
