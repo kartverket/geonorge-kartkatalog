@@ -5,6 +5,7 @@ import { Button } from "@kv-designsystem/react";
 import { DownloadIcon, TrashIcon } from "@navikt/aksel-icons";
 import { type MouseEvent, useState } from "react";
 import { createPortal } from "react-dom";
+import { findDeniedUuids } from "@/app/_components/addToDownloads/downloadAccess";
 import {
   addItemsToDownloads,
   type DownloadItem,
@@ -46,6 +47,8 @@ export default function AddToDownloadsButton({
     tLogin: t.login,
   };
   const [showLoginDialog, setShowLoginDialog] = useState(false);
+  const [showNoAccessDialog, setShowNoAccessDialog] = useState(false);
+  const [isCheckingAccess, setIsCheckingAccess] = useState(false);
   const validItems = items.filter((i) => i.uuid && i.distributionUrl);
   const addableItems = validItems.filter(
     (i) =>
@@ -75,7 +78,20 @@ export default function AddToDownloadsButton({
 
   const resolvedTrackingItem = trackingItem ?? validItems[0];
 
-  const handleToggleDownloads = (event: MouseEvent<HTMLButtonElement>) => {
+  // Innloggede brukere sjekkes før datasettene legges til (se checkDownloadAccess)
+  async function checkDeniedUuids(): Promise<Set<string>> {
+    if (authState.status !== "authenticated") return new Set();
+    setIsCheckingAccess(true);
+    try {
+      return await findDeniedUuids(addableItems, authState.provider);
+    } finally {
+      setIsCheckingAccess(false);
+    }
+  }
+
+  const handleToggleDownloads = async (
+    event: MouseEvent<HTMLButtonElement>,
+  ) => {
     if (preventAccordionToggle) {
       event.preventDefault();
       event.stopPropagation();
@@ -107,7 +123,12 @@ export default function AddToDownloadsButton({
       return;
     }
 
-    addItemsToDownloads(addableItems);
+    const deniedUuids = await checkDeniedUuids();
+    const allowedItems = addableItems.filter(
+      (item) => !deniedUuids.has(item.uuid),
+    );
+    if (allowedItems.length > 0) addItemsToDownloads(allowedItems);
+    if (deniedUuids.size > 0) setShowNoAccessDialog(true);
   };
 
   return (
@@ -116,7 +137,10 @@ export default function AddToDownloadsButton({
         variant={variant ?? (isRemoving ? "secondary" : "primary")}
         data-size={size}
         className={className}
-        disabled={!needsLogin && !isRemoving && addableItems.length === 0}
+        disabled={
+          isCheckingAccess ||
+          (!needsLogin && !isRemoving && addableItems.length === 0)
+        }
         onClick={handleToggleDownloads}
       >
         {isRemoving ? (
@@ -145,6 +169,17 @@ export default function AddToDownloadsButton({
               savePendingDownloads(validItems);
               window.location.href = `${bffPath}/auth/geoid/login`;
             }}
+          />,
+          document.body,
+        )}
+      {showNoAccessDialog &&
+        createPortal(
+          <ConfirmDialog
+            open
+            heading={tDownloads.noAccess}
+            description={tDownloads.noAccessDescription}
+            cancelLabel={tLogin.loginCancel}
+            onCancelAction={() => setShowNoAccessDialog(false)}
           />,
           document.body,
         )}

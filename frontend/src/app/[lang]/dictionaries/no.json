@@ -73,7 +73,9 @@
     "add": "Legg til nedlasting",
     "addAll": "Legg alle til nedlasting",
     "remove": "Fjern fra nedlasting",
-    "removeAll": "Fjern alle fra nedlasting"
+    "removeAll": "Fjern alle fra nedlasting",
+    "noAccess": "Du har ikke tilgang til datasettet",
+    "noAccessDescription": "Ta kontakt med virksomheten din dersom du ønsker tilgang."
   },
   "accessState": {
     "access": {

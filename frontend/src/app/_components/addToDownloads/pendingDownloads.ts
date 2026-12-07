@@ -27,12 +27,11 @@ export function savePendingDownloads(items: DownloadItem[]) {
   }
 }
 
-/** Henter og fjerner det som venter, så det bare brukes én gang. Gammelt innhold ignoreres. */
-export function takePendingDownloads(): PendingDownloads | null {
+// Gammelt innhold regnes som ingenting
+function readPendingDownloads(): PendingDownloads | null {
   try {
     const stored = sessionStorage.getItem(PENDING_DOWNLOADS_KEY);
     if (!stored) return null;
-    sessionStorage.removeItem(PENDING_DOWNLOADS_KEY);
 
     const pending = JSON.parse(stored) as PendingDownloads;
     const isExpired =
@@ -41,4 +40,20 @@ export function takePendingDownloads(): PendingDownloads | null {
   } catch {
     return null;
   }
+}
+
+/** Siden brukeren skal tilbake til, uten å fjerne det som venter. */
+export function peekPendingReturnUrl(): string | null {
+  return readPendingDownloads()?.returnUrl ?? null;
+}
+
+/** Henter og fjerner det som venter, så det bare brukes én gang. */
+export function takePendingDownloads(): PendingDownloads | null {
+  const pending = readPendingDownloads();
+  try {
+    sessionStorage.removeItem(PENDING_DOWNLOADS_KEY);
+  } catch {
+    // Får vi ikke fjernet det, blir det uansett ignorert når det er for gammelt
+  }
+  return pending;
 }

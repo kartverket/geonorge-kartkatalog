@@ -73,7 +73,9 @@
     "add": "Add to downloads",
     "addAll": "Add all to downloads",
     "remove": "Remove from downloads",
-    "removeAll": "Remove all from downloads"
+    "removeAll": "Remove all from downloads",
+    "noAccess": "You do not have access to this dataset",
+    "noAccessDescription": "Contact your organisation if you need access."
   },
   "accessState": {
     "access": {
