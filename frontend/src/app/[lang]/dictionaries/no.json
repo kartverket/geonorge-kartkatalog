@@ -57,7 +57,7 @@
     "searchIn": "Søk etter {label}"
   },
   "datasetCard": {
-    "noPreview": "Ingen forhåndsvisning",
+    "noThumbnail": "Ingen illustrasjon",
     "website": "Nettside",
     "linkCopied": "Lenke kopiert"
   },
@@ -121,7 +121,7 @@
   },
   "login": {
     "loginRequired": "Logg inn for å laste ned",
-    "loginRequiredDescription": "Dette datasettet krever at du har tilgang for å kunne legge det til i nedlasting.",
+    "loginRequiredDescription": "Dette produktet krever at du har tilgang for å kunne legge det til i nedlasting.",
     "loginCancel": "Gå tilbake",
     "loginRequiredConfirm": "Logg inn og legg til"
   },
@@ -131,7 +131,8 @@
   "productPage": {
     "thumbnailAlt": "Kartforhåndsvisning",
     "alert": {
-      "heading": "Varsler for {type}",
+      "headingSingular": "Varsel for {type}",
+      "headingPlural": "Varsler for {type}",
       "effectiveFrom": "gjelder fra {date}",
       "goToAlert": "Gå til varsel"
     },
@@ -145,7 +146,7 @@
       "representationHelp": "Hvordan de geografiske dataene er representert",
       "resolutionScale": "Målestokktall",
       "resolutionScaleHelp": "Målestokken dataene er produsert i",
-      "fairStatus": "Metadatakvalitet (FAIR-status)",
+      "fairStatus": "Kvalitet (FAIR)",
       "fairStatusHelp": "FAIR står for Findable, Accessible, Interoperable, Reusable",
       "initiatives": "Initiativer og samarbeid",
       "initiativesHelp": "Nasjonale og internasjonale samarbeidsinitiativ datasettet inngår i",
@@ -154,7 +155,7 @@
       "formatsHelp": "Tilgjengelige nedlastingsformater"
     },
     "actions": {
-      "productPage": "Vis produktside",
+      "externalProductPage": "Ekstern produktinfo",
       "metadataXml": "Vis metadata XML",
       "editMetadata": "Rediger metadata",
       "coverageMap": "Vis dekningskart",
@@ -203,21 +204,21 @@
       "temporal": "Tidsparametre",
       "spatial": "Romlige parametre",
       "datePublished": "Publiseringsdato",
-      "dateUpdated": "Oppdatert (Ressurs)",
-      "dateMetadataUpdated": "Oppdatert (Metadata)",
+      "dateUpdated": "Ressurs oppdatert",
+      "dateMetadataUpdated": "Metadata oppdatert",
       "validityPeriod": "Gyldighetsperiode",
-      "validFrom": "Fra og med {date}",
-      "validTo": "Til og med {date}",
+      "validFrom": "Fra {date}",
+      "validTo": "Til {date}",
       "geographicArea": "Geografisk område",
-      "coordinates": "Koordinater",
-      "boundingBox": "Nord {north}°, Sør {south}°, Øst {east}°, Vest {west}°",
+      "coordinates": "Geografisk utstrekning",
+      "boundingBox": "Nord {north}, Sør {south}, Øst {east}, Vest {west}",
       "cloudCover": "Skydekke prosent",
       "help": "Hjelp til bruk",
       "readMore": "Les mer",
-      "license": "Lisens og restriksjoner",
+      "license": "Tilgangs- og bruksvilkår",
       "useLimitations": "Bruksbegrensninger",
       "accessConstraints": "Tilgangsrestriksjoner",
-      "useConstraints": "Brukerrestriksjoner",
+      "useConstraints": "Bruksrestriksjoner",
       "licenseField": "Lisens",
       "securityLevel": "Sikkerhetsnivå",
       "processHistory": "Prosesshistorie",
@@ -245,7 +246,7 @@
     },
     "fair": {
       "heading": "Metadatakvalitet (FAIR-status)",
-      "intro": "En FAIR-status gir en kort vurdering av hvor godt et datasett følger FAIR-prinsippene: Findable (søkbarhet), Accessible (tilgjengelighet), Interoperabel (interoperabilitet), Reusable (gjenbrukbar).",
+      "intro": "FAIR-status gir en kort vurdering av hvor godt et datasett følger FAIR-prinsippene: Findable (søkbarhet), Accessible (tilgjengelighet), Interoperabel (interoperabilitet), Reusable (gjenbrukbar).",
       "resultsHeading": "Resultater for dette datasettet",
       "total": "Total vurdering: {percent}%."
     },

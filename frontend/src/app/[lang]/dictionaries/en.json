@@ -7,7 +7,7 @@
     "search": "Search",
     "download": "Download",
     "copyLink": "Copy link",
-    "backToFrontPage": "Back to the front page",
+    "backToFrontPage": "Return to front page",
     "copied": "Copied",
     "and": "and"
   },
@@ -57,7 +57,7 @@
     "searchIn": "Search {label}"
   },
   "datasetCard": {
-    "noPreview": "No preview",
+    "noThumbnail": "No illustration",
     "website": "Website",
     "linkCopied": "Link copied"
   },
@@ -121,8 +121,8 @@
   },
   "login": {
     "loginRequired": "Sign in to download",
-    "loginRequiredDescription": "Access to this dataset is required before it can be added to downloads.",
-    "loginCancel": "Go back",
+    "loginRequiredDescription": "This product requires access permissions before you can add it to your downloads.",
+    "loginCancel": "Back",
     "loginRequiredConfirm": "Sign in and add"
   },
   "breadcrumbs": {
@@ -131,7 +131,8 @@
   "productPage": {
     "thumbnailAlt": "Map preview",
     "alert": {
-      "heading": "Alerts for {type}",
+      "headingSingular": "Alert for {type}",
+      "headingPlural": "Alerts for {type}",
       "effectiveFrom": "effective from {date}",
       "goToAlert": "Go to alert"
     },
@@ -145,7 +146,7 @@
       "representationHelp": "How the geographic data is represented",
       "resolutionScale": "Scale",
       "resolutionScaleHelp": "The scale the data was produced at",
-      "fairStatus": "Metadata quality (FAIR status)",
+      "fairStatus": "Quality (FAIR)",
       "fairStatusHelp": "FAIR stands for Findable, Accessible, Interoperable, Reusable",
       "initiatives": "Initiatives and collaboration",
       "initiativesHelp": "National and international collaboration initiatives the dataset is part of",
@@ -154,7 +155,7 @@
       "formatsHelp": "Available download formats"
     },
     "actions": {
-      "productPage": "View product page",
+      "externalProductPage": "External product info",
       "metadataXml": "View metadata XML",
       "editMetadata": "Edit metadata",
       "coverageMap": "View coverage map",
@@ -173,7 +174,7 @@
       "description": "Description",
       "formats": "Formats",
       "maintenanceFrequency": "Maintenance frequency",
-      "dateUpdated": "Resource last updated",
+      "dateUpdated": "Resource updated",
       "unitsOfDistribution": "Units of distribution",
       "referenceSystem": "Reference system",
       "geonorgeDownload": "Geonorge download",
@@ -196,41 +197,41 @@
     },
     "info": {
       "about": "About {type}",
-      "usageAndPurpose": "Usage and purpose",
-      "usage": "Usage",
+      "usageAndPurpose": "Specific usage and purpose",
+      "usage": "Specific usage",
       "purpose": "Purpose",
       "whenAndWhere": "When and where",
-      "temporal": "Temporal parameters",
-      "spatial": "Spatial parameters",
+      "temporal": "Temporal properties",
+      "spatial": "Spatial properties",
       "datePublished": "Publication date",
-      "dateUpdated": "Updated (resource)",
-      "dateMetadataUpdated": "Updated (metadata)",
+      "dateUpdated": "Resource updated",
+      "dateMetadataUpdated": "Metadata updated",
       "validityPeriod": "Validity period",
       "validFrom": "From {date}",
       "validTo": "Until {date}",
       "geographicArea": "Geographic area",
-      "coordinates": "Coordinates",
-      "boundingBox": "North {north}°, South {south}°, East {east}°, West {west}°",
+      "coordinates": "Geographic extent",
+      "boundingBox": "North {north}, South {south}, East {east}, West {west}",
       "cloudCover": "Cloud cover percentage",
-      "help": "Help with use",
+      "help": "Usage guidance",
       "readMore": "Read more",
-      "license": "License and restrictions",
+      "license": "Access and usage restrictions",
       "useLimitations": "Use limitations",
       "accessConstraints": "Access constraints",
       "useConstraints": "Use constraints",
       "licenseField": "License",
-      "securityLevel": "Security level",
+      "securityLevel": "Security classification",
       "processHistory": "Process history",
-      "detailed": "Detailed information",
+      "detailed": "Details",
       "collaborationAndLaws": "Collaboration and legislation",
       "datasetLanguage": "Dataset language",
       "namespace": "Dataset namespace",
       "datasetId": "Dataset ID"
     },
     "documentation": {
-      "tegnereglerTitle": "Cartography rules",
-      "tegnereglerDescription": "Cartography rules explain how the data should be visualised in maps, including symbols, colours and design.",
-      "viewTegneregler": "View cartography rules",
+      "tegnereglerTitle": "Cartographic specification",
+      "tegnereglerDescription": "The cartographic specification explains how the data should be visualized in maps, including the use of symbols, colours and styling",
+      "viewTegneregler": "View cartographic specification",
       "viewCartography": "View digital cartography",
       "produktarkTitle": "Product sheet",
       "produktarkDescription": "The product sheet gives a brief overview of the dataset's content, usage and key properties.",
@@ -240,20 +241,20 @@
       "viewProduktspesifikasjon": "View product specification",
       "viewDataModel": "View data model",
       "viewGmlSchema": "View GML schema",
-      "moreVersions": "See more versions",
+      "moreVersions": "See versions",
       "datePublished": "Date published: {date}"
     },
     "fair": {
       "heading": "Metadata quality (FAIR status)",
-      "intro": "A FAIR status gives a brief assessment of how well a dataset follows the FAIR principles: Findable, Accessible, Interoperable, Reusable.",
+      "intro": "FAIR status gives a brief assessment of how well a dataset follows the FAIR principles: Findable, Accessible, Interoperable, Reusable.",
       "resultsHeading": "Results for this dataset",
       "total": "Overall score: {percent}%."
     },
     "contact": {
-      "heading": "Contact the data owner",
+      "heading": "Contact data owner",
       "metadata": "Metadata contact",
-      "owner": "Subject matter contact",
-      "publisher": "Technical contact"
+      "owner": "Owner",
+      "publisher": "Publisher"
     },
     "loading": {
       "breadcrumbs": "Loading breadcrumb",
@@ -272,7 +273,7 @@
     },
     "error": {
       "heading": "Something went wrong",
-      "description": "We couldn't load this page. Try again, or go back to the front page.",
+      "description": "Unable to load this page. Try again, or return to the front page.",
       "reload": "Reload"
     },
     "notFound": {
