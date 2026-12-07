@@ -3,8 +3,10 @@
 import { Tag } from "@kv-designsystem/react";
 import type { Coordinate } from "ol/coordinate";
 import { useEffect, useState } from "react";
+import { useDictionary } from "@/components/I18nProvider";
 
 export const HeightSection = ({ position }: { position: Coordinate }) => {
+  const { coverageMap: t } = useDictionary();
   const [elevation, setElevation] = useState<number | null>(null);
 
   useEffect(() => {
@@ -42,7 +44,8 @@ export const HeightSection = ({ position }: { position: Coordinate }) => {
 
   return (
     <Tag>
-      Høyde: {elevation !== null ? elevation.toFixed(2) : "Laster..."} moh
+      {t.height}: {elevation !== null ? elevation.toFixed(2) : t.loadingHeight}{" "}
+      {t.heightUnit}
     </Tag>
   );
 };

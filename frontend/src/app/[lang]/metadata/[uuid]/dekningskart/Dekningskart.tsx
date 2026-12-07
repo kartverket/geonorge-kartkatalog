@@ -19,7 +19,6 @@ import {
 
 interface CoverageLayer {
   id: string;
-  label: string;
   order: number;
   layer: BaseLayer;
 }
@@ -46,7 +45,6 @@ export const Dekningskart = (props: DekningkartProps) => {
       );
       result.push({
         id: "overview",
-        label: "Dekningsoversikt",
         order: 11,
         layer: overview,
       });
@@ -59,7 +57,6 @@ export const Dekningskart = (props: DekningkartProps) => {
       );
       result.push({
         id: "coverage",
-        label: "Dekning",
         order: 10,
         layer: coverage,
       });
@@ -73,15 +70,15 @@ export const Dekningskart = (props: DekningkartProps) => {
         },
       );
 
-      const splitLayerConfig: { id: CoverageStatus; label: string }[] = [
-        { id: "fullstendig", label: "Fullstendig" },
-        { id: "ufullstendig", label: "Ufullstendig" },
-        { id: "ikkeKartlagt", label: "Ikke kartlagt" },
-        { id: "ikkeRelevant", label: "Ikke relevant" },
+      const splitLayerConfig: { id: CoverageStatus }[] = [
+        { id: "fullstendig" },
+        { id: "ufullstendig" },
+        { id: "ikkeKartlagt" },
+        { id: "ikkeRelevant" },
       ];
 
       const splitLayers = splitLayerConfig
-        .map(({ id, label }, i) => {
+        .map(({ id }, i) => {
           const styleFunction = getCompletenessStyleFunction(id);
           const featuresForLayer = features.filter(
             (feature) => feature.get("dekningsstatus") === id,
@@ -96,7 +93,6 @@ export const Dekningskart = (props: DekningkartProps) => {
           });
           return {
             id,
-            label,
             order: result.length + i,
             layer,
           };

@@ -4,16 +4,14 @@ import TileLayer from "ol/layer/Tile";
 import VectorLayer from "ol/layer/Vector";
 import { TileWMS } from "ol/source";
 import VectorSource from "ol/source/Vector";
+import type { Dictionary } from "@/lib/i18n/dictionary";
 import type { CoverageDataSource } from "@/lib/schemas/product";
 
-export const LayerIdToName = new Map<string, string>([
-  ["overview", "Kommune"],
-  ["coverage", "Rutenett"],
-  ["fullstendig", "Fullstendig kartlagt"],
-  ["ufullstendig", "Ufullstendig kartlagt"],
-  ["ikkeKartlagt", "Ikke kartlagt"],
-  ["ikkeRelevant", "Ikke relevant"],
-]);
+export const getLayer = (
+  layers: Dictionary["coverageMap"]["layers"],
+  id: string,
+): { name: string; tooltip?: string } | undefined =>
+  id in layers ? layers[id as keyof typeof layers] : undefined;
 
 export const getLayerFromCoverageData = (
   data: CoverageDataSource,

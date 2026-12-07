@@ -6,12 +6,14 @@ import {
   Checkbox,
   Details,
   Heading,
+  Tooltip,
 } from "@kv-designsystem/react";
-import { XMarkIcon } from "@navikt/aksel-icons";
+import { QuestionmarkCircleIcon, XMarkIcon } from "@navikt/aksel-icons";
 import type { Coordinate } from "ol/coordinate";
 import type { FeatureInfo } from "@/app/_components/MapComponent/Content";
+import { useDictionary } from "@/components/I18nProvider";
 import type { ProductMetadata } from "@/lib/schemas/product";
-import { LayerIdToName } from "../layerUtils";
+import { getLayer } from "../layerUtils";
 import { statusColors } from "../styleFunctions";
 import { CoordinateSection } from "./CoordinateSection";
 import styles from "./DekningskartOverlay.module.css";
@@ -38,13 +40,14 @@ interface DekningskartOverlayProps {
   onFeatureInfoClose: () => void;
   locationClickedInfo?: LocationClickedInfo | null;
 }
-
 const SymbologyBox = ({
   status,
   label,
+  tooltip,
 }: {
   status?: string;
   label?: string;
+  tooltip?: string;
 }) => (
   <div className={styles.symbologyBox}>
     <div
@@ -52,6 +55,11 @@ const SymbologyBox = ({
       style={{ backgroundColor: statusColors.get(status ?? "") }}
     />
     <span>{label}</span>
+    {tooltip && (
+      <Tooltip content={tooltip}>
+        <QuestionmarkCircleIcon />
+      </Tooltip>
+    )}
   </div>
 );
 
@@ -63,6 +71,7 @@ export const DekningskartOverlay = ({
   onFeatureInfoClose,
   locationClickedInfo,
 }: DekningskartOverlayProps) => {
+  const { coverageMap: t } = useDictionary();
   const showSymbology =
     layerVisibility.fullstendig ||
     layerVisibility.ufullstendig ||
@@ -76,21 +85,21 @@ export const DekningskartOverlay = ({
           <Card className={styles.mapControlCard}>
             <Heading level={3}>{metadata.title}</Heading>
             <Heading level={4} data-size={"xs"}>
-              Lagvisning
+              {t.layerView}
             </Heading>
             {(layerIds.includes("overview") ||
               layerIds.includes("coverage")) && (
               <Details defaultOpen>
-                <Details.Summary>Se dekningskart</Details.Summary>
+                <Details.Summary>{t.viewCoverageMap}</Details.Summary>
                 <Details.Content>
                   <Heading level={4} data-size={"2xs"}>
-                    Velg detaljeringsnivå
+                    {t.selectDetailLevel}
                   </Heading>
                   <fieldset className={styles.controlFielsset}>
                     {layerIds.includes("overview") ? (
                       <LayerCheckbox
                         id="overview"
-                        label="Kommune"
+                        label={t.layers.overview.name}
                         visible={layerVisibility.overview}
                         onVisibilityChange={onVisibilityChange}
                       />
@@ -98,7 +107,7 @@ export const DekningskartOverlay = ({
                     {layerIds.includes("coverage") ? (
                       <LayerCheckbox
                         id="coverage"
-                        label="Rutenett"
+                        label={t.layers.coverage.name}
                         visible={layerVisibility.coverage}
                         onVisibilityChange={onVisibilityChange}
                       />
@@ -111,12 +120,10 @@ export const DekningskartOverlay = ({
             layerIds.includes("ufullstendig") ||
             layerIds.includes("ikkeKartlagt") ? (
               <Details defaultOpen>
-                <Details.Summary>
-                  Se fullstendighetsdekningskart
-                </Details.Summary>
+                <Details.Summary>{t.viewCompletenessMap}</Details.Summary>
                 <Details.Content>
                   <Heading level={4} data-size={"2xs"}>
-                    Velg dekningsstatus
+                    {t.selectCoverageStatus}
                   </Heading>
                   <fieldset className={styles.controlFielsset}>
                     {fullstendighetsDekningsLayers.map(
@@ -125,7 +132,7 @@ export const DekningskartOverlay = ({
                           <LayerCheckbox
                             key={id}
                             id={id}
-                            label={LayerIdToName.get(id)}
+                            label={getLayer(t.layers, id)?.name}
                             visible={layerVisibility[id]}
                             onVisibilityChange={onVisibilityChange}
                           />
@@ -139,7 +146,7 @@ export const DekningskartOverlay = ({
           {showSymbology && (
             <Card className={styles.mapControlCard}>
               <Heading level={3} data-size="2xs">
-                Tegnforklaring
+                {t.legend}
               </Heading>
               <div className={styles.symbologyBoxContainer}>
                 {fullstendighetsDekningsLayers.map(
@@ -148,7 +155,8 @@ export const DekningskartOverlay = ({
                       <SymbologyBox
                         key={id}
                         status={id}
-                        label={LayerIdToName.get(id)}
+                        label={getLayer(t.layers, id)?.name}
+                        tooltip={getLayer(t.layers, id)?.tooltip}
                       />
                     ),
                 )}
@@ -166,17 +174,21 @@ export const DekningskartOverlay = ({
               <div className={styles.featureInfoContainer}>
                 <div className={styles.featureInfoHeader}>
                   <Heading level={3} data-size="xs">
-                    Informasjon
+                    {t.information}
                   </Heading>
 
-                  <Button onClick={onFeatureInfoClose} variant="tertiary">
+                  <Button
+                    onClick={onFeatureInfoClose}
+                    variant="tertiary"
+                    aria-label={t.closeInfo}
+                  >
                     <XMarkIcon></XMarkIcon>
                   </Button>
                 </div>
                 <HeightSection position={locationClickedInfo.coordinate} />
                 {locationClickedInfo.coordinate && (
                   <Details defaultOpen>
-                    <Details.Summary>Koordinater</Details.Summary>
+                    <Details.Summary>{t.coordinates}</Details.Summary>
                     <Details.Content>
                       <CoordinateSection
                         coord={locationClickedInfo.coordinate}
@@ -188,7 +200,7 @@ export const DekningskartOverlay = ({
 
                 {locationClickedInfo.featureInfoResults.length > 0 && (
                   <Details defaultOpen>
-                    <Details.Summary>Objektinformasjon</Details.Summary>
+                    <Details.Summary>{t.featureInfo}</Details.Summary>
                     <Details.Content>
                       <FeatureInfoContent
                         featureInfos={locationClickedInfo.featureInfoResults}
