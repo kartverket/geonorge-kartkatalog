@@ -12,6 +12,8 @@ import Stroke from "ol/style/Stroke";
 import Style from "ol/style/Style";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import MapComponent from "@/app/_components/MapComponent/MapComponent";
+import { useDictionary } from "@/components/I18nProvider";
+import { format } from "@/lib/i18n/dictionary";
 import styles from "./DrawAreaDialog.module.css";
 import {
   type GridLayerName,
@@ -53,8 +55,9 @@ export function GridSelectDialog({
   onCloseAction,
   onConfirmAction,
 }: GridSelectDialogProps) {
+  const { downloadPage, common } = useDictionary();
   const componentRef = useRef<HTMLDivElement>(null);
-  // Valgene i kartet lagres først når brukeren trykker «Bruk valgte ruter»
+  // Valgene i kartet lagres først når brukeren trykker bekreft-knappen
   const [draftCodes, setDraftCodes] = useState(selectedCodes);
 
   const vectorLayer = useMemo(
@@ -107,12 +110,9 @@ export function GridSelectDialog({
     <Dialog open onClose={onCloseAction} className={styles.dialog}>
       <Dialog.Block className={styles.titleBlock}>
         <Heading level={2} data-size="xs">
-          Velg ruter fra kart
+          {downloadPage.gridSelect.heading}
         </Heading>
-        <Paragraph>
-          Klikk på rutene du vil laste ned, og klikk igjen for å fjerne en rute.
-          Grå ruter kan ikke velges.
-        </Paragraph>
+        <Paragraph>{downloadPage.gridSelect.description}</Paragraph>
       </Dialog.Block>
       <Dialog.Block className={styles.mapBlock}>
         <div className={styles.mapContainer} ref={componentRef}>
@@ -125,22 +125,25 @@ export function GridSelectDialog({
           />
         </div>
         <Paragraph data-size="sm">
-          {draftCodes.length === 1
-            ? "1 rute valgt"
-            : `${draftCodes.length} ruter valgt`}
+          {format(
+            draftCodes.length === 1
+              ? downloadPage.areaBlock.cellsSelected.one
+              : downloadPage.areaBlock.cellsSelected.other,
+            { count: draftCodes.length },
+          )}
         </Paragraph>
       </Dialog.Block>
       <Dialog.Block>
         <div className={styles.buttonRow}>
           <Button type="button" variant="secondary" onClick={onCloseAction}>
-            Avbryt
+            {common.cancel}
           </Button>
           <Button
             type="button"
             variant="primary"
             onClick={() => onConfirmAction(draftCodes)}
           >
-            Bruk valgte ruter
+            {downloadPage.gridSelect.confirm}
           </Button>
         </div>
       </Dialog.Block>

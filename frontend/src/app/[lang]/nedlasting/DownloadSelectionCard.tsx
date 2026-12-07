@@ -27,7 +27,6 @@ export type DownloadSelectionCardProps = {
   distributionUrl: string;
   options: DownloadOptions | null;
   isLoadingOptions: boolean;
-  optionsError: string | null;
   selection: DownloadSelection;
   onSelectionChangeAction: (uuid: string, selection: DownloadSelection) => void;
   isOrdering?: boolean;
@@ -43,17 +42,18 @@ export function DownloadSelectionCard({
   distributionUrl,
   options,
   isLoadingOptions,
-  optionsError,
   selection,
   onSelectionChangeAction,
   isOrdering = false,
   defaultExpanded = false,
 }: DownloadSelectionCardProps) {
-  const t = useDictionary().productTypes;
+  const { productTypes, common, downloadPage } = useDictionary();
   const [expanded, setExpanded] = useState(defaultExpanded);
   const locale = useLocale();
 
-  const typeLabel = hierarchyLevel ? t[hierarchyLevel] : t.default;
+  const typeLabel = hierarchyLevel
+    ? productTypes[hierarchyLevel]
+    : productTypes.default;
 
   const detailsId = useId();
 
@@ -66,7 +66,7 @@ export function DownloadSelectionCard({
             data-size="sm"
             aria-expanded={expanded}
             aria-controls={detailsId}
-            aria-label={expanded ? "Skjul detaljer" : "Vis detaljer"}
+            aria-label={expanded ? common.hideDetails : common.showDetails}
             onClick={() => setExpanded((isExpanded) => !isExpanded)}
           >
             {expanded ? (
@@ -113,7 +113,7 @@ export function DownloadSelectionCard({
               }
             >
               <ExternalLinkIcon aria-hidden={"true"} />
-              <span>Vis produktsiden</span>
+              <span>{downloadPage.list.productPage}</span>
             </a>
           </Button>
           <AddToDownloadsButton
@@ -134,7 +134,6 @@ export function DownloadSelectionCard({
       {expanded ? (
         <div id={detailsId} className={styles.expandedContent}>
           <DownloadOptionsForm
-            error={optionsError}
             isLoading={isLoadingOptions}
             options={options}
             selection={selection}

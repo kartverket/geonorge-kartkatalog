@@ -1,19 +1,22 @@
+"use client";
+
 import { Avatar } from "@kv-designsystem/react";
 import { CheckmarkIcon } from "@navikt/aksel-icons";
+import { useDictionary } from "@/components/I18nProvider";
 import styles from "./DownloadStepper.module.css";
 
 export type DownloadStep = "bestilling" | "last-ned";
 
-const STEPS: { key: DownloadStep; label: string }[] = [
-  { key: "bestilling", label: "Bestilling" },
-  { key: "last-ned", label: "Nedlasting" },
-];
-
 export function DownloadStepper({ step }: { step: DownloadStep }) {
+  const t = useDictionary().downloadPage.steps;
+  const STEPS: { key: DownloadStep; label: string }[] = [
+    { key: "bestilling", label: t.order },
+    { key: "last-ned", label: t.download },
+  ];
   const currentIndex = STEPS.findIndex((s) => s.key === step);
 
   return (
-    <ol className={styles.stepper} aria-label="Fremdrift i bestilling">
+    <ol className={styles.stepper} aria-label={t.label}>
       {STEPS.flatMap((s, index) => {
         const status =
           index < currentIndex

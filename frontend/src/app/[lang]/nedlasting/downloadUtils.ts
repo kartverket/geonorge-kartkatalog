@@ -28,7 +28,6 @@ export type DownloadCard = {
 export type DownloadOptionsState = {
   options: DownloadOptions | null;
   isLoading: boolean;
-  error: string | null;
 };
 
 export type DownloadOptionsByUuid = Record<string, DownloadOptionsState>;
@@ -297,4 +296,20 @@ function toDownloadOrderProjection(
 ): DownloadOrderProjectionInput {
   const { code, name, codespace } = projection;
   return { code, name, codespace };
+}
+
+export function getAreaSuggestionOptions(
+  areas: DownloadAreaOption[],
+  areaTypeLabels: Record<string, string>,
+): { label: string; value: string }[] {
+  return areas.map(({ area }) => {
+    const areaType = area.type
+      ? (areaTypeLabels[area.type] ?? area.type)
+      : null;
+
+    return {
+      label: areaType ? `${area.name} (${areaType})` : area.name,
+      value: area.code,
+    };
+  });
 }

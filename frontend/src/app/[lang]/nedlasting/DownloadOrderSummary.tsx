@@ -1,4 +1,8 @@
+"use client";
+
 import { Heading } from "@kv-designsystem/react";
+import { useDictionary } from "@/components/I18nProvider";
+import { format } from "@/lib/i18n/dictionary";
 import type { DownloadOrderResult } from "@/lib/schemas/download";
 import styles from "./DownloadOrderSummary.module.css";
 import { filterProducts, groupOrderedProducts } from "./downloadOrderGrouping";
@@ -12,7 +16,8 @@ export function DownloadOrderSummary({
   orderResult: DownloadOrderResult;
   cards: DownloadCard[];
 }) {
-  const products = groupOrderedProducts(orderResult, cards);
+  const t = useDictionary().downloadPage.summary;
+  const products = groupOrderedProducts(orderResult, cards, t);
   const readyProducts = filterProducts(
     products,
     (format) => format.isReady && format.downloadUrl !== null,
@@ -28,7 +33,7 @@ export function DownloadOrderSummary({
       {readyProducts.length > 0 ? (
         <section>
           <Heading level={2} data-size="sm">
-            Klar til nedlasting ({readyProducts.length})
+            {format(t.ready, { count: readyProducts.length })}
           </Heading>
           <div className={styles.productList}>
             {readyProducts.map((product) => (
@@ -41,7 +46,7 @@ export function DownloadOrderSummary({
       {failedProducts.length > 0 ? (
         <section>
           <Heading level={2} data-size="sm">
-            Ikke tilgjengelig ({failedProducts.length})
+            {format(t.unavailable, { count: failedProducts.length })}
           </Heading>
           <div className={styles.productList}>
             {failedProducts.map((product) => (
@@ -54,7 +59,7 @@ export function DownloadOrderSummary({
       {processingProducts.length > 0 ? (
         <section>
           <Heading level={2} data-size="sm">
-            Under behandling ({processingProducts.length})
+            {format(t.processing, { count: processingProducts.length })}
           </Heading>
           <div className={styles.productList}>
             {processingProducts.map((product) => (
