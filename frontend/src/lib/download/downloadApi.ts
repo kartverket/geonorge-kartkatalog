@@ -95,9 +95,9 @@ export function capabilitiesEndpoint(
 }
 
 /**
- * Adressen til tilgangssjekken. Ansattporten bruker v4 (`can-order`), GeoID bruker v3
- * (`can-download`, under capabilities-adressen fra metadata). Null når
- * nedlastings-API-et ikke er vårt eget, siden brukerens token sendes med.
+ * * Adressen til tilgangssjekken (`can-order`). Ansattporten bruker v4, GeoID bruker v3
+ *  under capabilities-adressen fra metadata. Null når nedlastings-API-et ikke er vårt
+ *  eget, siden brukerens token sendes med.
  */
 export function canOrderEndpoint(
   provider: AuthProvider,
@@ -110,7 +110,7 @@ export function canOrderEndpoint(
 
   return provider === "ansattporten"
     ? `${url.origin}/api/v4/datasets/${id}/can-order`
-    : `${url.href.replace(/\/+$/, "")}/${id}/can-download`;
+    : `${url.href.replace(/\/+$/, "")}/${id}/can-order`;
 }
 
 function allowedTokenOrigins(): Set<string> {
