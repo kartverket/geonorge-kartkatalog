@@ -73,7 +73,9 @@
     "add": "Legg til nedlasting",
     "addAll": "Legg alle til nedlasting",
     "remove": "Fjern fra nedlasting",
-    "removeAll": "Fjern alle fra nedlasting"
+    "removeAll": "Fjern alle fra nedlasting",
+    "noAccess": "Du har ikke tilgang til datasettet",
+    "noAccessDescription": "Ta kontakt med virksomheten din dersom du ønsker tilgang."
   },
   "accessState": {
     "access": {
@@ -131,6 +133,53 @@
   },
   "breadcrumbs": {
     "label": "Brødsmulesti"
+  },
+  "coverageMap": {
+    "noCoverage": "Ingen dekning tilgjengelig",
+    "breadcrumbCurrent": "Dekningskart",
+    "loading": "Laster dekningskart",
+    "layerView": "Lagvisning",
+    "viewCoverageMap": "Se dekningskart",
+    "selectDetailLevel": "Velg detaljeringsnivå",
+    "viewCompletenessMap": "Se fullstendighetsdekningskart",
+    "selectCoverageStatus": "Velg dekningsstatus",
+    "legend": "Tegnforklaring",
+    "information": "Informasjon",
+    "closeInfo": "Lukk informasjon",
+    "coordinates": "Koordinater",
+    "coordinatesLabel": "Koordinater:",
+    "coordinateEast": "Ø",
+    "coordinateNorth": "N",
+    "copyCoordinates": "Kopier koordinatene",
+    "featureInfo": "Objektinformasjon",
+    "unknownLayer": "Ukjent lag",
+    "fromLayer": "Fra laget \"{layer}\"",
+    "municipalityName": "Kommunenavn",
+    "municipalityNumber": "Kommunenummer",
+    "objectId": "Objektid",
+    "height": "Høyde",
+    "heightUnit": "moh",
+    "loadingHeight": "Laster...",
+    "layers": {
+      "overview": { "name": "Kommune" },
+      "coverage": { "name": "Rutenett" },
+      "fullstendig": {
+        "name": "Fullstendig",
+        "tooltip": "Du kan stole på datasettet, også der det er tomt."
+      },
+      "ufullstendig": {
+        "name": "Ufullstendig",
+        "tooltip": "Det finnes data, men bildet er ikke komplett."
+      },
+      "ikkeKartlagt": {
+        "name": "Ikke kartlagt",
+        "tooltip": "Fravær av data er ikke fravær av fenomen."
+      },
+      "ikkeRelevant": {
+        "name": "Ikke relevant",
+        "tooltip": "Fenomenet kan ikke forventes her."
+      }
+    }
   },
   "productPage": {
     "thumbnailAlt": "Kartforhåndsvisning",

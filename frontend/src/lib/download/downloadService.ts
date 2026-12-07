@@ -10,8 +10,11 @@ import type {
 } from "@/lib/schemas/download";
 import {
   areaCodelistUrl,
+  type CanOrderResult,
+  canOrderEndpoint,
   capabilitiesEndpoint,
   checkAvailability,
+  checkCanOrder,
   DownloadApiError,
   type DownloadApiOrderLine,
   type DownloadApiOrderReceiptFile,
@@ -94,6 +97,29 @@ export async function getDownloadOptions(
       : null,
     maxAreaKm2: capabilities.maxArea ?? null,
   };
+}
+
+/**
+ * Sjekker om brukeren kan bestille et begrenset datasett, mot Geonorges eget
+ * nedlastings-API: v4 for Ansattporten og v3 for GeoID. Ikke innlogget, andre
+ * nedlastings-API-er og feil gir "unknown".
+ */
+export async function checkDownloadAccess(
+  provider: AuthProvider | null,
+  uuid: string,
+  getToken: () => Promise<string | null>,
+): Promise<CanOrderResult> {
+  if (!provider) return "unknown";
+
+  const url = canOrderEndpoint(
+    provider,
+    await resolveCapabilitiesUrl(uuid),
+    uuid,
+  );
+  if (!url) return "unknown";
+
+  const token = await getToken();
+  return token ? checkCanOrder(url, token) : "unknown";
 }
 
 type ResolvedOrderLine = {

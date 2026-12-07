@@ -12,12 +12,10 @@ export default async function DekningskartPage({
   params: Promise<{ uuid: string }>;
 }) {
   const uuid = (await params).uuid;
-  const [metadata, dictionary] = await Promise.all([
-    getMetadata(uuid),
-    getDictionary(),
-  ]);
+  const metadata = await getMetadata(uuid);
+  const { coverageMap: t } = await getDictionary();
   if (!shouldShowCoverageMap(metadata)) {
-    return <p>No coverage available</p>;
+    return <p>{t.noCoverage}</p>;
   }
   const coverageCompletenessUrl =
     metadata.coverageData?.completenessCoverageData?.type === "GEOJSON" &&
@@ -43,7 +41,7 @@ export default async function DekningskartPage({
               label: metadata.title ?? "-",
               href: `metadata/${uuid}`,
             },
-            { label: "Dekningskart" },
+            { label: t.breadcrumbCurrent },
           ]}
         />
       </div>
