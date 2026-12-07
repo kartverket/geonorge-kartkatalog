@@ -47,10 +47,6 @@ export function MultiSuggestion({
         ? (allSelectedLabel ?? t.allSelected)
         : t.noMatches;
 
-  // Designsystemet regner ikke ut "Ingen treff" på nytt når alternativene endrer
-  // seg inni listen, så listen lages på nytt når alternativene endrer seg
-  const optionsKey = options.map((option) => option.value).join("\n");
-
   return (
     <Suggestion
       className={styles.suggestion}
@@ -76,7 +72,7 @@ export function MultiSuggestion({
         disabled={options.length === 0 || isOrdering || disabled}
       />
       <Suggestion.Clear aria-label={t.clear} />
-      <Suggestion.List key={optionsKey}>
+      <Suggestion.List>
         <Suggestion.Empty>{emptyLabel}</Suggestion.Empty>
         {options.map((option) => (
           <Suggestion.Option

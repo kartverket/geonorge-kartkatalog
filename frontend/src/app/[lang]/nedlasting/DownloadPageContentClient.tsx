@@ -17,11 +17,13 @@ import { clearDownloads } from "@/app/_components/addToDownloads/downloadStorage
 import { useSelectedDownloadUuids } from "@/app/_components/addToDownloads/useDownloads";
 import {
   appendBulkAreaBlocks,
+  filterAreaBlockForProduct,
+} from "@/app/[lang]/nedlasting/bulkSelection";
+import {
   createDownloadOrderItems,
   type DownloadCard,
   type DownloadSelection,
   EMPTY_DOWNLOAD_SELECTION,
-  filterAreaBlockForProduct,
   getMissingDownloadSelectionFields,
 } from "@/app/[lang]/nedlasting/downloadUtils";
 import { MultiSuggestion } from "@/app/[lang]/nedlasting/MultiSuggestion";

@@ -7,10 +7,8 @@ import { useDictionary } from "@/components/I18nProvider";
 import { format } from "@/lib/i18n/dictionary";
 import styles from "./DownloadOptionsForm.module.css";
 import { DrawAreaDialog } from "./DrawAreaDialog";
-import type {
-  DownloadAreaBlock,
-  DownloadAreaBlockAvailability,
-} from "./downloadUtils";
+import type { DownloadAreaBlockAvailability } from "./downloadAvailability";
+import type { DownloadAreaBlock } from "./downloadUtils";
 import { getAreaSuggestionOptions } from "./downloadUtils";
 import { GridSelectDialog } from "./GridSelectDialog";
 import { isSupportedGridLayer } from "./gridLayers";

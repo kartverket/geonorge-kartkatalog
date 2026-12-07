@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
-const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
+const rawBasePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
+// Muliggjør at vi eks. kan sette basePath til / i workflow_dispatch eller andre miljøer.
+// Next godtar ikke "/" som basePath, men vi ønsker å sette / som rot i workflow dispatch.
+const basePath = rawBasePath === "/" ? "" : rawBasePath;
 const displayFullUrl = process.env.NEXT_PUBLIC_DISPLAY_FULL_URL === "true";
 
 const nextConfig: NextConfig = {

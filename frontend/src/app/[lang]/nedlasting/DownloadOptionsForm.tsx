@@ -6,17 +6,17 @@ import { useDictionary } from "@/components/I18nProvider";
 import type { DownloadOptions } from "@/lib/schemas/download";
 import { AreaBlockFields } from "./AreaBlockFields";
 import styles from "./DownloadOptionsForm.module.css";
+import { resolveAreaBlockAvailability } from "./downloadAvailability";
 import {
   addAreaBlock,
   canAddAreaBlock,
   type DownloadSelection,
   removeAreaBlock,
-  resolveAreaBlockAvailability,
-  selectAreaBlockArea,
-  selectAreaBlockFormats,
-  selectAreaBlockGridCells,
-  selectAreaBlockPolygon,
-  selectAreaBlockProjections,
+  setBlockArea,
+  setBlockFormats,
+  setBlockGridCells,
+  setBlockPolygon,
+  setBlockProjections,
 } from "./downloadUtils";
 
 type DownloadOptionsFormProps = {
@@ -64,17 +64,17 @@ export function DownloadOptionsForm({
             canRemove={selection.areaBlocks.length > 1}
             onChangeAreaAction={(areaCode) =>
               onSelectionChangeAction(
-                selectAreaBlockArea(selection, blockIndex, areaCode),
+                setBlockArea(selection, blockIndex, areaCode),
               )
             }
             onChangePolygonAction={(polygon) =>
               onSelectionChangeAction(
-                selectAreaBlockPolygon(selection, blockIndex, polygon),
+                setBlockPolygon(selection, blockIndex, polygon),
               )
             }
             onChangeGridCellsAction={(gridCellCodes) =>
               onSelectionChangeAction(
-                selectAreaBlockGridCells(
+                setBlockGridCells(
                   selection,
                   blockIndex,
                   gridCellCodes,
@@ -84,16 +84,12 @@ export function DownloadOptionsForm({
             }
             onChangeProjectionsAction={(projectionCodes) =>
               onSelectionChangeAction(
-                selectAreaBlockProjections(
-                  selection,
-                  blockIndex,
-                  projectionCodes,
-                ),
+                setBlockProjections(selection, blockIndex, projectionCodes),
               )
             }
             onChangeFormatsAction={(formatNames) =>
               onSelectionChangeAction(
-                selectAreaBlockFormats(selection, blockIndex, formatNames),
+                setBlockFormats(selection, blockIndex, formatNames),
               )
             }
             onRemoveAction={() =>
