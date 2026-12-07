@@ -131,6 +131,53 @@
     "loginCancel": "Back",
     "loginRequiredConfirm": "Sign in and add"
   },
+  "coverageMap": {
+    "noCoverage": "No coverage available",
+    "breadcrumbCurrent": "Coverage map",
+    "loading": "Loading coverage map",
+    "layerView": "Layers",
+    "viewCoverageMap": "View coverage map",
+    "selectDetailLevel": "Select level of detail",
+    "viewCompletenessMap": "View completeness coverage map",
+    "selectCoverageStatus": "Select coverage status",
+    "legend": "Legend",
+    "information": "Information",
+    "closeInfo": "Close information",
+    "coordinates": "Coordinates",
+    "coordinatesLabel": "Coordinates:",
+    "coordinateEast": "E",
+    "coordinateNorth": "N",
+    "copyCoordinates": "Copy coordinates",
+    "featureInfo": "Feature information",
+    "unknownLayer": "Unknown layer",
+    "fromLayer": "From layer \"{layer}\"",
+    "municipalityName": "Municipality name",
+    "municipalityNumber": "Municipality number",
+    "objectId": "Object ID",
+    "height": "Height",
+    "heightUnit": "m.a.s.l.",
+    "loadingHeight": "Loading...",
+    "layers": {
+      "overview": { "name": "Municipality" },
+      "coverage": { "name": "Grid" },
+      "fullstendig": {
+        "name": "Complete",
+        "tooltip": "You can rely on the dataset, even where it is empty."
+      },
+      "ufullstendig": {
+        "name": "Incomplete",
+        "tooltip": "Data exists, but the picture is not complete."
+      },
+      "ikkeKartlagt": {
+        "name": "Not mapped",
+        "tooltip": "Absence of data is not absence of the phenomenon."
+      },
+      "ikkeRelevant": {
+        "name": "Not relevant",
+        "tooltip": "The phenomenon cannot be expected here."
+      }
+    }
+  },
   "breadcrumbs": {
     "label": "Breadcrumb"
   },
