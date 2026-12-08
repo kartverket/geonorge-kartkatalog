@@ -15,15 +15,16 @@ export function localeFromTag(tag: string | null | undefined): Locale | null {
   return null;
 }
 
-/** Første støttede språk i Accept-Language, i oppgitt rekkefølge. */
+/** Støttet språk med høyest q-verdi; lik q beholder rekkefølgen, q=0 og ugyldig q hoppes over. */
 export function localeFromAcceptLanguage(
   header: string | null | undefined,
 ): Locale | null {
-  for (const part of (header ?? "").split(",")) {
+  const candidates = (header ?? "").split(",").flatMap((part) => {
     const locale = localeFromTag(part.split(";")[0]);
-    if (locale) return locale;
-  }
-  return null;
+    const q = Number(/;\s*q=([^;]*)/i.exec(part)?.[1] ?? 1);
+    return locale && q > 0 ? [{ locale, q }] : [];
+  });
+  return candidates.sort((a, b) => b.q - a.q)[0]?.locale ?? null;
 }
 
 /** Cookie > Accept-Language > norsk (samme prioritet som legacy CultureMiddleware). */

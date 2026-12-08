@@ -153,6 +153,11 @@ test("culture cookie resolution follows legacy priority", async () => {
   assert.equal(resolveLocale("nb", "en"), "no");
   assert.equal(resolveLocale(undefined, "fr;q=0.9, en-GB;q=0.8"), "en");
   assert.equal(resolveLocale("fr", undefined), "no");
+  assert.equal(resolveLocale(undefined, "nb-NO;q=0.4, en-US;q=0.8"), "en");
+  assert.equal(resolveLocale(undefined, "en;q=0, no;q=1"), "no");
+  assert.equal(resolveLocale(undefined, "en;q=0"), "no");
+  assert.equal(resolveLocale(undefined, "en;q=abc, no;q=0.5"), "no");
+  assert.equal(resolveLocale(undefined, "no;q=0.5, en;q=0.5"), "no");
   assert.match(
     cultureCookieString("en", "kartkatalog.geonorge.no"),
     /^_culture=en; Path=\/; .*Domain=\.geonorge\.no; Secure$/,
