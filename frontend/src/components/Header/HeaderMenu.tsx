@@ -21,6 +21,7 @@ import { type MouseEvent, useState } from "react";
 import { useDictionary, useLocale } from "@/components/I18nProvider";
 import { basePath, isBeta } from "@/lib/basePath";
 import { otherLocale, switchLocalePath } from "@/lib/i18n";
+import { persistCulture } from "@/lib/i18n/culture";
 import type { Dictionary } from "@/lib/i18n/dictionary";
 import { LOCATIONS, trackClick, trackEvent } from "@/posthog/posthog";
 import styles from "./HeaderMenu.module.css";
@@ -285,7 +286,10 @@ export function HeaderMenu({
                 href={`${basePath}${switchLanguageHref}`}
                 hrefLang={otherLocale(locale)}
                 aria-label={header.switchLanguage}
-                onClick={() => onActionNavigate("change-language")}
+                onClick={() => {
+                  persistCulture(otherLocale(locale));
+                  onActionNavigate("change-language");
+                }}
               >
                 <LanguageIcon aria-hidden />
                 <span>{header.switchLanguageShort}</span>

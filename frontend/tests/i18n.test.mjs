@@ -144,3 +144,18 @@ test("access labels and product types use hierarchy codes", async () => {
   assert.equal(no.accessState.access.open, "Åpen tilgang");
   assert.equal(en.accessState.access.open, "Open access");
 });
+
+test("culture cookie resolution follows legacy priority", async () => {
+  const { resolveLocale, cultureCookieString } = await import(
+    "../src/lib/i18n/culture.ts"
+  );
+  assert.equal(resolveLocale("en", "no"), "en");
+  assert.equal(resolveLocale("nb", "en"), "no");
+  assert.equal(resolveLocale(undefined, "fr;q=0.9, en-GB;q=0.8"), "en");
+  assert.equal(resolveLocale("fr", undefined), "no");
+  assert.match(
+    cultureCookieString("en", "kartkatalog.geonorge.no"),
+    /^_culture=en; Path=\/; .*Domain=\.geonorge\.no; Secure$/,
+  );
+  assert.doesNotMatch(cultureCookieString("en", "localhost"), /Domain/);
+});
