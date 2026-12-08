@@ -21,9 +21,11 @@ export const ConformanceTab = ({
           date={item.date}
           explanation={item.explanation}
           status={
-            item.pass
-              ? productPage.conformance.pass
-              : productPage.conformance.fail
+            item.pass === null
+              ? null
+              : item.pass
+                ? productPage.conformance.pass
+                : productPage.conformance.fail
           }
         />
       ))}
