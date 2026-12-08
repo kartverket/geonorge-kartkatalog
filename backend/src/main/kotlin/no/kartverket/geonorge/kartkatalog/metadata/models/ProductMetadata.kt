@@ -48,6 +48,27 @@ data class ProductMetadata(
     val referenceSystems: List<ProductReferenceSystem> = emptyList(),
     val distributionGroups: List<ProductDistributionGroup> = emptyList(),
     val coverageData: CoverageData? = null,
+    val qualitySpecifications: List<ProductQualitySpecification> = emptyList(),
+    val dataQualityMeasures: List<ProductDataQualityMeasure> = emptyList(),
+)
+
+@Serializable
+data class ProductQualitySpecification(
+    val title: String,
+    val date: String? = null,
+    val dateType: String? = null,
+    val explanation: String? = null,
+    val pass: Boolean? = null,
+    val specificationHref: String? = null,
+    val specificationIdentifier: String? = null,
+)
+
+@Serializable
+data class ProductDataQualityMeasure(
+    val nameOfMeasure: String? = null,
+    val measureDescription: String? = null,
+    val value: Int? = null,
+    val valueUnit: String? = null,
 )
 
 @Serializable

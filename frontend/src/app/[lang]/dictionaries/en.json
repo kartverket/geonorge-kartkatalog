@@ -218,7 +218,17 @@
       "distribution": "Distributions for {type}",
       "info": "Information about {type}",
       "documentation": "Documentation",
-      "quality": "Quality (FAIR)"
+      "quality": "Quality (FAIR)",
+      "conformance": "Conformance"
+    },
+    "conformance": {
+      "standard": "Standard",
+      "date": "Date",
+      "explanation": "Explanation",
+      "status": "Status",
+      "result": "Result",
+      "pass": "Pass",
+      "fail": "Fail"
     },
     "distribution": {
       "heading": "Access to {type}",

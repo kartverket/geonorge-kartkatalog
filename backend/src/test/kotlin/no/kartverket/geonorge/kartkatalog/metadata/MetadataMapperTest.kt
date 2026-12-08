@@ -13,6 +13,7 @@ import kotlinx.coroutines.runBlocking
 import no.kartverket.geonorge.kartkatalog.i18n.Language
 import no.kartverket.geonorge.kartkatalog.integrations.geonetwork.model.BoundingBox
 import no.kartverket.geonorge.kartkatalog.integrations.geonetwork.model.Contact
+import no.kartverket.geonorge.kartkatalog.integrations.geonetwork.model.DataQualityMeasure
 import no.kartverket.geonorge.kartkatalog.integrations.geonetwork.model.DistributionFormat
 import no.kartverket.geonorge.kartkatalog.integrations.geonetwork.model.DistributionInfo
 import no.kartverket.geonorge.kartkatalog.integrations.geonetwork.model.Keyword
@@ -21,6 +22,7 @@ import no.kartverket.geonorge.kartkatalog.integrations.geonetwork.model.LegalCon
 import no.kartverket.geonorge.kartkatalog.integrations.geonetwork.model.MetadataDate
 import no.kartverket.geonorge.kartkatalog.integrations.geonetwork.model.MetadataRecord
 import no.kartverket.geonorge.kartkatalog.integrations.geonetwork.model.OnlineResource
+import no.kartverket.geonorge.kartkatalog.integrations.geonetwork.model.QualitySpecification
 import no.kartverket.geonorge.kartkatalog.integrations.geonetwork.model.ReferenceSystem
 import no.kartverket.geonorge.kartkatalog.integrations.geonetwork.model.TemporalExtent
 import no.kartverket.geonorge.kartkatalog.integrations.register.RegisterClient
@@ -294,6 +296,54 @@ class MetadataMapperTest {
         }
 
     @Test
+    fun `maps quality specifications with localized explanation and data quality measures`() =
+        runBlocking {
+            val mapper = MetadataMapper(createTranslator(responseContent = """{"containeditems": []}"""))
+            val record =
+                minimalRecord(
+                    qualitySpecifications =
+                        listOf(
+                            QualitySpecification(
+                                title = "SOSI produktspesifikasjon",
+                                date = "2022-12-14",
+                                dateType = "publication",
+                                explanation = "Dataene er i henhold til produktspesifikasjonen",
+                                explanationEnglish = "The data is according to the product specification",
+                                pass = true,
+                                specificationIdentifier = "sosi",
+                            ),
+                            QualitySpecification(title = "Uten engelsk", explanation = "Kun norsk"),
+                        ),
+                    dataQualityMeasures =
+                        listOf(
+                            DataQualityMeasure(
+                                nameOfMeasure = "Prosentvis oppfyllelse av FAIR-prinsipper",
+                                measureDescription = "Beskrivelse",
+                                value = 97,
+                                valueUnit = "http://dd.eionet.europa.eu/vocabulary/eurostat/percent",
+                            ),
+                        ),
+                )
+
+            val norwegian = mapper.toProductMetadata(record, Language.NO)
+            val english = mapper.toProductMetadata(record, Language.EN)
+
+            assertEquals(
+                "Dataene er i henhold til produktspesifikasjonen",
+                norwegian.qualitySpecifications[0].explanation,
+            )
+            assertEquals(
+                "The data is according to the product specification",
+                english.qualitySpecifications[0].explanation,
+            )
+            assertEquals("Kun norsk", english.qualitySpecifications[1].explanation)
+            assertEquals("sosi", english.qualitySpecifications[0].specificationIdentifier)
+            assertEquals(true, english.qualitySpecifications[0].pass)
+            assertEquals(97, english.dataQualityMeasures.single().value)
+            assertEquals(97, english.fairStatusPercentFromMetadata)
+        }
+
+    @Test
     fun `maps reference systems to register title by link, falling back to code`() =
         runBlocking {
             val mapper =
@@ -357,6 +407,8 @@ class MetadataMapperTest {
         legalConstraints: LegalConstraints? = null,
         distributionInfo: DistributionInfo? = null,
         keywordGroups: List<KeywordGroup> = emptyList(),
+        qualitySpecifications: List<QualitySpecification> = emptyList(),
+        dataQualityMeasures: List<DataQualityMeasure> = emptyList(),
     ): MetadataRecord =
         MetadataRecord(
             uuid = "c750a3f5-1cb8-46aa-a5eb-e13ee0cb9689",
@@ -369,6 +421,8 @@ class MetadataMapperTest {
             distributionInfo = distributionInfo,
             keywordGroups = keywordGroups,
             referenceSystems = referenceSystems,
+            qualitySpecifications = qualitySpecifications,
+            dataQualityMeasures = dataQualityMeasures,
         )
 
     private fun createTranslator(

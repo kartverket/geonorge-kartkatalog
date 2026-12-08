@@ -218,7 +218,17 @@
       "distribution": "Distribusjoner for {type}",
       "info": "Informasjon om {type}",
       "documentation": "Dokumentasjon",
-      "quality": "Kvalitet (FAIR)"
+      "quality": "Kvalitet (FAIR)",
+      "conformance": "Konformitet"
+    },
+    "conformance": {
+      "standard": "Standard",
+      "date": "Dato",
+      "explanation": "Forklaring av resultatet",
+      "status": "Status",
+      "result": "Resultat",
+      "pass": "Godkjent",
+      "fail": "Ikke godkjent"
     },
     "distribution": {
       "heading": "Tilganger til {type}",
