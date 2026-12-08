@@ -6,6 +6,7 @@ import io.ktor.server.application.Application
 import io.ktor.server.application.install
 import io.ktor.server.auth.oidc.Oidc
 import io.ktor.server.auth.oidc.OidcProvider
+import io.ktor.server.auth.oidc.OidcStateEncryptionKey
 import io.ktor.server.response.respondRedirect
 import io.ktor.server.sessions.SessionStorageMemory
 import no.kartverket.geonorge.kartkatalog.auth.SessionStorageShared
@@ -54,6 +55,7 @@ suspend fun Application.configureAuthentication(appConfig: AppConfig): GeoIdAuth
             oauth {
                 clientId = appConfig.geoIdClientId
                 clientSecret = appConfig.geoIdClientSecret
+                appConfig.oidcStateKey?.let { stateEncryptionKey = OidcStateEncryptionKey.of(it) }
 
                 scopes =
                     listOf(

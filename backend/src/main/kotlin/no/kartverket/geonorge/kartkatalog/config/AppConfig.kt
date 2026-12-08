@@ -24,6 +24,12 @@ class AppConfig(
     val cacheHost: String = optionalEnv("CACHE_HOST") ?: ""
     val cachePassword: String = optionalEnv("CACHE_PW") ?: ""
     val cacheUserExpiry: Long = optionalEnv("CACHE_USER_EXPIRY")?.toLong() ?: 0
+    val oidcStateKey: ByteArray? =
+        optionalEnv("GEOID_STATE_ENCRYPTION_KEY")?.let {
+            java.util.Base64
+                .getDecoder()
+                .decode(it)
+        }
 
     val vectorSearchConfig =
         VectorSearchConfig(
