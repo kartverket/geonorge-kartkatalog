@@ -357,6 +357,7 @@
     "loginWithAnsattporten": "Sign in with Ansattporten",
     "switchLanguage": "Bytt til norsk",
     "switchLanguageShort": "NO",
+    "norwegianOnlyLink": "{label} (NO)",
     "sections": {
       "mapData": "Map data",
       "news": "News",
