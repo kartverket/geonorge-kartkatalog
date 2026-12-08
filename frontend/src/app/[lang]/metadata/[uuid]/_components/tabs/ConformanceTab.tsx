@@ -32,7 +32,7 @@ export const ConformanceTab = ({
       {conformance.dataQualityMeasures.map((item) => (
         <ConformanceLine
           key={`dataQualityMeasures-${crypto.randomUUID()}`}
-          standard={item.measureDescription ?? "lol"}
+          standard={item.measureDescription}
           result={item.value == null ? null : String(item.value)}
           explanation={item.nameOfMeasure}
         />
@@ -42,7 +42,7 @@ export const ConformanceTab = ({
 };
 
 interface ConformanceLineProps {
-  standard: string;
+  standard?: string | null;
   date?: string | null;
   result?: string | null;
   explanation?: string | null;
@@ -60,6 +60,11 @@ const ConformanceLine = ({
   return (
     <>
       <div>
+        {standard != null && (
+          <p>
+            <strong>{productPage.conformance.standard}: </strong> {standard}
+          </p>
+        )}
         <p>
           <strong>{productPage.conformance.standard}: </strong> {standard}
         </p>
