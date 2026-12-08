@@ -347,7 +347,7 @@
     "loginWithAnsattporten": "Logg inn med Ansattporten",
     "switchLanguage": "Switch to English",
     "switchLanguageShort": "EN",
-    "norwegianOnly": "",
+    "norwegianOnlyLink": "{label}",
     "sections": {
       "mapData": "Kartdata",
       "news": "Aktuelt",

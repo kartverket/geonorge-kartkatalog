@@ -21,7 +21,7 @@ import { type MouseEvent, useState } from "react";
 import { useDictionary, useLocale } from "@/components/I18nProvider";
 import { basePath, isBeta } from "@/lib/basePath";
 import { otherLocale, switchLocalePath } from "@/lib/i18n";
-import type { Dictionary } from "@/lib/i18n/dictionary";
+import { type Dictionary, format } from "@/lib/i18n/dictionary";
 import { LOCATIONS, trackClick, trackEvent } from "@/posthog/posthog";
 import styles from "./HeaderMenu.module.css";
 import { LoginDropdown } from "./LoginDropdown";
@@ -165,7 +165,7 @@ function MenuLinkList({
   links: MenuLink[];
   closePanel: () => void;
 }) {
-  const { headerLinks, norwegianOnly } = useDictionary().header;
+  const { headerLinks, norwegianOnlyLink } = useDictionary().header;
   const onNavigate = (eventClicked: string) => {
     trackEvent(`${eventClicked}-clicked`, { location: LOCATIONS.HeaderMenu });
     closePanel();
@@ -180,8 +180,9 @@ function MenuLinkList({
             hrefLang={link.hasEnglishPage ? undefined : "no"}
             onClick={() => onNavigate(link.trackingId)}
           >
-            {headerLinks[link.key]}
-            {!link.hasEnglishPage && norwegianOnly && ` ${norwegianOnly}`}
+            {link.hasEnglishPage
+              ? headerLinks[link.key]
+              : format(norwegianOnlyLink, { label: headerLinks[link.key] })}
           </Link>
         </li>
       ))}
