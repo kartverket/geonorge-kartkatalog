@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useLocale } from "@/components/I18nProvider";
 import { bffPath } from "@/lib/basePath";
 import { parseProductMetadata } from "@/lib/schemas/product";
 import type { DownloadCard } from "../_utils/downloadUtils";
@@ -84,6 +85,7 @@ function toDownloadCardFromStored(
 }
 
 export function useDownloadCards(selectedDownloadUuids: string[]) {
+  const locale = useLocale();
   const [cards, setCards] = useState<DownloadCard[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [hasLoadError, setHasLoadError] = useState(false);
@@ -114,7 +116,7 @@ export function useDownloadCards(selectedDownloadUuids: string[]) {
 
           try {
             const response = await fetch(
-              `${bffPath}/metadata/${encodeURIComponent(uuid)}`,
+              `${bffPath}/metadata/${encodeURIComponent(uuid)}?lang=${locale}`,
               { signal: controller.signal, cache: "no-store" },
             );
             if (!response.ok) return { card: null, failed: true };
@@ -150,7 +152,7 @@ export function useDownloadCards(selectedDownloadUuids: string[]) {
 
     void loadCards();
     return () => controller.abort();
-  }, [selectedDownloadUuids]);
+  }, [selectedDownloadUuids, locale]);
 
   return { cards, isLoading, hasLoadError };
 }

@@ -1,5 +1,5 @@
 import Breadcrumbs from "@/app/_components/Breadcrumbs/Breadcrumbs";
-import { getDictionary } from "@/app/[lang]/dictionaries";
+import { getDictionary, getLocale } from "@/app/[lang]/dictionaries";
 import { getCoverageData, getMetadata } from "@/app/api";
 import { Dekningskart } from "./Dekningskart";
 import styles from "./page.module.css";
@@ -12,7 +12,7 @@ export default async function DekningskartPage({
   params: Promise<{ uuid: string }>;
 }) {
   const uuid = (await params).uuid;
-  const metadata = await getMetadata(uuid);
+  const metadata = await getMetadata(uuid, true, await getLocale());
   const { coverageMap: t, metadata: d } = await getDictionary();
   if (!shouldShowCoverageMap(metadata)) {
     return <p>{t.noCoverage}</p>;
