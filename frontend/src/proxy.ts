@@ -1,12 +1,17 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { DEFAULT_LOCALE, isLocale, withLocale } from "@/lib/i18n";
+import { isLocale, withLocale } from "@/lib/i18n";
+import { CULTURE_COOKIE, resolveLocale } from "@/lib/i18n/culture";
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   if (isLocale(pathname.split("/")[1])) return;
 
+  const locale = resolveLocale(
+    request.cookies.get(CULTURE_COOKIE)?.value,
+    request.headers.get("accept-language"),
+  );
   const url = request.nextUrl.clone();
-  url.pathname = withLocale(pathname, DEFAULT_LOCALE);
+  url.pathname = withLocale(pathname, locale);
   return NextResponse.redirect(url);
 }
 
