@@ -34,6 +34,8 @@ type MenuLink = {
   key: keyof HeaderDictionary["headerLinks"];
   trackingId: string;
   href: Route;
+  // Uten engelsk side får lenken «(NO)» på engelsk
+  hasEnglishPage?: boolean;
 };
 type MenuSection = {
   key: keyof HeaderDictionary["sections"];
@@ -50,6 +52,7 @@ const MENU_SECTIONS: MenuSection[] = [
         key: "mapCatalogue",
         trackingId: "Kartkatalogen",
         href: "https://kartkatalog.geonorge.no/",
+        hasEnglishPage: true,
       },
       {
         key: "accessAndPasswords",
@@ -76,6 +79,7 @@ const MENU_SECTIONS: MenuSection[] = [
         key: "alerts",
         trackingId: "Varsler og driftsmeldinger",
         href: "https://register.geonorge.no/register/varsler",
+        hasEnglishPage: true,
       },
       {
         key: "aboutGeonorge",
@@ -128,6 +132,7 @@ const MENU_SECTIONS: MenuSection[] = [
         key: "registers",
         trackingId: "Registrene",
         href: "https://register.geonorge.no/",
+        hasEnglishPage: true,
       },
       {
         key: "productSpecificationTools",
@@ -160,7 +165,7 @@ function MenuLinkList({
   links: MenuLink[];
   closePanel: () => void;
 }) {
-  const t = useDictionary().header.headerLinks;
+  const { headerLinks, norwegianOnly } = useDictionary().header;
   const onNavigate = (eventClicked: string) => {
     trackEvent(`${eventClicked}-clicked`, { location: LOCATIONS.HeaderMenu });
     closePanel();
@@ -170,8 +175,13 @@ function MenuLinkList({
     <ul className={styles.linkList}>
       {links.map((link) => (
         <li key={link.key}>
-          <Link href={link.href} onClick={() => onNavigate(link.trackingId)}>
-            {t[link.key]}
+          <Link
+            href={link.href}
+            hrefLang={link.hasEnglishPage ? undefined : "no"}
+            onClick={() => onNavigate(link.trackingId)}
+          >
+            {headerLinks[link.key]}
+            {!link.hasEnglishPage && norwegianOnly && ` ${norwegianOnly}`}
           </Link>
         </li>
       ))}
