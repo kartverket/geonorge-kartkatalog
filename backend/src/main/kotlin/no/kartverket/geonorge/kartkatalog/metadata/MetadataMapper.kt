@@ -13,12 +13,14 @@ import no.kartverket.geonorge.kartkatalog.integrations.register.CodeList
 import no.kartverket.geonorge.kartkatalog.metadata.models.AccessState
 import no.kartverket.geonorge.kartkatalog.metadata.models.ProductBoundingBox
 import no.kartverket.geonorge.kartkatalog.metadata.models.ProductConstraints
+import no.kartverket.geonorge.kartkatalog.metadata.models.ProductDataQualityMeasure
 import no.kartverket.geonorge.kartkatalog.metadata.models.ProductDistributionEntry
 import no.kartverket.geonorge.kartkatalog.metadata.models.ProductDistributionFormat
 import no.kartverket.geonorge.kartkatalog.metadata.models.ProductDistributionGroup
 import no.kartverket.geonorge.kartkatalog.metadata.models.ProductKeyword
 import no.kartverket.geonorge.kartkatalog.metadata.models.ProductMetadata
 import no.kartverket.geonorge.kartkatalog.metadata.models.ProductMetadataContact
+import no.kartverket.geonorge.kartkatalog.metadata.models.ProductQualitySpecification
 import no.kartverket.geonorge.kartkatalog.metadata.models.ProductReferenceSystem
 import no.kartverket.geonorge.kartkatalog.metadata.models.ProductValidityPeriod
 
@@ -128,6 +130,27 @@ class MetadataMapper(
                     .firstOrNull { it.role.equals("publisher", ignoreCase = true) }
                     ?.toProductMetadataContact(),
             coverageData = getCoverageLinks(record.extensionResources),
+            qualitySpecifications =
+                record.qualitySpecifications.map {
+                    ProductQualitySpecification(
+                        title = it.title,
+                        date = it.date,
+                        dateType = it.dateType,
+                        explanation = language.pick(it.explanation, it.explanationEnglish),
+                        pass = it.pass,
+                        specificationHref = it.specificationHref,
+                        specificationIdentifier = it.specificationIdentifier,
+                    )
+                },
+            dataQualityMeasures =
+                record.dataQualityMeasures.map {
+                    ProductDataQualityMeasure(
+                        nameOfMeasure = it.nameOfMeasure,
+                        measureDescription = it.measureDescription,
+                        value = it.value,
+                        valueUnit = it.valueUnit,
+                    )
+                },
         )
     }
 
