@@ -62,12 +62,6 @@ class RegisterClient(
     suspend fun getSosiCodeList(path: String): RegisterCodeListResponse =
         fetch("sosi_code_list", "/api/sosi-kodelister/$path", RegisterCodeListResponse.serializer())
 
-    suspend fun getSubRegister(registerName: String): RegisterSubRegisterResponse =
-        fetch("sub_register", "/api/subregister/$registerName", RegisterSubRegisterResponse.serializer())
-
-    suspend fun getOrganizations(): RegisterOrganizationsResponse =
-        fetch("organizations", "/api/register/organisasjoner", RegisterOrganizationsResponse.serializer())
-
     suspend fun getTegneregler(seoname: String): RegisterTegnereglerItem? {
         val path = "/api/tegneregler/${encode(seoname, UTF_8)}"
         return observe("tegneregler", path) {

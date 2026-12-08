@@ -217,7 +217,7 @@ function langQuery(lang: Locale): string {
 
 /**
  * Fetch metadata for a dataset by UUID.
- * Intended for server-side usage (Next.js server components / getServerSideProps, etc.).
+ * Intended for server-side usage (server components and route handlers).
  */
 export const getMetadata = cache(
   async (
@@ -273,7 +273,7 @@ function registerLangQuery(lang: Locale): string {
 
 /**
  * Fetch FAIR status for a dataset by UUID.
- * Intended for server-side usage (Next.js server components / getServerSideProps, etc.).
+ * Intended for server-side usage (server components and route handlers).
  */
 export async function getFairStatus(
   uuid: string,
@@ -294,7 +294,7 @@ export async function getFairStatus(
 
 /**
  * Fetch alerts for a product by UUID.
- * Intended for server-side usage (Next.js server components / getServerSideProps, etc.).
+ * Intended for server-side usage (server components and route handlers).
  */
 export async function getProductAlerts(uuid: string): Promise<Alerts | null> {
   if (!uuid) throw new Error("uuid is required");
@@ -313,7 +313,7 @@ export async function getProductAlerts(uuid: string): Promise<Alerts | null> {
 
 /**
  * Fetch produktark (product sheet) for a product by UUID.
- * Intended for server-side usage (Next.js server components / getServerSideProps, etc.).
+ * Intended for server-side usage (server components and route handlers).
  */
 export async function getProduktark(
   uuid: string,
@@ -334,7 +334,7 @@ export async function getProduktark(
 
 /**
  * Fetch produktspesifikasjon (product specification) for a product by UUID.
- * Intended for server-side usage (Next.js server components / getServerSideProps, etc.).
+ * Intended for server-side usage (server components and route handlers).
  */
 export async function getProduktspesifikasjon(
   uuid: string,
@@ -355,7 +355,7 @@ export async function getProduktspesifikasjon(
 
 /**
  * Fetch tegneregler (cartography rules) for a product by UUID.
- * Intended for server-side usage (Next.js server components / getServerSideProps, etc.).
+ * Intended for server-side usage (server components and route handlers).
  */
 export async function getTegneregler(
   uuid: string,

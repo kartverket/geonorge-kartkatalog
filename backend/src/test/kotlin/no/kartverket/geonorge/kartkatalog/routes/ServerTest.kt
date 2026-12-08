@@ -185,9 +185,6 @@ class ServerTest {
                     "/",
                     "/api/me/geoid",
                     "/api/internal/auth/geoid/token",
-                    "/api/v1/download/order",
-                    "/api/download/order",
-                    "/api/download/options/{uuid}",
                     "/actuator/prometheus",
                 )
             assertTrue(hidden.none { it in paths }, "Undocumented paths leaked into swagger: ${paths.keys}")
@@ -204,7 +201,6 @@ class ServerTest {
                 "GEOID_CLIENT_ID" to "kartkatalog-test",
                 "GEOID_CLIENT_SECRET" to "test-secret",
                 "PUBLIC_BASE_URL" to "https://test.example.com/kartkatalog",
-                "TOKEN_EXCHANGE_URL" to "https://test.example.com/token-exchange",
             ),
         )
 }

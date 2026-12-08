@@ -20,7 +20,6 @@
     "@cookieyes/nextjs": "^0.9.0",
     "@kv-designsystem/react": "^1.0.0-alpha.7",
     "@navikt/aksel-icons": "^8.23.2",
-    "@posthog/react": "^1.11.3",
     "next": "^16.4.6",
     "ol": "^10.11.0",
     "posthog-js": "^1.456.2",
