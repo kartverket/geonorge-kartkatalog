@@ -5,15 +5,15 @@ import { XMarkIcon } from "@navikt/aksel-icons";
 import { useState } from "react";
 import { useDictionary } from "@/components/I18nProvider";
 import { format } from "@/lib/i18n/dictionary";
-import styles from "./DownloadOptionsForm.module.css";
-import { DrawAreaDialog } from "./DrawAreaDialog";
-import type { DownloadAreaBlockAvailability } from "./downloadAvailability";
+import type { DownloadAreaBlockAvailability } from "../_utils/downloadAvailability";
 import {
   type DownloadAreaBlock,
   getAreaSuggestionOptions,
-} from "./downloadUtils";
+} from "../_utils/downloadUtils";
+import { isSupportedGridLayer } from "../_utils/gridLayers";
+import styles from "./DownloadOptionsForm.module.css";
+import { DrawAreaDialog } from "./DrawAreaDialog";
 import { GridSelectDialog } from "./GridSelectDialog";
-import { isSupportedGridLayer } from "./gridLayers";
 import { MultiSuggestion } from "./MultiSuggestion";
 import { RequiredTag } from "./RequiredTag";
 import { SingleSuggestion } from "./SingleSuggestion";

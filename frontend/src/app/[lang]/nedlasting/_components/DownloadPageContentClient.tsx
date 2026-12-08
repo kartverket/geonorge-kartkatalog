@@ -15,18 +15,18 @@ import { useRouter } from "next/navigation";
 import { type SubmitEventHandler, useEffect, useRef, useState } from "react";
 import { clearDownloads } from "@/app/_components/addToDownloads/downloadStorage";
 import { useSelectedDownloadUuids } from "@/app/_components/addToDownloads/useDownloads";
+import { MultiSuggestion } from "@/app/[lang]/nedlasting/_components/MultiSuggestion";
 import {
   appendBulkAreaBlocks,
   filterAreaBlockForProduct,
-} from "@/app/[lang]/nedlasting/bulkSelection";
+} from "@/app/[lang]/nedlasting/_utils/bulkSelection";
 import {
   createDownloadOrderItems,
   type DownloadCard,
   type DownloadSelection,
   EMPTY_DOWNLOAD_SELECTION,
   getMissingDownloadSelectionFields,
-} from "@/app/[lang]/nedlasting/downloadUtils";
-import { MultiSuggestion } from "@/app/[lang]/nedlasting/MultiSuggestion";
+} from "@/app/[lang]/nedlasting/_utils/downloadUtils";
 import { useAuthInfo } from "@/components/AuthProvider";
 import { ConfirmDialog } from "@/components/ConfirmDialog/ConfirmDialog";
 import { useDictionary, useLocale } from "@/components/I18nProvider";
@@ -38,6 +38,11 @@ import {
   type RegisterCodeListValue,
 } from "@/lib/schemas/download";
 import { LOCATIONS, trackClick, trackEvent } from "@/posthog/posthog";
+import { useDownloadCards } from "../_hooks/useDownloadCards";
+import { useDownloadOptionsForCards } from "../_hooks/useDownloadOptionsForCards";
+import { useDownloadOrder } from "../_hooks/useDownloadOrder";
+import { usePersistedDownloadSelections } from "../_hooks/usePersistedDownloadSelections";
+import { usePersistedOrderInfo } from "../_hooks/usePersistedOrderInfo";
 import { DownloadOrderSummary } from "./DownloadOrderSummary";
 import styles from "./DownloadPageContent.module.css";
 import { DownloadSelectionList } from "./DownloadSelectionList";
@@ -45,11 +50,6 @@ import { type DownloadStep, DownloadStepper } from "./DownloadStepper";
 import { OverwriteConfirmDialog } from "./OverwriteConfirmDialog";
 import { RequiredTag } from "./RequiredTag";
 import { SingleSuggestion } from "./SingleSuggestion";
-import { useDownloadCards } from "./useDownloadCards";
-import { useDownloadOptionsForCards } from "./useDownloadOptionsForCards";
-import { useDownloadOrder } from "./useDownloadOrder";
-import { usePersistedDownloadSelections } from "./usePersistedDownloadSelections";
-import { usePersistedOrderInfo } from "./usePersistedOrderInfo";
 
 type DownloadPageContentClientProps = {
   insightGroups: DownloadInsightGroups;

@@ -3,16 +3,16 @@
 import { Heading, List, Paragraph } from "@kv-designsystem/react";
 import { useDictionary } from "@/components/I18nProvider";
 import { format } from "@/lib/i18n/dictionary";
-import { BulkDownloadSelectionForm } from "./BulkDownloadSelectionForm";
-import { DownloadSelectionCard } from "./DownloadSelectionCard";
-import styles from "./DownloadSelectionList.module.css";
 import {
   type DownloadCard,
   type DownloadOptionsByUuid,
   type DownloadSelection,
   EMPTY_DOWNLOAD_SELECTION,
   type MissingDownloadSelectionField,
-} from "./downloadUtils";
+} from "../_utils/downloadUtils";
+import { BulkDownloadSelectionForm } from "./BulkDownloadSelectionForm";
+import { DownloadSelectionCard } from "./DownloadSelectionCard";
+import styles from "./DownloadSelectionList.module.css";
 import { MissingInputSummary } from "./MissingInputSummary";
 
 type DownloadSelectionListProps = {

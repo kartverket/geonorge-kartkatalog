@@ -2,7 +2,7 @@
 
 import { ErrorSummary } from "@kv-designsystem/react";
 import { useLayoutEffect, useRef } from "react";
-import type { MissingDownloadSelectionField } from "@/app/[lang]/nedlasting/downloadUtils";
+import type { MissingDownloadSelectionField } from "@/app/[lang]/nedlasting/_utils/downloadUtils";
 import { useDictionary } from "@/components/I18nProvider";
 import { format } from "@/lib/i18n/dictionary";
 

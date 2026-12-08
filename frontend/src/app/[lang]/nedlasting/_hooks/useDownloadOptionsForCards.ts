@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { bffPath } from "@/lib/basePath";
 import { parseDownloadOptions } from "@/lib/schemas/download";
-import type { DownloadOptionsByUuid } from "./downloadUtils";
+import type { DownloadOptionsByUuid } from "../_utils/downloadUtils";
 
 const MAX_ATTEMPTS = 3;
 const RETRY_DELAY_MS = 1500;
