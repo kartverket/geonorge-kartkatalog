@@ -2,7 +2,9 @@
 
 import { Heading } from "@kv-designsystem/react";
 import type { FeatureInfo } from "@/app/_components/MapComponent/Content";
-import { LayerIdToName } from "../layerUtils";
+import { useDictionary } from "@/components/I18nProvider";
+import { format } from "@/lib/i18n/dictionary";
+import { getLayer } from "../layerUtils";
 import styles from "./FeatureInfoContent.module.css";
 
 const FeatureInfoLine = ({
@@ -17,19 +19,19 @@ const FeatureInfoLine = ({
   </div>
 );
 
-const UnknownLayerName = "Ukjent lag";
 const FeatureInfoSection = ({ info }: { info: FeatureInfo }) => {
+  const { coverageMap: t } = useDictionary();
   const layerName =
-    info.layerId != null
-      ? (LayerIdToName.get(info.layerId) ?? UnknownLayerName)
-      : UnknownLayerName;
+    (info.layerId != null
+      ? getLayer(t.layers, info.layerId)?.name
+      : undefined) ?? t.unknownLayer;
   const feature =
     info.result.msGMLOutput.datasett_dekning_layer.datasett_dekning_feature;
 
   return (
     <div>
       <Heading level={4} data-size={"2xs"}>
-        Fra laget "{layerName}"
+        {format(t.fromLayer, { layer: layerName })}
       </Heading>
       <div>
         {(() => {
@@ -40,11 +42,11 @@ const FeatureInfoSection = ({ info }: { info: FeatureInfo }) => {
                 <>
                   <FeatureInfoLine
                     value={feature.navn._text}
-                    label={"Kommunenavn"}
+                    label={t.municipalityName}
                   />
                   <FeatureInfoLine
                     value={feature.kommunenr._text}
-                    label={"Kommunenummer"}
+                    label={t.municipalityNumber}
                   />
                 </>
               );
@@ -52,7 +54,10 @@ const FeatureInfoSection = ({ info }: { info: FeatureInfo }) => {
             case "coverage":
               if (!("objid" in feature)) return null;
               return (
-                <FeatureInfoLine label="Objektid" value={feature.objid._text} />
+                <FeatureInfoLine
+                  label={t.objectId}
+                  value={feature.objid._text}
+                />
               );
             default:
               return null;

@@ -3,11 +3,14 @@
 import { Button, Field, Label, Paragraph } from "@kv-designsystem/react";
 import { XMarkIcon } from "@navikt/aksel-icons";
 import { useState } from "react";
+import { useDictionary } from "@/components/I18nProvider";
+import { format } from "@/lib/i18n/dictionary";
 import styles from "./DownloadOptionsForm.module.css";
 import { DrawAreaDialog } from "./DrawAreaDialog";
-import type {
-  DownloadAreaBlock,
-  DownloadAreaBlockAvailability,
+import type { DownloadAreaBlockAvailability } from "./downloadAvailability";
+import {
+  type DownloadAreaBlock,
+  getAreaSuggestionOptions,
 } from "./downloadUtils";
 import { GridSelectDialog } from "./GridSelectDialog";
 import { isSupportedGridLayer } from "./gridLayers";
@@ -42,6 +45,14 @@ export function AreaBlockFields({
   onChangeFormatsAction,
   onRemoveAction,
 }: AreaBlockFieldsProps) {
+  const { common, downloadPage } = useDictionary();
+  const t = downloadPage.areaBlock;
+  const areaTypeLabels: Record<string, string> = {
+    landsdekkende: t.landsdekkende,
+    fylke: t.fylke,
+    kommune: t.kommune,
+    celle: t.celle,
+  };
   const [isDrawingArea, setIsDrawingArea] = useState(false);
   const [isSelectingGrid, setIsSelectingGrid] = useState(false);
 
@@ -76,7 +87,7 @@ export function AreaBlockFields({
           className={styles.removeBlockButton}
           variant="tertiary"
           data-size="sm"
-          aria-label="Fjern område"
+          aria-label={t.removeArea}
           onClick={onRemoveAction}
         >
           <XMarkIcon aria-hidden />
@@ -85,19 +96,19 @@ export function AreaBlockFields({
       <div className={styles.selectionFields}>
         <Field className={styles.selectionField}>
           <Label>
-            Geografisk område
+            {t.area}
             <RequiredTag hidden={hasArea} />
           </Label>
           {block.polygon ? (
             <div className={styles.customAreaSummary}>
-              <span>Egendefinert område tegnet på kart</span>
+              <span>{t.customArea}</span>
               <Button
                 type="button"
                 variant="tertiary"
                 data-size="sm"
                 onClick={() => onChangePolygonAction(null)}
               >
-                Fjern
+                {common.remove}
               </Button>
             </div>
           ) : onChangeGridCells ? (
@@ -109,15 +120,18 @@ export function AreaBlockFields({
                   label: option.area.name,
                   value: option.area.code,
                 }))}
-                placeholder="Velg en eller flere ruter"
-                noOptionsLabel="Ingen ruter tilgjengelig"
+                placeholder={t.gridPlaceholder}
+                noOptionsLabel={t.gridNoOptions}
                 isOrdering={isOrdering}
               />
               {block.gridCellCodes.length > 0 ? (
                 <Paragraph data-size="sm">
-                  {block.gridCellCodes.length === 1
-                    ? "1 rute valgt"
-                    : `${block.gridCellCodes.length} ruter valgt`}
+                  {format(
+                    block.gridCellCodes.length === 1
+                      ? t.cellsSelected.one
+                      : t.cellsSelected.other,
+                    { count: block.gridCellCodes.length },
+                  )}
                 </Paragraph>
               ) : null}
             </>
@@ -125,13 +139,8 @@ export function AreaBlockFields({
             <SingleSuggestion
               selectedValue={block.areaCode}
               onChangeAction={onChangeAreaAction}
-              options={areaOptions.map((option) => ({
-                label: option.area.type
-                  ? `${option.area.name} (${option.area.type})`
-                  : option.area.name,
-                value: option.area.code,
-              }))}
-              placeholder="Velg ett område"
+              options={getAreaSuggestionOptions(areaOptions, areaTypeLabels)}
+              placeholder={t.areaPlaceholder}
               isOrdering={isOrdering}
             />
           )}
@@ -145,16 +154,16 @@ export function AreaBlockFields({
                 gridMapLayer ? setIsSelectingGrid(true) : setIsDrawingArea(true)
               }
             >
-              Velg fra kart
+              {t.selectFromMap}
             </Button>
             <Button type="button" variant="secondary" data-size="sm" disabled>
-              Last opp egen fil
+              {t.uploadFile}
             </Button>
           </div>
         </Field>
         <Field className={styles.selectionField}>
           <Label>
-            Projeksjon
+            {t.projection}
             <RequiredTag hidden={block.projectionCodes.length > 0} />
           </Label>
           <MultiSuggestion
@@ -164,15 +173,15 @@ export function AreaBlockFields({
               label: projection.name,
               value: projection.code,
             }))}
-            placeholder="Velg en eller flere projeksjoner"
-            noOptionsLabel="Ingen projeksjoner tilgjengelig for valgt område"
+            placeholder={t.projectionPlaceholder}
+            noOptionsLabel={t.projectionNoOptions}
             isOrdering={isOrdering}
             disabled={!hasArea}
           />
         </Field>
         <Field className={styles.selectionField}>
           <Label>
-            Format
+            {t.format}
             <RequiredTag hidden={block.formatNames.length > 0} />
           </Label>
           <MultiSuggestion
@@ -182,8 +191,8 @@ export function AreaBlockFields({
               label: format.name,
               value: format.name,
             }))}
-            placeholder="Velg en eller flere formater"
-            noOptionsLabel="Ingen formater tilgjengelig for valgte projeksjoner"
+            placeholder={t.formatPlaceholder}
+            noOptionsLabel={t.formatNoOptions}
             isOrdering={isOrdering}
             disabled={block.projectionCodes.length === 0}
           />

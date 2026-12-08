@@ -1,4 +1,5 @@
 import Breadcrumbs from "@/app/_components/Breadcrumbs/Breadcrumbs";
+import { getDictionary } from "@/app/[lang]/dictionaries";
 import { getCoverageData, getMetadata } from "@/app/api";
 import { Dekningskart } from "./Dekningskart";
 import styles from "./page.module.css";
@@ -12,8 +13,9 @@ export default async function DekningskartPage({
 }) {
   const uuid = (await params).uuid;
   const metadata = await getMetadata(uuid);
+  const { coverageMap: t, metadata: d } = await getDictionary();
   if (!shouldShowCoverageMap(metadata)) {
-    return <p>No coverage available</p>;
+    return <p>{t.noCoverage}</p>;
   }
   const coverageCompletenessUrl =
     metadata.coverageData?.completenessCoverageData?.type === "GEOJSON" &&
@@ -33,13 +35,13 @@ export default async function DekningskartPage({
       <div className={styles.breadcrumbContainer}>
         <Breadcrumbs
           segments={[
-            { label: "Geonorge", href: "" },
-            { label: "Kartkatalogen", href: "" },
+            { label: "Geonorge", href: "https://www.geonorge.no/" },
+            { label: d.title, href: "" },
             {
               label: metadata.title ?? "-",
               href: `metadata/${uuid}`,
             },
-            { label: "Dekningskart" },
+            { label: t.breadcrumbCurrent },
           ]}
         />
       </div>

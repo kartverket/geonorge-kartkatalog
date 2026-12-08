@@ -2,6 +2,7 @@
 
 import { Suggestion } from "@kv-designsystem/react";
 import { useRef } from "react";
+import { useDictionary } from "@/components/I18nProvider";
 import styles from "./MultiSuggestion.module.css";
 
 export type ChipSelectOption = {
@@ -21,15 +22,16 @@ type ChipSelectProps = {
 };
 
 export function MultiSuggestion({
-  allSelectedLabel = "Alle valg er valgt",
+  allSelectedLabel,
   disabled = false,
   isOrdering = false,
-  noOptionsLabel = "Ingen alternativer tilgjengelig",
+  noOptionsLabel,
   onChangeAction,
   options,
-  placeholder = "Velg alternativ",
+  placeholder,
   selectedValues,
 }: ChipSelectProps) {
+  const t = useDictionary().downloadPage.suggestion;
   const inputRef = useRef<HTMLInputElement>(null);
   const optionByValue = new Map(
     options.map((option) => [option.value, option]),
@@ -40,14 +42,10 @@ export function MultiSuggestion({
   });
   const emptyLabel =
     options.length === 0
-      ? noOptionsLabel
+      ? (noOptionsLabel ?? t.noOptions)
       : selected.length === options.length
-        ? allSelectedLabel
-        : "Ingen treff";
-
-  // Designsystemet regner ikke ut "Ingen treff" på nytt når alternativene endrer
-  // seg inni listen, så listen lages på nytt når alternativene endrer seg
-  const optionsKey = options.map((option) => option.value).join("\n");
+        ? (allSelectedLabel ?? t.allSelected)
+        : t.noMatches;
 
   return (
     <Suggestion
@@ -70,11 +68,11 @@ export function MultiSuggestion({
     >
       <Suggestion.Input
         ref={inputRef}
-        placeholder={placeholder}
+        placeholder={placeholder ?? t.placeholder}
         disabled={options.length === 0 || isOrdering || disabled}
       />
-      <Suggestion.Clear aria-label="Tøm søk" />
-      <Suggestion.List key={optionsKey}>
+      <Suggestion.Clear aria-label={t.clear} />
+      <Suggestion.List>
         <Suggestion.Empty>{emptyLabel}</Suggestion.Empty>
         {options.map((option) => (
           <Suggestion.Option

@@ -9,7 +9,11 @@
     "copyLink": "Kopier lenke",
     "backToFrontPage": "Tilbake til forsiden",
     "copied": "Kopiert",
-    "and": "og"
+    "and": "og",
+    "cancel": "Avbryt",
+    "remove": "Fjern",
+    "showDetails": "Vis detaljer",
+    "hideDetails": "Skjul detaljer"
   },
   "metadata": {
     "titleTemplate": "%s | Kartkatalogen",
@@ -30,6 +34,8 @@
     "showResultsSingular": "Vis {total} treff",
     "showResultsPlural": "Vis {total} treff",
     "page": "Side {page}",
+    "previousPage": "Forrige side",
+    "nextPage": "Neste side",
     "toTop": "Til toppen"
   },
   "viewToggle": {
@@ -55,7 +61,7 @@
     "searchIn": "Søk etter {label}"
   },
   "datasetCard": {
-    "noPreview": "Ingen forhåndsvisning",
+    "noThumbnail": "Ingen illustrasjon",
     "website": "Nettside",
     "linkCopied": "Lenke kopiert"
   },
@@ -67,7 +73,9 @@
     "add": "Legg til nedlasting",
     "addAll": "Legg alle til nedlasting",
     "remove": "Fjern fra nedlasting",
-    "removeAll": "Fjern alle fra nedlasting"
+    "removeAll": "Fjern alle fra nedlasting",
+    "noAccess": "Du har ikke tilgang til datasettet",
+    "noAccessDescription": "Ta kontakt med virksomheten din dersom du ønsker tilgang."
   },
   "accessState": {
     "access": {
@@ -119,17 +127,65 @@
   },
   "login": {
     "loginRequired": "Logg inn for å laste ned",
-    "loginRequiredDescription": "Dette datasettet krever at du har tilgang for å kunne legge det til i nedlasting.",
+    "loginRequiredDescription": "Dette produktet krever at du har tilgang for å kunne legge det til i nedlasting.",
     "loginCancel": "Gå tilbake",
     "loginRequiredConfirm": "Logg inn og legg til"
   },
   "breadcrumbs": {
     "label": "Brødsmulesti"
   },
+  "coverageMap": {
+    "noCoverage": "Ingen dekning tilgjengelig",
+    "breadcrumbCurrent": "Dekningskart",
+    "loading": "Laster dekningskart",
+    "layerView": "Lagvisning",
+    "viewCoverageMap": "Se dekningskart",
+    "selectDetailLevel": "Velg detaljeringsnivå",
+    "viewCompletenessMap": "Se fullstendighetsdekningskart",
+    "selectCoverageStatus": "Velg dekningsstatus",
+    "legend": "Tegnforklaring",
+    "information": "Informasjon",
+    "closeInfo": "Lukk informasjon",
+    "coordinates": "Koordinater",
+    "coordinatesLabel": "Koordinater:",
+    "coordinateEast": "Ø",
+    "coordinateNorth": "N",
+    "copyCoordinates": "Kopier koordinatene",
+    "featureInfo": "Objektinformasjon",
+    "unknownLayer": "Ukjent lag",
+    "fromLayer": "Fra laget \"{layer}\"",
+    "municipalityName": "Kommunenavn",
+    "municipalityNumber": "Kommunenummer",
+    "objectId": "Objektid",
+    "height": "Høyde",
+    "heightUnit": "moh",
+    "loadingHeight": "Laster...",
+    "layers": {
+      "overview": { "name": "Kommune" },
+      "coverage": { "name": "Rutenett" },
+      "fullstendig": {
+        "name": "Fullstendig",
+        "tooltip": "Du kan stole på datasettet, også der det er tomt."
+      },
+      "ufullstendig": {
+        "name": "Ufullstendig",
+        "tooltip": "Det finnes data, men bildet er ikke komplett."
+      },
+      "ikkeKartlagt": {
+        "name": "Ikke kartlagt",
+        "tooltip": "Fravær av data er ikke fravær av fenomen."
+      },
+      "ikkeRelevant": {
+        "name": "Ikke relevant",
+        "tooltip": "Fenomenet kan ikke forventes her."
+      }
+    }
+  },
   "productPage": {
     "thumbnailAlt": "Kartforhåndsvisning",
     "alert": {
-      "heading": "Varsler for {type}",
+      "headingSingular": "Varsel for {type}",
+      "headingPlural": "Varsler for {type}",
       "effectiveFrom": "gjelder fra {date}",
       "goToAlert": "Gå til varsel"
     },
@@ -143,7 +199,7 @@
       "representationHelp": "Hvordan de geografiske dataene er representert",
       "resolutionScale": "Målestokktall",
       "resolutionScaleHelp": "Målestokken dataene er produsert i",
-      "fairStatus": "Metadatakvalitet (FAIR-status)",
+      "fairStatus": "Kvalitet (FAIR)",
       "fairStatusHelp": "FAIR står for Findable, Accessible, Interoperable, Reusable",
       "initiatives": "Initiativer og samarbeid",
       "initiativesHelp": "Nasjonale og internasjonale samarbeidsinitiativ datasettet inngår i",
@@ -152,7 +208,7 @@
       "formatsHelp": "Tilgjengelige nedlastingsformater"
     },
     "actions": {
-      "productPage": "Vis produktside",
+      "externalProductPage": "Ekstern produktinfo",
       "metadataXml": "Vis metadata XML",
       "editMetadata": "Rediger metadata",
       "coverageMap": "Vis dekningskart",
@@ -201,21 +257,21 @@
       "temporal": "Tidsparametre",
       "spatial": "Romlige parametre",
       "datePublished": "Publiseringsdato",
-      "dateUpdated": "Oppdatert (Ressurs)",
-      "dateMetadataUpdated": "Oppdatert (Metadata)",
+      "dateUpdated": "Ressurs oppdatert",
+      "dateMetadataUpdated": "Metadata oppdatert",
       "validityPeriod": "Gyldighetsperiode",
-      "validFrom": "Fra og med {date}",
-      "validTo": "Til og med {date}",
+      "validFrom": "Fra {date}",
+      "validTo": "Til {date}",
       "geographicArea": "Geografisk område",
-      "coordinates": "Koordinater",
-      "boundingBox": "Nord {north}°, Sør {south}°, Øst {east}°, Vest {west}°",
+      "coordinates": "Geografisk utstrekning",
+      "boundingBox": "Nord {north}, Sør {south}, Øst {east}, Vest {west}",
       "cloudCover": "Skydekke prosent",
       "help": "Hjelp til bruk",
       "readMore": "Les mer",
-      "license": "Lisens og restriksjoner",
+      "license": "Tilgangs- og bruksvilkår",
       "useLimitations": "Bruksbegrensninger",
       "accessConstraints": "Tilgangsrestriksjoner",
-      "useConstraints": "Brukerrestriksjoner",
+      "useConstraints": "Bruksrestriksjoner",
       "licenseField": "Lisens",
       "securityLevel": "Sikkerhetsnivå",
       "processHistory": "Prosesshistorie",
@@ -243,7 +299,7 @@
     },
     "fair": {
       "heading": "Metadatakvalitet (FAIR-status)",
-      "intro": "En FAIR-status gir en kort vurdering av hvor godt et datasett følger FAIR-prinsippene: Findable (søkbarhet), Accessible (tilgjengelighet), Interoperabel (interoperabilitet), Reusable (gjenbrukbar).",
+      "intro": "FAIR-status gir en kort vurdering av hvor godt et datasett følger FAIR-prinsippene: Findable (søkbarhet), Accessible (tilgjengelighet), Interoperabel (interoperabilitet), Reusable (gjenbrukbar).",
       "resultsHeading": "Resultater for dette datasettet",
       "total": "Total vurdering: {percent}%."
     },
@@ -330,5 +386,159 @@
     "phone": "Telefon: ",
     "email": "E-post: ",
     "orgNumber": "Org. nr.: "
+  },
+  "downloadPage": {
+    "breadcrumb": "Filnedlasting",
+    "heading": "Filnedlasting - {step}",
+    "steps": {
+      "label": "Fremdrift i bestilling",
+      "order": "Bestilling",
+      "download": "Nedlasting"
+    },
+    "required": "Må fylles ut",
+    "suggestion": {
+      "noOptions": "Ingen alternativer tilgjengelig",
+      "placeholder": "Velg alternativ",
+      "noMatches": "Ingen treff",
+      "allSelected": "Alle valg er valgt",
+      "clear": "Tøm søk"
+    },
+    "instructions": {
+      "heading": "Slik bestiller du for å laste ned:",
+      "chooseOptions": "Velg område, projeksjoner og formater.",
+      "bulkAutoFill": "Fellesvalg fylles ut automatisk når datasettet er tilgjengelig for de valgte geografiske områdene, projeksjonene og formatene.",
+      "bulkManual": "Dersom et fellesvalg ikke kan benyttes for alle de valgte datasettene, må verdiene angis manuelt. Det vises da et varsel."
+    },
+    "list": {
+      "loading": "Laster datasett...",
+      "empty": "Ingen datasett lagt til nedlasting",
+      "loadError": "Kunne ikke hente alle datasettene lagt til nedlasting.",
+      "selectedHeading": "Dine valgte datasett ({count})",
+      "productPage": "Vis produktsiden"
+    },
+    "options": {
+      "loading": "Henter nedlastingsvalg...",
+      "error": "Kunne ikke hente nedlastingsvalg for dette datasettet.",
+      "addArea": "Legg til nytt område"
+    },
+    "areaBlock": {
+      "removeArea": "Fjern område",
+      "area": "Geografisk område",
+      "landsdekkende": "landsdekkende",
+      "fylke": "fylke",
+      "kommune": "kommune",
+      "celle": "celle",
+      "projection": "Projeksjon",
+      "format": "Format",
+      "customArea": "Egendefinert område tegnet på kart",
+      "gridPlaceholder": "Velg en eller flere ruter",
+      "gridNoOptions": "Ingen ruter tilgjengelig",
+      "areaPlaceholder": "Velg ett område",
+      "projectionPlaceholder": "Velg en eller flere projeksjoner",
+      "projectionNoOptions": "Ingen projeksjoner tilgjengelig for valgt område",
+      "formatPlaceholder": "Velg en eller flere formater",
+      "formatNoOptions": "Ingen formater tilgjengelig for valgte projeksjoner",
+      "cellsSelected": {
+        "one": "1 rute valgt",
+        "other": "{count} ruter valgt"
+      },
+      "selectFromMap": "Velg fra kart",
+      "uploadFile": "Last opp egen fil"
+    },
+    "bulk": {
+      "heading": "Valg for alle datasett",
+      "applyToAll": "Bruk for alle",
+      "missingAreas": {
+        "one": "1 datasett har ikke valgte områder.",
+        "other": "{count} datasett har ikke valgte områder."
+      },
+      "missingProjections": {
+        "one": "1 datasett har ikke valgte projeksjoner.",
+        "other": "{count} datasett har ikke valgte projeksjoner."
+      },
+      "missingFormats": {
+        "one": "1 datasett har ikke valgte formater.",
+        "other": "{count} datasett har ikke valgte formater."
+      }
+    },
+    "overwriteDialog": {
+      "heading": "Ønsker du å overskrive?",
+      "description": "Ett eller flere av de valgte produktene har allerede manuelt valgte områder. Vil du overskrive disse med fellesvalget, eller legge fellesvalget til som nye områder i tillegg?",
+      "append": "Nei, legg til",
+      "overwrite": "Ja, overskriv"
+    },
+    "missingInput": {
+      "heading": "For å gå videre må du rette opp følgende feil:",
+      "item": "{title} mangler {fields}.",
+      "area": "geografisk område",
+      "projection": "projeksjon",
+      "format": "format"
+    },
+    "drawArea": {
+      "heading": "Tegn område på kart",
+      "description": "Tegn et polygon i kartet for å velge et egendefinert nedlastingsområde.",
+      "selectedArea": "Valgt areal: {area} km² (maks {max} km²)",
+      "tooLarge": "Området er for stort til å laste ned. Dra i hjørnene eller kantene på polygonet for å gjøre det mindre.",
+      "confirm": "Bruk dette området"
+    },
+    "gridSelect": {
+      "heading": "Velg ruter fra kart",
+      "description": "Klikk på rutene du vil laste ned, og klikk igjen for å fjerne en rute. Grå ruter kan ikke velges.",
+      "confirm": "Bruk valgte ruter"
+    },
+    "order": {
+      "heading": "Vennligst fyll ut",
+      "info": "Opplysningene brukes kun til å gi oss oversikt over bruken av produktene, og knyttes ikke til deg som person.",
+      "userGroup": "Brukergruppe",
+      "userGroupPlaceholder": "Velg brukergruppe",
+      "purpose": "Formål",
+      "purposePlaceholder": "Velg formål",
+      "email": "E-post",
+      "emailDescription": {
+        "one": "Du har valgt et datasett som krever e-postadresse for å motta nedlastingslenke.",
+        "other": "Du har valgt ett eller flere datasett som krever e-postadresse for å motta nedlastingslenke."
+      },
+      "emailPlaceholder": "din@epost.no",
+      "insightGroupsError": "Kunne ikke hente brukergrupper og formål for bestilling.",
+      "removeAll": "Fjern alle datasett",
+      "submit": "Bestill datasett",
+      "submitting": "Bestiller datasett...",
+      "authError": "Kunne ikke bekrefte innloggingen. Prøv å laste siden på nytt."
+    },
+    "orderErrors": {
+      "default": "Kunne ikke fullføre bestillingen. Prøv igjen.",
+      "badRequest": "Bestillingen inneholder ugyldige valg. Sjekk valgene dine og prøv igjen.",
+      "unauthorized": "Du må være logget inn for å bestille begrensede datasett. Logg inn og prøv igjen.",
+      "badGateway": "Nedlastingstjenesten svarte ikke som forventet. Prøv igjen senere.",
+      "network": "Fikk ikke kontakt med tjenesten. Sjekk nettforbindelsen og prøv igjen.",
+      "failedOrder": "Kunne ikke bestille {titles}: {message}",
+      "generic": "Bestillingen feilet. Prøv igjen, eller kontakt oss hvis problemet vedvarer.",
+      "accessDenied": "Du mangler tilgang til ett eller flere av disse datasettene.",
+      "sessionExpired": "Innloggingen din er utløpt. Logg inn på nytt og prøv igjen."
+    },
+    "removeAllDialog": {
+      "heading": "Er du sikker?",
+      "description": "Dette fjerner alle datasett og valg fra nedlastingskurven. Dette kan ikke angres.",
+      "confirm": "Ja, fjern alle"
+    },
+    "summary": {
+      "ready": "Klar til nedlasting ({count})",
+      "unavailable": "Ikke tilgjengelig ({count})",
+      "processing": "Under behandling ({count})",
+      "projection": "Projeksjon",
+      "formats": "Formater",
+      "unavailableAtProvider": "Ikke tilgjengelig hos leverandøren",
+      "formatProcessing": "{format} (under behandling)",
+      "unknownArea": "Ukjent område",
+      "unknownProjection": "Ukjent projeksjon",
+      "file": "Fil",
+      "emailNotice": "Du vil få en e-post med nedlastingslenke når filene er klare. Det er trygt å lukke denne siden i mellomtiden.",
+      "finish": "Avslutt og gå til kartkatalogen"
+    },
+    "finishDialog": {
+      "heading": "Tøm nedlastingssiden og gå til Kartkatalogen",
+      "description": "Lenkene til filene på denne siden blir borte. Last ned det du trenger før du går videre.",
+      "confirm": "Ja, gå til Kartkatalogen"
+    }
   }
 }

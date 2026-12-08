@@ -72,7 +72,7 @@ export async function ProductActions({
           eventName="show-product-page"
           href={metadata.productPageUrl}
           icon={<ExternalLinkIcon aria-hidden />}
-          title={t.productPage}
+          title={t.externalProductPage}
         />
       )}
       <TrackedActionLinkButton

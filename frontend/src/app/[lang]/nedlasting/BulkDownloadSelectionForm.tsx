@@ -3,22 +3,26 @@
 import { Button, Heading, ValidationMessage } from "@kv-designsystem/react";
 import { PlusIcon } from "@navikt/aksel-icons";
 import { useState } from "react";
+import { useDictionary } from "@/components/I18nProvider";
+import { format } from "@/lib/i18n/dictionary";
 import type { DownloadOptions } from "@/lib/schemas/download";
 import { LOCATIONS, trackClick } from "@/posthog/posthog";
 import { AreaBlockFields } from "./AreaBlockFields";
 import boxStyles from "./BulkDownloadSelectionForm.module.css";
+import {
+  getDownloadSelectionGapCounts,
+  resolveUnionDownloadAvailability,
+} from "./bulkSelection";
 import styles from "./DownloadOptionsForm.module.css";
 import {
   addAreaBlock,
   canAddAreaBlock,
   type DownloadSelection,
-  getDownloadSelectionGapCounts,
   removeAreaBlock,
-  resolveUnionDownloadAvailability,
-  selectAreaBlockArea,
-  selectAreaBlockFormats,
-  selectAreaBlockPolygon,
-  selectAreaBlockProjections,
+  setBlockArea,
+  setBlockFormats,
+  setBlockPolygon,
+  setBlockProjections,
 } from "./downloadUtils";
 
 const EMPTY_BULK_SELECTION: DownloadSelection = {
@@ -40,12 +44,20 @@ type BulkDownloadSelectionFormProps = {
   onApplyToAllAction: (bulkSelection: DownloadSelection) => void;
 };
 
+function formatCount(
+  templates: { one: string; other: string },
+  count: number,
+): string {
+  return format(count === 1 ? templates.one : templates.other, { count });
+}
+
 export function BulkDownloadSelectionForm({
   optionsList,
   isLoading,
   isOrdering = false,
   onApplyToAllAction,
 }: BulkDownloadSelectionFormProps) {
+  const t = useDictionary().downloadPage;
   const [selection, setSelection] =
     useState<DownloadSelection>(EMPTY_BULK_SELECTION);
 
@@ -56,10 +68,10 @@ export function BulkDownloadSelectionForm({
   return (
     <div className={boxStyles.box}>
       <Heading level={2} data-size="sm">
-        Valg for alle datasett
+        {t.bulk.heading}
       </Heading>
       {isLoading ? (
-        <p>Henter nedlastingsvalg...</p>
+        <p>{t.options.loading}</p>
       ) : (
         <div className={styles.areaBlocks}>
           {selection.areaBlocks.map((block, blockIndex) => {
@@ -87,12 +99,12 @@ export function BulkDownloadSelectionForm({
                   canRemove={selection.areaBlocks.length > 1}
                   onChangeAreaAction={(areaCode) =>
                     updateSelection(
-                      selectAreaBlockArea(selection, blockIndex, areaCode),
+                      setBlockArea(selection, blockIndex, areaCode),
                     )
                   }
                   onChangeProjectionsAction={(projectionCodes) =>
                     updateSelection(
-                      selectAreaBlockProjections(
+                      setBlockProjections(
                         selection,
                         blockIndex,
                         projectionCodes,
@@ -101,11 +113,7 @@ export function BulkDownloadSelectionForm({
                   }
                   onChangeFormatsAction={(formatNames) =>
                     updateSelection(
-                      selectAreaBlockFormats(
-                        selection,
-                        blockIndex,
-                        formatNames,
-                      ),
+                      setBlockFormats(selection, blockIndex, formatNames),
                     )
                   }
                   onRemoveAction={() =>
@@ -113,25 +121,27 @@ export function BulkDownloadSelectionForm({
                   }
                   onChangePolygonAction={(polygon) =>
                     updateSelection(
-                      selectAreaBlockPolygon(selection, blockIndex, polygon),
+                      setBlockPolygon(selection, blockIndex, polygon),
                     )
                   }
                 />
                 {(block.areaCode || block.polygon) && gapCounts.areas > 0 ? (
                   <ValidationMessage data-color="warning">
-                    {gapCounts.areas} datasett har ikke valgte områder.
+                    {formatCount(t.bulk.missingAreas, gapCounts.areas)}
                   </ValidationMessage>
                 ) : null}
                 {block.projectionCodes.length > 0 &&
                 gapCounts.projections > 0 ? (
                   <ValidationMessage data-color="warning">
-                    {gapCounts.projections} datasett har ikke valgte
-                    projeksjoner.
+                    {formatCount(
+                      t.bulk.missingProjections,
+                      gapCounts.projections,
+                    )}
                   </ValidationMessage>
                 ) : null}
                 {block.formatNames.length > 0 && gapCounts.formats > 0 ? (
                   <ValidationMessage data-color="warning">
-                    {gapCounts.formats} datasett har ikke valgte formater.
+                    {formatCount(t.bulk.missingFormats, gapCounts.formats)}
                   </ValidationMessage>
                 ) : null}
               </div>
@@ -145,7 +155,7 @@ export function BulkDownloadSelectionForm({
                 onClick={() => updateSelection(addAreaBlock(selection))}
               >
                 <PlusIcon aria-hidden />
-                Legg til nytt område
+                {t.options.addArea}
               </Button>
             </div>
           ) : null}
@@ -163,7 +173,7 @@ export function BulkDownloadSelectionForm({
             onApplyToAllAction(selection);
           }}
         >
-          Bruk for alle
+          {t.bulk.applyToAll}
         </Button>
       </div>
     </div>

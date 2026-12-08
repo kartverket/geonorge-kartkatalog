@@ -18,7 +18,7 @@ export async function ProductHeader({
     <div className={styles.header}>
       <Breadcrumbs
         segments={[
-          { label: "Geonorge", href: "/" },
+          { label: "Geonorge", href: "https://www.geonorge.no/" },
           { label: metadata.title, href: "/" },
           { label: title ?? "-" },
         ]}

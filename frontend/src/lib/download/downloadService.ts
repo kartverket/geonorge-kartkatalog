@@ -4,13 +4,17 @@ import type { AuthProvider } from "@/lib/authProvider";
 import { bffPath } from "@/lib/basePath";
 import type {
   DownloadOptions,
+  DownloadOrderFailureCode,
   DownloadOrderRequest,
   DownloadOrderResult,
 } from "@/lib/schemas/download";
 import {
   areaCodelistUrl,
+  type CanOrderResult,
+  canOrderEndpoint,
   capabilitiesEndpoint,
   checkAvailability,
+  checkCanOrder,
   DownloadApiError,
   type DownloadApiOrderLine,
   type DownloadApiOrderReceiptFile,
@@ -31,12 +35,6 @@ export class DownloadAuthenticationRequiredError extends Error {
   }
 }
 
-const GENERIC_ORDER_FAILURE_MESSAGE =
-  "Bestillingen feilet. Prøv igjen, eller kontakt oss hvis problemet vedvarer.";
-const ACCESS_DENIED_MESSAGE =
-  "Du mangler tilgang til ett eller flere av disse datasettene.";
-const SESSION_EXPIRED_MESSAGE =
-  "Innloggingen din er utløpt. Logg inn på nytt og prøv igjen.";
 // v3 svarer med 500 og denne teksten når brukeren mangler rolle for et begrenset datasett
 const V3_MISSING_ROLE_MESSAGE = "does not have required role";
 
@@ -101,6 +99,29 @@ export async function getDownloadOptions(
   };
 }
 
+/**
+ * Sjekker om brukeren kan bestille et begrenset datasett, mot Geonorges eget
+ * nedlastings-API: v4 for Ansattporten og v3 for GeoID. Ikke innlogget, andre
+ * nedlastings-API-er og feil gir "unknown".
+ */
+export async function checkDownloadAccess(
+  provider: AuthProvider | null,
+  uuid: string,
+  getToken: () => Promise<string | null>,
+): Promise<CanOrderResult> {
+  if (!provider) return "unknown";
+
+  const url = canOrderEndpoint(
+    provider,
+    await resolveCapabilitiesUrl(uuid),
+    uuid,
+  );
+  if (!url) return "unknown";
+
+  const token = await getToken();
+  return token ? checkCanOrder(url, token) : "unknown";
+}
+
 type ResolvedOrderLine = {
   version: DownloadApiVersion;
   orderUrl: string;
@@ -141,17 +162,17 @@ async function resolveOrderLine(
   };
 }
 
-function failureMessage(
+function failureCode(
   version: DownloadApiVersion,
   error: DownloadApiError,
-): string {
+): DownloadOrderFailureCode {
   if (version === "v4") {
-    if (error.status === 401) return SESSION_EXPIRED_MESSAGE;
-    if (error.status === 403) return ACCESS_DENIED_MESSAGE;
+    if (error.status === 401) return "sessionExpired";
+    if (error.status === 403) return "accessDenied";
   } else if (error.body?.includes(V3_MISSING_ROLE_MESSAGE)) {
-    return ACCESS_DENIED_MESSAGE;
+    return "accessDenied";
   }
-  return GENERIC_ORDER_FAILURE_MESSAGE;
+  return "generic";
 }
 
 async function verifyFile(
@@ -216,7 +237,7 @@ async function orderGroup(
       status: "ordered",
       files: files.map((file) => toOrderFile(file, orderRefNumber)),
       metadataUuids: [],
-      message: null,
+      failureCode: null,
     };
   } catch (error) {
     if (!(error instanceof DownloadApiError)) throw error;
@@ -226,7 +247,7 @@ async function orderGroup(
       status: "failed",
       files: [],
       metadataUuids: group.map((resolved) => resolved.line.metadataUuid),
-      message: failureMessage(version, error),
+      failureCode: failureCode(version, error),
     };
   }
 }
