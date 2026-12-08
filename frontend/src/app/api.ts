@@ -236,8 +236,9 @@ export const getMetadata = cache(
 /** Som getMetadata, men gir null når posten ikke finnes (for route handlers). */
 export async function findMetadata(
   uuid: string,
+  lang: Locale = DEFAULT_LOCALE,
 ): Promise<ProductMetadata | null> {
-  const url = `${API_BASE}/metadata/${encodeURIComponent(uuid)}`;
+  const url = `${API_V1}/metadata/${encodeURIComponent(uuid)}${langQuery(lang)}`;
   const body = await fetchJson(
     url,
     { method: "GET" },
@@ -420,7 +421,7 @@ async function getRegisterCodeListValues(
   const url = `${REGISTER_BASE_URL}/api/metadata-kodelister/${encodeURIComponent(name)}${registerLangQuery(lang)}`;
   const body = await fetchJson(
     url,
-    { method: "GET", headers: { "Accept-Language": "no" } },
+    { method: "GET" },
     { notFoundOn404: false },
   );
   return parseRegisterCodeListValues(body);

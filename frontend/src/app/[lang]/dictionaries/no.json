@@ -218,7 +218,7 @@
       "distribution": "Distribusjoner for {type}",
       "info": "Informasjon om {type}",
       "documentation": "Dokumentasjon",
-      "quality": "Metadatakvalitet (FAIR)",
+      "quality": "Kvalitet (FAIR)",
       "conformance": "Konformitet"
     },
     "conformance": {

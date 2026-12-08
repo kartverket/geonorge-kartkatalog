@@ -218,7 +218,7 @@
       "distribution": "Distributions for {type}",
       "info": "Information about {type}",
       "documentation": "Documentation",
-      "quality": "Metadata quality (FAIR)",
+      "quality": "Quality (FAIR)",
       "conformance": "Conformance"
     },
     "conformance": {
