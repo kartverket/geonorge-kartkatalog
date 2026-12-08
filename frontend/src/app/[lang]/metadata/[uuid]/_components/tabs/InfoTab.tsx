@@ -99,8 +99,12 @@ export async function InfoTab({ metadata }: { metadata: ProductMetadata }) {
           datasetLanguage={datasetLanguage}
           namespace={namespace}
           datasetId={datasetId}
+        />
+        <ConformanceAccordion
+          title={t.conformance}
+          locale={locale}
+          texts={dictionary.productPage.conformance}
           conformance={{ qualitySpecifications, dataQualityMeasures }}
-          conformanceTexts={dictionary.productPage.conformance}
         />
       </div>
     </TabPanel>
@@ -113,13 +117,7 @@ function DetailedInfoAccordion({
   datasetLanguage,
   namespace,
   datasetId,
-  conformance,
-  conformanceTexts,
-}: {
-  t: InfoTexts;
-  conformance: ConformanceItem;
-  conformanceTexts: ConformanceTexts;
-} & Pick<
+}: { t: InfoTexts } & Pick<
   ProductMetadata,
   "collaborationAndLaws" | "datasetLanguage" | "namespace" | "datasetId"
 >) {
@@ -128,10 +126,6 @@ function DetailedInfoAccordion({
     { label: t.datasetLanguage, content: datasetLanguage },
     { label: t.namespace, content: namespace },
     { label: t.datasetId, content: datasetId },
-    {
-      label: t.conformance,
-      content: formatConformance(conformance, conformanceTexts),
-    },
   ];
 
   if (!hasVisibleFields(fields)) return null;
@@ -143,42 +137,60 @@ function DetailedInfoAccordion({
   );
 }
 
-function formatConformance(
-  { qualitySpecifications, dataQualityMeasures }: ConformanceItem,
-  c: ConformanceTexts,
-) {
-  const entries = [
-    ...qualitySpecifications.map((item) => [
-      [c.standard, item.title],
-      [c.date, item.date],
-      [c.explanation, item.explanation],
-      [c.status, item.pass === null ? null : item.pass ? c.pass : c.fail],
-    ]),
-    ...dataQualityMeasures.map((item) => [
-      [c.standard, item.measureDescription],
-      [c.result, item.value == null ? null : String(item.value)],
-      [c.explanation, item.nameOfMeasure],
-    ]),
-  ]
-    .map((parts) =>
-      parts
-        .filter(([, value]) => value != null && value !== "")
-        .map(([label, value]) => `${label}: ${value}`),
-    )
-    .filter((lines) => lines.length > 0);
+function ConformanceAccordion({
+  title,
+  locale,
+  texts: c,
+  conformance: { qualitySpecifications, dataQualityMeasures },
+}: {
+  title: string;
+  locale: Locale;
+  texts: ConformanceTexts;
+  conformance: ConformanceItem;
+}) {
+  const rows = [
+    ...qualitySpecifications.map((item) => ({
+      standard: item.title,
+      date: item.date,
+      value: item.pass === null ? null : item.pass ? c.pass : c.fail,
+      justification: item.explanation,
+    })),
+    ...dataQualityMeasures.map((item) => ({
+      standard: item.measureDescription,
+      date: null,
+      value: item.value == null ? null : String(item.value),
+      justification: item.nameOfMeasure,
+    })),
+  ].filter((r) => r.standard || r.date || r.value || r.justification);
 
-  if (entries.length === 0) return null;
+  if (rows.length === 0) return null;
 
   return (
-    <div className={styles.conformanceList}>
-      {entries.map((lines) => (
-        <div key={lines.join("|")} className={styles.conformanceEntry}>
-          {lines.map((line) => (
-            <p key={line}>{line}</p>
+    <DetailAccordion title={title}>
+      <table className={`ds-table ${styles.conformanceTable}`}>
+        <thead>
+          <tr>
+            <th>{c.standard}</th>
+            <th className={styles.conformanceDate}>{c.date}</th>
+            <th>{c.result}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={`${r.standard}|${r.date}|${r.value}|${r.justification}`}>
+              <td>{r.standard}</td>
+              <td className={styles.conformanceDate}>
+                {formatDateNumeric(locale, r.date)}
+              </td>
+              <td>
+                {r.value && <div>{r.value}</div>}
+                {r.justification && <div>{r.justification}</div>}
+              </td>
+            </tr>
           ))}
-        </div>
-      ))}
-    </div>
+        </tbody>
+      </table>
+    </DetailAccordion>
   );
 }
 

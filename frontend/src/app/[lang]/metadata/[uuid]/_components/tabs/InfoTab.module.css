@@ -9,11 +9,28 @@
   color: inherit;
 }
 
-.conformanceList {
-  display: grid;
-  gap: var(--ds-size-4);
+.conformanceTable {
+  width: 100%;
+  margin: 0;
 }
 
-.conformanceEntry p {
-  margin: 0;
+.conformanceTable th,
+.conformanceTable td {
+  vertical-align: top;
+  text-align: left;
+  padding-right: var(--ds-size-8);
+}
+
+.conformanceTable th:last-child,
+.conformanceTable td:last-child {
+  padding-right: 0;
+}
+
+.conformanceTable tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.conformanceTable .conformanceDate {
+  width: 9rem;
+  white-space: nowrap;
 }
