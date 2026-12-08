@@ -218,8 +218,7 @@
       "distribution": "Distribusjoner for {type}",
       "info": "Informasjon om {type}",
       "documentation": "Dokumentasjon",
-      "quality": "Kvalitet (FAIR)",
-      "conformance": "Konformitet"
+      "quality": "Kvalitet (FAIR)"
     },
     "conformance": {
       "standard": "Standard",
@@ -289,7 +288,8 @@
       "collaborationAndLaws": "Samarbeid og lover",
       "datasetLanguage": "Språk i datasett",
       "namespace": "Navnerom til datasett",
-      "datasetId": "Datasett-ID"
+      "datasetId": "Datasett-ID",
+      "conformance": "Konformitet"
     },
     "documentation": {
       "tegnereglerTitle": "Tegneregler",

@@ -218,8 +218,7 @@
       "distribution": "Distributions for {type}",
       "info": "Information about {type}",
       "documentation": "Documentation",
-      "quality": "Quality (FAIR)",
-      "conformance": "Conformance"
+      "quality": "Quality (FAIR)"
     },
     "conformance": {
       "standard": "Standard",
@@ -289,7 +288,8 @@
       "collaborationAndLaws": "Collaboration and legislation",
       "datasetLanguage": "Dataset language",
       "namespace": "Dataset namespace",
-      "datasetId": "Dataset ID"
+      "datasetId": "Dataset ID",
+      "conformance": "Conformance"
     },
     "documentation": {
       "tegnereglerTitle": "Cartographic specification",
