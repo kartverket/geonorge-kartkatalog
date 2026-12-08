@@ -21,6 +21,10 @@ class AppConfig(
     val geoIdClientSecret: String = env("GEOID_CLIENT_SECRET")
     val publicBaseUrl: String = env("PUBLIC_BASE_URL")
 
+    val cacheHost: String = optionalEnv("CACHE_HOST") ?: ""
+    val cachePassword: String = optionalEnv("CACHE_PW") ?: ""
+    val cacheUserExpiry: Long = optionalEnv("CACHE_USER_EXPIRY")?.toLong() ?: 0
+
     val vectorSearchConfig =
         VectorSearchConfig(
             enabled =

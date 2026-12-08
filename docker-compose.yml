@@ -34,6 +34,20 @@ services:
         - path: ./frontend
           action: rebuild
 
+  cache:
+    image: dhi.io/valkey:9.2.1-debian13
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    command: [
+        "bash",
+        "-c",
+        "docker-entrypoint.sh --requirepass $$(cat /tmp/cache_pw)"
+      ]
+    configs:
+      - source: cache_pw
+        target: /tmp/cache_pw
+
   ztoperator:
     image: ghcr.io/kartverket/skip-tilgangsstyring-local:2026-11-13-123700
     restart: unless-stopped
@@ -54,3 +68,7 @@ services:
       watch:
         - path: ./local/ztoperator
           action: restart
+
+configs:
+  cache_pw:
+    content: test

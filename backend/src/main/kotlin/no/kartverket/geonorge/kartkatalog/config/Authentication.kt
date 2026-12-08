@@ -8,6 +8,7 @@ import io.ktor.server.auth.oidc.Oidc
 import io.ktor.server.auth.oidc.OidcProvider
 import io.ktor.server.response.respondRedirect
 import io.ktor.server.sessions.SessionStorageMemory
+import no.kartverket.geonorge.kartkatalog.auth.SessionStorageShared
 import no.kartverket.geonorge.kartkatalog.auth.ValidatingSessionStorage
 import org.slf4j.LoggerFactory
 import java.net.URI
@@ -74,7 +75,16 @@ suspend fun Application.configureAuthentication(appConfig: AppConfig): GeoIdAuth
 
                 sessions {
                     name = "GEOID_SESSION"
-                    storage = ValidatingSessionStorage(SessionStorageMemory())
+                    storage =
+                        if (appConfig.cacheHost.isEmpty()) {
+                            ValidatingSessionStorage(SessionStorageMemory())
+                        } else {
+                            SessionStorageShared(
+                                cacheHost = appConfig.cacheHost,
+                                cachePassword = appConfig.cachePassword,
+                                cacheUserExpiry = appConfig.cacheUserExpiry,
+                            )
+                        }
 
                     csrfProtection {
                         allowOrigin(publicOrigin)

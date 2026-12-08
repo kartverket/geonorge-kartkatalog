@@ -201,6 +201,10 @@ class ServerTest {
                 "GEOID_CLIENT_ID" to "kartkatalog-test",
                 "GEOID_CLIENT_SECRET" to "test-secret",
                 "PUBLIC_BASE_URL" to "https://test.example.com/kartkatalog",
+                "TOKEN_EXCHANGE_URL" to "https://test.example.com/token-exchange",
+                "CACHE_HOST" to "localhost",
+                "CACHE_PW" to "test-password",
+                "CACHE_USER_EXPIRY" to "3600",
             ),
         )
 }
