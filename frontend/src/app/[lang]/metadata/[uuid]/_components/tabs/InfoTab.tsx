@@ -15,6 +15,7 @@ import { MarkdownText } from "@/components/MarkdownText/MarkdownText";
 import type { Locale } from "@/lib/i18n";
 import { type Dictionary, format } from "@/lib/i18n/dictionary";
 import type {
+  ConformanceItem,
   ProductBoundingBox,
   ProductConstraints,
   ProductMetadata,
@@ -22,6 +23,7 @@ import type {
 } from "@/lib/schemas/product";
 
 type InfoTexts = Dictionary["productPage"]["info"];
+type ConformanceTexts = Dictionary["productPage"]["conformance"];
 
 export async function InfoTab({ metadata }: { metadata: ProductMetadata }) {
   const {
@@ -43,6 +45,8 @@ export async function InfoTab({ metadata }: { metadata: ProductMetadata }) {
     datasetLanguage,
     namespace,
     datasetId,
+    qualitySpecifications,
+    dataQualityMeasures,
   } = metadata;
   const constraints = {
     ...metadata.constraints,
@@ -95,6 +99,8 @@ export async function InfoTab({ metadata }: { metadata: ProductMetadata }) {
           datasetLanguage={datasetLanguage}
           namespace={namespace}
           datasetId={datasetId}
+          conformance={{ qualitySpecifications, dataQualityMeasures }}
+          conformanceTexts={dictionary.productPage.conformance}
         />
       </div>
     </TabPanel>
@@ -107,7 +113,13 @@ function DetailedInfoAccordion({
   datasetLanguage,
   namespace,
   datasetId,
-}: { t: InfoTexts } & Pick<
+  conformance,
+  conformanceTexts,
+}: {
+  t: InfoTexts;
+  conformance: ConformanceItem;
+  conformanceTexts: ConformanceTexts;
+} & Pick<
   ProductMetadata,
   "collaborationAndLaws" | "datasetLanguage" | "namespace" | "datasetId"
 >) {
@@ -116,6 +128,10 @@ function DetailedInfoAccordion({
     { label: t.datasetLanguage, content: datasetLanguage },
     { label: t.namespace, content: namespace },
     { label: t.datasetId, content: datasetId },
+    {
+      label: t.conformance,
+      content: formatConformance(conformance, conformanceTexts),
+    },
   ];
 
   if (!hasVisibleFields(fields)) return null;
@@ -124,6 +140,45 @@ function DetailedInfoAccordion({
     <DetailAccordion title={t.detailed}>
       <FieldTable fields={fields} />
     </DetailAccordion>
+  );
+}
+
+function formatConformance(
+  { qualitySpecifications, dataQualityMeasures }: ConformanceItem,
+  c: ConformanceTexts,
+) {
+  const entries = [
+    ...qualitySpecifications.map((item) => [
+      [c.standard, item.title],
+      [c.date, item.date],
+      [c.explanation, item.explanation],
+      [c.status, item.pass === null ? null : item.pass ? c.pass : c.fail],
+    ]),
+    ...dataQualityMeasures.map((item) => [
+      [c.standard, item.measureDescription],
+      [c.result, item.value == null ? null : String(item.value)],
+      [c.explanation, item.nameOfMeasure],
+    ]),
+  ]
+    .map((parts) =>
+      parts
+        .filter(([, value]) => value != null && value !== "")
+        .map(([label, value]) => `${label}: ${value}`),
+    )
+    .filter((lines) => lines.length > 0);
+
+  if (entries.length === 0) return null;
+
+  return (
+    <div className={styles.conformanceList}>
+      {entries.map((lines) => (
+        <div key={lines.join("|")} className={styles.conformanceEntry}>
+          {lines.map((line) => (
+            <p key={line}>{line}</p>
+          ))}
+        </div>
+      ))}
+    </div>
   );
 }
 

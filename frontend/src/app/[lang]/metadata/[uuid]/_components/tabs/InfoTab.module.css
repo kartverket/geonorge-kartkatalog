@@ -8,3 +8,12 @@
   text-decoration: underline;
   color: inherit;
 }
+
+.conformanceList {
+  display: grid;
+  gap: var(--ds-size-4);
+}
+
+.conformanceEntry p {
+  margin: 0;
+}
