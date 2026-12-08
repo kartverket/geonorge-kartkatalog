@@ -19,7 +19,7 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { type MouseEvent, useState } from "react";
 import { useDictionary, useLocale } from "@/components/I18nProvider";
-import { basePath, isBeta } from "@/lib/basePath";
+import { basePath } from "@/lib/basePath";
 import { otherLocale, switchLocalePath } from "@/lib/i18n";
 import { persistCulture } from "@/lib/i18n/culture";
 import { type Dictionary, format } from "@/lib/i18n/dictionary";
@@ -290,23 +290,21 @@ export function HeaderMenu({
               {header.downloads}
             </Link>
           </Button>
-          {!isBeta && (
-            <Button asChild variant="tertiary">
-              {/* Full page load: [lang] is the root layout, so client-side navigation between locales leaves stale content */}
-              <a
-                href={`${basePath}${switchLanguageHref}`}
-                hrefLang={otherLocale(locale)}
-                aria-label={header.switchLanguage}
-                onClick={() => {
-                  persistCulture(otherLocale(locale));
-                  onActionNavigate("change-language");
-                }}
-              >
-                <LanguageIcon aria-hidden />
-                <span>{header.switchLanguageShort}</span>
-              </a>
-            </Button>
-          )}
+          <Button asChild variant="tertiary">
+            {/* Full page load: [lang] is the root layout, so client-side navigation between locales leaves stale content */}
+            <a
+              href={`${basePath}${switchLanguageHref}`}
+              hrefLang={otherLocale(locale)}
+              aria-label={header.switchLanguage}
+              onClick={() => {
+                persistCulture(otherLocale(locale));
+                onActionNavigate("change-language");
+              }}
+            >
+              <LanguageIcon aria-hidden />
+              <span>{header.switchLanguageShort}</span>
+            </a>
+          </Button>
           {authReady &&
             (userName ? (
               <Button
@@ -332,7 +330,7 @@ export function HeaderMenu({
               />
             ))}
         </div>
-        <Divider className={!isBeta ? styles.divider : styles.dividerHidden} />
+        <Divider className={styles.divider} />
         {view === "profile" && userName ? (
           <ProfileContent location={LOCATIONS.HeaderMenu} userName={userName} />
         ) : (
