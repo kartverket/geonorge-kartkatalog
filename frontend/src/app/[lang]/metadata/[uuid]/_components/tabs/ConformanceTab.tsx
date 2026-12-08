@@ -31,7 +31,7 @@ export const ConformanceTab = ({
         <ConformanceLine
           key={`dataQualityMeasures-${crypto.randomUUID()}`}
           standard={item.measureDescription ?? "lol"}
-          result={`${item.value}`}
+          result={item.value == null ? null : String(item.value)}
           explanation={item.nameOfMeasure}
         />
       ))}
