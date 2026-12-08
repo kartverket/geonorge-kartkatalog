@@ -23,6 +23,7 @@ import type {
   LinkedDistributions,
   ProductMetadata,
 } from "@/lib/schemas/product";
+import { ConformanceTab } from "./ConformanceTab";
 
 export async function ProductTabsSection({
   uuid,
@@ -75,6 +76,10 @@ export async function ProductTabsSection({
     "Kunne ikke laste produktspesifikasjon",
     null,
   );
+  const conformance = {
+    qualitySpecifications: metadata.qualitySpecifications,
+    dataQualityMeasures: metadata.dataQualityMeasures,
+  };
 
   const productTypeDefinite = metadata.hierarchyLevel
     ? productTypesDefinite[metadata.hierarchyLevel]
@@ -96,6 +101,10 @@ export async function ProductTabsSection({
       ? [{ value: "documentation", label: t.documentation }]
       : []),
     ...(fairStatus ? [{ value: "quality", label: t.quality }] : []),
+    ...(conformance.dataQualityMeasures.length > 0 ||
+    conformance.qualitySpecifications.length > 0
+      ? [{ value: "conformance", label: t.conformance }]
+      : []),
   ];
 
   return (
@@ -122,6 +131,10 @@ export async function ProductTabsSection({
         />
       )}
       {fairStatus && <FairTab fairStatus={fairStatus} />}
+      {conformance.dataQualityMeasures.length > 0 ||
+      conformance.qualitySpecifications.length > 0 ? (
+        <ConformanceTab conformance={conformance} />
+      ) : null}
     </ProductTabs>
   );
 }
