@@ -133,7 +133,9 @@ export async function ProductTabsSection({
       {fairStatus && <FairTab fairStatus={fairStatus} />}
       {conformance.dataQualityMeasures.length > 0 ||
       conformance.qualitySpecifications.length > 0 ? (
-        <ConformanceTab conformance={conformance} />
+        <TabPanel value="conformance">
+          <ConformanceTab conformance={conformance} />
+        </TabPanel>
       ) : null}
     </ProductTabs>
   );
