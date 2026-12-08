@@ -38,7 +38,7 @@ services:
     image: dhi.io/valkey:9.2.1-debian13
     restart: unless-stopped
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     command: [
         "bash",
         "-c",
