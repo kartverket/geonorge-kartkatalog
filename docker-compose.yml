@@ -21,7 +21,6 @@ services:
       dockerfile: Dockerfile
       args:
         # Trenger basepath ved buildtime
-        - NEXT_PUBLIC_BASE_PATH=/beta
         - RUN_VERIFICATIONS=false
     restart: unless-stopped
     ports:

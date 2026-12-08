@@ -3,6 +3,8 @@
 import { Divider, Heading } from "@kv-designsystem/react";
 import { useDictionary } from "@/components/I18nProvider";
 import type { ConformanceItem } from "@/lib/schemas/product";
+import { TabPanel } from "../shared/TabPanel";
+
 import styles from "./ConformanceTab.module.css";
 
 export const ConformanceTab = ({
@@ -12,32 +14,34 @@ export const ConformanceTab = ({
 }) => {
   const { productPage } = useDictionary();
   return (
-    <div className={styles.conformanceTabContainer}>
-      <Heading data-size="xs">{productPage.tabs.conformance}</Heading>
-      {conformance.qualitySpecifications.map((item) => (
-        <ConformanceLine
-          key={`qualitySpecifications-${crypto.randomUUID()}`}
-          standard={item.title}
-          date={item.date}
-          explanation={item.explanation}
-          status={
-            item.pass === null
-              ? null
-              : item.pass
-                ? productPage.conformance.pass
-                : productPage.conformance.fail
-          }
-        />
-      ))}
-      {conformance.dataQualityMeasures.map((item) => (
-        <ConformanceLine
-          key={`dataQualityMeasures-${crypto.randomUUID()}`}
-          standard={item.measureDescription}
-          result={item.value == null ? null : String(item.value)}
-          explanation={item.nameOfMeasure}
-        />
-      ))}
-    </div>
+    <TabPanel value="conformance">
+      <div className={styles.conformanceTabContainer}>
+        <Heading data-size="xs">{productPage.tabs.conformance}</Heading>
+        {conformance.qualitySpecifications.map((item) => (
+          <ConformanceLine
+            key={`qualitySpecifications-${crypto.randomUUID()}`}
+            standard={item.title}
+            date={item.date}
+            explanation={item.explanation}
+            status={
+              item.pass === null
+                ? null
+                : item.pass
+                  ? productPage.conformance.pass
+                  : productPage.conformance.fail
+            }
+          />
+        ))}
+        {conformance.dataQualityMeasures.map((item) => (
+          <ConformanceLine
+            key={`dataQualityMeasures-${crypto.randomUUID()}`}
+            standard={item.measureDescription}
+            result={item.value == null ? null : String(item.value)}
+            explanation={item.nameOfMeasure}
+          />
+        ))}
+      </div>
+    </TabPanel>
   );
 };
 
