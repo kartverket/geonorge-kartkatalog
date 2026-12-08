@@ -4,9 +4,7 @@ import { Button } from "@kv-designsystem/react";
 import { PlusIcon } from "@navikt/aksel-icons";
 import { useDictionary } from "@/components/I18nProvider";
 import type { DownloadOptions } from "@/lib/schemas/download";
-import { AreaBlockFields } from "./AreaBlockFields";
-import styles from "./DownloadOptionsForm.module.css";
-import { resolveAreaBlockAvailability } from "./downloadAvailability";
+import { resolveAreaBlockAvailability } from "../_utils/downloadAvailability";
 import {
   addAreaBlock,
   canAddAreaBlock,
@@ -17,7 +15,9 @@ import {
   setBlockGridCells,
   setBlockPolygon,
   setBlockProjections,
-} from "./downloadUtils";
+} from "../_utils/downloadUtils";
+import { AreaBlockFields } from "./AreaBlockFields";
+import styles from "./DownloadOptionsForm.module.css";
 
 type DownloadOptionsFormProps = {
   isLoading: boolean;

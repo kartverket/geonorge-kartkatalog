@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { DownloadAreaBlock, DownloadSelection } from "./downloadUtils";
+import type {
+  DownloadAreaBlock,
+  DownloadSelection,
+} from "../_utils/downloadUtils";
 
 const STORAGE_KEY = "downloadSelections";
 

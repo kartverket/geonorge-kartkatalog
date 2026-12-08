@@ -7,13 +7,10 @@ import { useDictionary } from "@/components/I18nProvider";
 import { format } from "@/lib/i18n/dictionary";
 import type { DownloadOptions } from "@/lib/schemas/download";
 import { LOCATIONS, trackClick } from "@/posthog/posthog";
-import { AreaBlockFields } from "./AreaBlockFields";
-import boxStyles from "./BulkDownloadSelectionForm.module.css";
 import {
   getDownloadSelectionGapCounts,
   resolveUnionDownloadAvailability,
-} from "./bulkSelection";
-import styles from "./DownloadOptionsForm.module.css";
+} from "../_utils/bulkSelection";
 import {
   addAreaBlock,
   canAddAreaBlock,
@@ -23,7 +20,10 @@ import {
   setBlockFormats,
   setBlockPolygon,
   setBlockProjections,
-} from "./downloadUtils";
+} from "../_utils/downloadUtils";
+import { AreaBlockFields } from "./AreaBlockFields";
+import boxStyles from "./BulkDownloadSelectionForm.module.css";
+import styles from "./DownloadOptionsForm.module.css";
 
 const EMPTY_BULK_SELECTION: DownloadSelection = {
   areaBlocks: [

@@ -11,8 +11,8 @@ import { AccessStateTag } from "@/components/AccessStateTag/AccessStateTag";
 import { useDictionary } from "@/components/I18nProvider";
 import { format as formatText } from "@/lib/i18n/dictionary";
 import { LOCATIONS, trackClick } from "@/posthog/posthog";
+import type { GroupedProduct } from "../_utils/downloadOrderGrouping";
 import styles from "./DownloadOrderSummary.module.css";
-import type { GroupedProduct } from "./downloadOrderGrouping";
 
 export function ProductGroup({ product }: { product: GroupedProduct }) {
   const [expanded, setExpanded] = useState(true);
