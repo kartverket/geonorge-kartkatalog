@@ -25,7 +25,7 @@ RUN if [ "$RUN_VERIFICATIONS" = "true" ]; then \
 fi
 RUN npm run build
 # Standalone output omits empty directories; Next.js writes runtime cache under .next/cache.
-RUN mkdir -p .next/standalone/.next/cache
+RUN mkdir -p .next/standalone/.next/cache/images
 
 FROM dhi.io/node:26-alpine AS runtime
 
