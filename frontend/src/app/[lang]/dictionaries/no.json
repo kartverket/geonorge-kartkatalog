@@ -453,8 +453,7 @@
         "one": "1 rute valgt",
         "other": "{count} ruter valgt"
       },
-      "selectFromMap": "Velg fra kart",
-      "uploadFile": "Last opp egen fil"
+      "selectFromMap": "Velg fra kart"
     },
     "bulk": {
       "heading": "Valg for alle datasett",

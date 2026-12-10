@@ -453,8 +453,7 @@
         "one": "1 tile selected",
         "other": "{count} tiles selected"
       },
-      "selectFromMap": "Select from map",
-      "uploadFile": "Upload your own file"
+      "selectFromMap": "Select from map"
     },
     "bulk": {
       "heading": "Selections for all datasets",
