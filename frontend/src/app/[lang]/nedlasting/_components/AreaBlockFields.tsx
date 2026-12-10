@@ -156,9 +156,6 @@ export function AreaBlockFields({
             >
               {t.selectFromMap}
             </Button>
-            <Button type="button" variant="secondary" data-size="sm" disabled>
-              {t.uploadFile}
-            </Button>
           </div>
         </Field>
         <Field className={styles.selectionField}>
