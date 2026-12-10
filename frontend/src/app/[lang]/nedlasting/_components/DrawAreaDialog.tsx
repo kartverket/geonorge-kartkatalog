@@ -20,6 +20,7 @@ import MapComponent from "@/app/_components/MapComponent/MapComponent";
 import { useDictionary, useLocale } from "@/components/I18nProvider";
 import { intlLocale, type Locale } from "@/lib/i18n";
 import { format } from "@/lib/i18n/dictionary";
+import { LOCATIONS, trackClick } from "@/posthog/posthog";
 import styles from "./DrawAreaDialog.module.css";
 
 // Brukes når nedlastings-API-et ikke oppgir maxArea for datasettet. API-et
@@ -170,7 +171,10 @@ export function DrawAreaDialog({
             variant="primary"
             disabled={!coordinates || isTooLarge}
             onClick={() => {
-              if (coordinates) onConfirmAction(coordinates);
+              if (coordinates) {
+                trackClick("use-drawn-area", LOCATIONS.DownloadPage);
+                onConfirmAction(coordinates);
+              }
             }}
           >
             {t.confirm}

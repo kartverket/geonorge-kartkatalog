@@ -5,6 +5,7 @@ import { XMarkIcon } from "@navikt/aksel-icons";
 import { useState } from "react";
 import { useDictionary } from "@/components/I18nProvider";
 import { format } from "@/lib/i18n/dictionary";
+import { LOCATIONS, trackClick } from "@/posthog/posthog";
 import type { DownloadAreaBlockAvailability } from "../_utils/downloadAvailability";
 import {
   type DownloadAreaBlock,
@@ -150,9 +151,12 @@ export function AreaBlockFields({
               variant="secondary"
               data-size="sm"
               disabled={!availability.supportsPolygonSelection && !gridMapLayer}
-              onClick={() =>
-                gridMapLayer ? setIsSelectingGrid(true) : setIsDrawingArea(true)
-              }
+              onClick={() => {
+                trackClick("select-from-map", LOCATIONS.DownloadPage);
+                gridMapLayer
+                  ? setIsSelectingGrid(true)
+                  : setIsDrawingArea(true);
+              }}
             >
               {t.selectFromMap}
             </Button>
