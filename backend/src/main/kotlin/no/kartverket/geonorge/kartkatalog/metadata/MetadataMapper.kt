@@ -91,7 +91,7 @@ class MetadataMapper(
             nationalInitiatives = mapNationalInitiatives(collaborationKeywords, language),
             dokStatus = mapDokStatus(collaborationKeywords, rawSpatialScope, language),
             collaborationAndLaws = mapCollaboration(collaborationKeywords, language),
-            datasetLanguage = mapLanguage(record.resourceLanguages.firstOrNull() ?: record.language, language),
+            datasetLanguage = mapLanguage(record.resourceLanguages.firstOrNull(), language),
             namespace = record.resourceIdentifierCodeSpace,
             datasetId = record.resourceIdentifierCode,
             isHighValueDataset = hvdKeywords.isNotEmpty(),
