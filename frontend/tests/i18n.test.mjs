@@ -2,7 +2,12 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { format } from "../src/lib/i18n/dictionary.ts";
-import { isLocale, localizedPath, withLocale } from "../src/lib/i18n/index.ts";
+import {
+  isLocale,
+  localizedPath,
+  normalizeLegacyMetadataPath,
+  withLocale,
+} from "../src/lib/i18n/index.ts";
 
 test("locale paths retain route and change only the leading language", () => {
   assert.equal(localizedPath("en", "/"), "/en");
@@ -15,6 +20,17 @@ test("locale paths retain route and change only the leading language", () => {
   assert.equal(withLocale("/metadata/123", "no"), "/no/metadata/123");
   assert.equal(isLocale("en"), true);
   assert.equal(isLocale("fr"), false);
+});
+
+test("legacy /Metadata paths are lowercased, others untouched", () => {
+  assert.equal(normalizeLegacyMetadataPath("/Metadata/abc"), "/metadata/abc");
+  assert.equal(
+    normalizeLegacyMetadataPath("/en/Metadata/abc/dekningskart"),
+    "/en/metadata/abc/dekningskart",
+  );
+  assert.equal(normalizeLegacyMetadataPath("/metadata/abc"), null);
+  assert.equal(normalizeLegacyMetadataPath("/no/metadata/abc"), null);
+  assert.equal(normalizeLegacyMetadataPath("/search/Metadata"), null);
 });
 
 test("English dictionary has the same keys and interpolation placeholders", async () => {

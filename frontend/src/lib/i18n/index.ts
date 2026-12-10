@@ -39,3 +39,16 @@ export function switchLocalePath(
 export function intlLocale(locale: Locale): "nb-NO" | "en-GB" {
   return locale === "en" ? "en-GB" : "nb-NO";
 }
+
+/**
+ * Gamle lenker bruker "/Metadata/<id>" med stor M. Returnerer stien med
+ * liten "metadata", eller null hvis stien ikke trenger å skrives om.
+ * Matcher kun nøyaktig "Metadata", slik at "/metadata/..." ikke berøres.
+ */
+export function normalizeLegacyMetadataPath(pathname: string): string | null {
+  const segments = pathname.split("/");
+  const index = isLocale(segments[1]) ? 2 : 1;
+  if (segments[index] !== "Metadata") return null;
+  segments[index] = "metadata";
+  return segments.join("/");
+}
