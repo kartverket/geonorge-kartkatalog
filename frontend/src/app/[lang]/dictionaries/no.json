@@ -81,32 +81,32 @@
     "access": {
       "open": "Åpen tilgang",
       "restricted": "Begrenset tilgang",
-      "protected": "Beskyttet tilgang"
+      "protected": "Skjermet tilgang"
     },
     "dataset": {
       "open": "Åpent datasett",
       "restricted": "Begrenset datasett",
-      "protected": "Beskyttet datasett"
+      "protected": "Skjermet datasett"
     },
     "service": {
       "open": "Åpen tjeneste",
       "restricted": "Begrenset tjeneste",
-      "protected": "Beskyttet tjeneste"
+      "protected": "Skjermet tjeneste"
     },
     "servicelayer": {
       "open": "Åpent tjenestelag",
       "restricted": "Begrenset tjenestelag",
-      "protected": "Beskyttet tjenestelag"
+      "protected": "Skjermet tjenestelag"
     },
     "software": {
       "open": "Åpen applikasjon",
       "restricted": "Begrenset applikasjon",
-      "protected": "Beskyttet applikasjon"
+      "protected": "Skjermet applikasjon"
     },
     "series": {
       "open": "Åpen datasettserie",
       "restricted": "Begrenset datasettserie",
-      "protected": "Beskyttet datasettserie"
+      "protected": "Skjermet datasettserie"
     }
   },
   "productTypes": {
