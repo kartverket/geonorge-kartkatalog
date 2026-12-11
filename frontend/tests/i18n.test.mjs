@@ -6,6 +6,7 @@ import {
   isLocale,
   localizedPath,
   normalizeLegacyMetadataPath,
+  switchLocalePath,
   withLocale,
 } from "../src/lib/i18n/index.ts";
 
@@ -20,6 +21,14 @@ test("locale paths retain route and change only the leading language", () => {
   assert.equal(withLocale("/metadata/123", "no"), "/no/metadata/123");
   assert.equal(isLocale("en"), true);
   assert.equal(isLocale("fr"), false);
+});
+
+test("language switch keeps the path and has no query", () => {
+  assert.equal(switchLocalePath("/no", "en"), "/en");
+  assert.equal(
+    switchLocalePath("/no/metadata/123/dekningskart", "en"),
+    "/en/metadata/123/dekningskart",
+  );
 });
 
 test("legacy /Metadata paths are lowercased, others untouched", () => {
