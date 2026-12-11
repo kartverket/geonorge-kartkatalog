@@ -27,13 +27,8 @@ export function otherLocale(locale: Locale): Locale {
   return locale === "no" ? "en" : "no";
 }
 
-export function switchLocalePath(
-  pathname: string,
-  target: Locale,
-  search = "",
-): Route {
-  const query = search && !search.startsWith("?") ? `?${search}` : search;
-  return `${withLocale(pathname, target)}${query}` as Route;
+export function switchLocalePath(pathname: string, target: Locale): Route {
+  return withLocale(pathname, target) as Route;
 }
 
 export function intlLocale(locale: Locale): "nb-NO" | "en-GB" {

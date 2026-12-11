@@ -16,7 +16,7 @@ import {
 } from "@navikt/aksel-icons";
 import type { Route } from "next";
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { type MouseEvent, useState } from "react";
 import { useDictionary, useLocale } from "@/components/I18nProvider";
 import { basePath } from "@/lib/basePath";
@@ -232,12 +232,8 @@ export function HeaderMenu({
   const locale = useLocale();
   const { header, search } = useDictionary();
   const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const switchLanguageHref = switchLocalePath(
-    pathname,
-    otherLocale(locale),
-    searchParams.toString(),
-  );
+  // Query (søketekst og filtre) droppes bevisst; stien beholdes.
+  const switchLanguageHref = switchLocalePath(pathname, otherLocale(locale));
 
   const onActionNavigate = (clickItem: string) => {
     posthogClickAction(clickItem);
