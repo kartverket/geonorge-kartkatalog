@@ -50,6 +50,13 @@ const nextConfig: NextConfig = {
         destination: "/no/metadata/:id",
         statusCode: 301,
       },
+      // Gamle søkelenker: /metadata?text=... -> /?text=... (query bevares automatisk).
+      {
+        source: "/metadata/:path*",
+        has: [{ type: "query", key: "text" }],
+        destination: "/:path*",
+        statusCode: 301,
+      },
       // Gammel kartkatalog vil kjøre under /old, men link i webcomponents går til kartkatalog.geonorge.no/kart
       // Redirecter i next for å treffe gammel katalog
       {
