@@ -297,27 +297,13 @@ export function DownloadPageContentClient({
         readyFileCount: files.filter(
           (file) => file.status === "ReadyForDownload",
         ).length,
-        projectionNames: [
-          ...new Set(
-            files.flatMap((file) =>
-              file.projectionName === null ? [] : [file.projectionName],
-            ),
-          ),
-        ],
-        areaNames: [
-          ...new Set(
-            files.flatMap((file) =>
-              file.areaName === null ? [] : [file.areaName],
-            ),
-          ),
-        ],
-        formats: [
-          ...new Set(
-            files.flatMap((file) =>
-              file.format === null ? [] : [file.format],
-            ),
-          ),
-        ],
+        files: files.map((file) => ({
+          metadataUuid: file.metadataUuid,
+          areaName: file.areaName?.trim() || null,
+          projectionName: file.projectionName?.trim() || null,
+          format: file.format?.trim() || null,
+          status: file.status,
+        })),
       });
 
       clearDownloads();
