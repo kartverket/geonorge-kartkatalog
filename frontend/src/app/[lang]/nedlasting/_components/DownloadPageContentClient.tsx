@@ -304,6 +304,13 @@ export function DownloadPageContentClient({
             ),
           ),
         ],
+        areaNames: [
+          ...new Set(
+            files.flatMap((file) =>
+              file.areaName === null ? [] : [file.areaName],
+            ),
+          ),
+        ],
         formats: [
           ...new Set(
             files.flatMap((file) =>
