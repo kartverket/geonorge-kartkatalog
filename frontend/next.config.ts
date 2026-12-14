@@ -52,9 +52,9 @@ const nextConfig: NextConfig = {
       },
       // Gamle søkelenker: /metadata?text=... -> /?text=... (query bevares automatisk).
       {
-        source: "/metadata/:path*",
+        source: "/metadata",
         has: [{ type: "query", key: "text" }],
-        destination: "/:path*",
+        destination: "/",
         statusCode: 301,
       },
       // Gammel kartkatalog vil kjøre under /old, men link i webcomponents går til kartkatalog.geonorge.no/kart
