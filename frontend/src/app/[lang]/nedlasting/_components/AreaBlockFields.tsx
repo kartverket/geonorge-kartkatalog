@@ -17,6 +17,7 @@ import { DrawAreaDialog } from "./DrawAreaDialog";
 import { GridSelectDialog } from "./GridSelectDialog";
 import { MultiSuggestion } from "./MultiSuggestion";
 import { RequiredTag } from "./RequiredTag";
+import { SingleOptionTag } from "./SingleOptionTag";
 import { SingleSuggestion } from "./SingleSuggestion";
 
 type AreaBlockFieldsProps = {
@@ -205,7 +206,11 @@ export function AreaBlockFields({
         <Field className={styles.selectionField}>
           <Label>
             {t.projection}
-            <RequiredTag hidden={block.projectionCodes.length > 0} />
+            {onlyProjectionCode !== null ? (
+              <SingleOptionTag />
+            ) : (
+              <RequiredTag hidden={block.projectionCodes.length > 0} />
+            )}
           </Label>
           <MultiSuggestion
             selectedValues={block.projectionCodes}
@@ -223,7 +228,11 @@ export function AreaBlockFields({
         <Field className={styles.selectionField}>
           <Label>
             {t.format}
-            <RequiredTag hidden={block.formatNames.length > 0} />
+            {onlyFormatName !== null ? (
+              <SingleOptionTag />
+            ) : (
+              <RequiredTag hidden={block.formatNames.length > 0} />
+            )}
           </Label>
           <MultiSuggestion
             selectedValues={block.formatNames}

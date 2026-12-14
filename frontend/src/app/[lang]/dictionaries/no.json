@@ -407,6 +407,7 @@
       "download": "Nedlasting"
     },
     "required": "Må fylles ut",
+    "singleOption": "Eneste valg",
     "suggestion": {
       "noOptions": "Ingen alternativer tilgjengelig",
       "placeholder": "Velg alternativ",

@@ -1,5 +1,5 @@
 /* Avstanden designsystemet anbefaler mellom label og tag (se Textfield i Storybook) */
-.requiredTag {
+.fieldTag {
   margin-inline-start: var(--ds-size-2);
 }
 
