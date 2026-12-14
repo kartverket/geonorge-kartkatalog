@@ -297,6 +297,27 @@ export function DownloadPageContentClient({
         readyFileCount: files.filter(
           (file) => file.status === "ReadyForDownload",
         ).length,
+        projectionNames: [
+          ...new Set(
+            files.flatMap((file) =>
+              file.projectionName === null ? [] : [file.projectionName],
+            ),
+          ),
+        ],
+        areaNames: [
+          ...new Set(
+            files.flatMap((file) =>
+              file.areaName === null ? [] : [file.areaName],
+            ),
+          ),
+        ],
+        formats: [
+          ...new Set(
+            files.flatMap((file) =>
+              file.format === null ? [] : [file.format],
+            ),
+          ),
+        ],
       });
 
       clearDownloads();
