@@ -407,6 +407,7 @@
       "download": "Download"
     },
     "required": "Required",
+    "singleOption": "Only option",
     "suggestion": {
       "noOptions": "No options available",
       "placeholder": "Select an option",
