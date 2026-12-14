@@ -306,7 +306,9 @@ export function DownloadPageContentClient({
         ],
         formats: [
           ...new Set(
-            files.flatMap((file) => (file.format === null ? [] : [file.format])),
+            files.flatMap((file) =>
+              file.format === null ? [] : [file.format],
+            ),
           ),
         ],
       });
