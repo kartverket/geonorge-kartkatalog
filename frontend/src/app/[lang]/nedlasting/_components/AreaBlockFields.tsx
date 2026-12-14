@@ -2,7 +2,7 @@
 
 import { Button, Field, Label, Paragraph } from "@kv-designsystem/react";
 import { XMarkIcon } from "@navikt/aksel-icons";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useDictionary } from "@/components/I18nProvider";
 import { format } from "@/lib/i18n/dictionary";
 import { LOCATIONS, trackClick } from "@/posthog/posthog";
@@ -32,6 +32,10 @@ type AreaBlockFieldsProps = {
   onChangeFormatsAction: (formatNames: string[]) => void;
   onRemoveAction: () => void;
 };
+
+function isOnlySelected(values: string[], value: string): boolean {
+  return values.length === 1 && values[0] === value;
+}
 
 export function AreaBlockFields({
   block,
@@ -67,6 +71,42 @@ export function AreaBlockFields({
   const hasArea = Boolean(
     block.areaCode || block.polygon || block.gridCellCodes.length > 0,
   );
+
+  // Finnes det bare ett gyldig valg, velges det automatisk og feltet låses
+  const onlyProjectionCode =
+    availability.projectionOptions.length === 1
+      ? availability.projectionOptions[0].code
+      : null;
+  const onlyFormatName =
+    availability.formatOptions.length === 1
+      ? availability.formatOptions[0].name
+      : null;
+
+  useEffect(() => {
+    if (isOrdering) return;
+
+    // Projeksjon nullstiller formater, så formatet velges først i neste runde
+    if (
+      onlyProjectionCode !== null &&
+      !isOnlySelected(block.projectionCodes, onlyProjectionCode)
+    ) {
+      onChangeProjectionsAction([onlyProjectionCode]);
+    } else if (
+      onlyFormatName !== null &&
+      block.projectionCodes.length > 0 &&
+      !isOnlySelected(block.formatNames, onlyFormatName)
+    ) {
+      onChangeFormatsAction([onlyFormatName]);
+    }
+  }, [
+    isOrdering,
+    onlyProjectionCode,
+    onlyFormatName,
+    block.projectionCodes,
+    block.formatNames,
+    onChangeProjectionsAction,
+    onChangeFormatsAction,
+  ]);
 
   // Rutenett støttes bare per datasett, ikke i fellesvalg, så feltet for
   // flere ruter vises kun når datasettet har rutenett og en handler er gitt
@@ -177,7 +217,7 @@ export function AreaBlockFields({
             placeholder={t.projectionPlaceholder}
             noOptionsLabel={t.projectionNoOptions}
             isOrdering={isOrdering}
-            disabled={!hasArea}
+            disabled={!hasArea || onlyProjectionCode !== null}
           />
         </Field>
         <Field className={styles.selectionField}>
@@ -195,7 +235,9 @@ export function AreaBlockFields({
             placeholder={t.formatPlaceholder}
             noOptionsLabel={t.formatNoOptions}
             isOrdering={isOrdering}
-            disabled={block.projectionCodes.length === 0}
+            disabled={
+              block.projectionCodes.length === 0 || onlyFormatName !== null
+            }
           />
         </Field>
       </div>
