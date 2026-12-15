@@ -308,7 +308,7 @@
       "datePublished": "Dato publisert: {date}"
     },
     "fair": {
-      "heading": "Metadatakvalitet (FAIR-status)",
+      "heading": "Kvalitet (FAIR-status)",
       "intro": "FAIR-status gir en kort vurdering av hvor godt et datasett følger FAIR-prinsippene: Findable (søkbarhet), Accessible (tilgjengelighet), Interoperabel (interoperabilitet), Reusable (gjenbrukbar).",
       "resultsHeading": "Resultater for dette datasettet",
       "total": "Total vurdering: {percent}%."
