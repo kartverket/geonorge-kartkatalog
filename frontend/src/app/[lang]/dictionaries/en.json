@@ -308,7 +308,7 @@
       "datePublished": "Date published: {date}"
     },
     "fair": {
-      "heading": "Metadata quality (FAIR status)",
+      "heading": "Quality (FAIR status)",
       "intro": "FAIR status gives a brief assessment of how well a dataset follows the FAIR principles: Findable, Accessible, Interoperable, Reusable.",
       "resultsHeading": "Results for this dataset",
       "total": "Overall score: {percent}%."
