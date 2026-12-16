@@ -23,7 +23,7 @@
   "search": {
     "findData": "Find data",
     "label": "Search the Map catalogue",
-    "placeholder": "Protected sites, FKB-Building...",
+    "placeholder": "Protected sites, FKB-Buildings...",
     "suggestions": "Search suggestions"
   },
   "searchResults": {
@@ -200,12 +200,12 @@
       "resolutionScale": "Scale",
       "resolutionScaleHelp": "The scale the data was produced at",
       "fairStatus": "Quality (FAIR)",
-      "fairStatusHelp": "FAIR stands for Findable, Accessible, Interoperable, Reusable",
+      "fairStatusHelp": "FAIR is an acronym for Findable, Accessible, Interoperable, Reusable",
       "initiatives": "Initiatives and collaboration",
       "initiativesHelp": "National and international collaboration initiatives the dataset is part of",
       "themes": "Themes",
       "formats": "File formats",
-      "formatsHelp": "Available download formats"
+      "formatsHelp": "Available file formats"
     },
     "actions": {
       "externalProductPage": "External product info",
@@ -243,12 +243,12 @@
       "seriesDownloadDescription": "Download all {count} available files in the series."
     },
     "linked": {
-      "heading": "Related {list}",
+      "heading": "Linked {list}",
       "datasets": "datasets",
       "services": "services",
       "serviceLayers": "service layers",
       "applications": "applications",
-      "seriesMembersHeading": "Datasets in the series",
+      "seriesMembersHeading": "Included datasets",
       "parentSeriesHeading": "Dataset series",
       "relatedDatasetsHeading": "Datasets",
       "applicationsHeading": "Applications",
