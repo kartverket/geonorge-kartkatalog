@@ -334,7 +334,7 @@
     "downloads": "Downloads",
     "menu": "Menu",
     "mainMenu": "Main menu",
-    "profile": "Profile",
+    "profile": "Logged in as",
     "myPage": "My account",
     "logout": "Sign out",
     "login": "Sign in",
@@ -346,7 +346,7 @@
     "sections": {
       "mapData": "Map data",
       "news": "News",
-      "geodataWork": "Geospatial work",
+      "geodataWork": "Infrastructure",
       "tools": "Tools"
     },
     "headerLinks": {
