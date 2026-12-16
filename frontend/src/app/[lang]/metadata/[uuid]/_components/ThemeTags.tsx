@@ -10,7 +10,6 @@ const PAGE_SIZE = 4;
 
 export function ThemeTags({
   themes,
-  "data-color": dataColor = "success",
 }: {
   themes: string[];
   "data-color"?: string;
@@ -24,7 +23,7 @@ export function ThemeTags({
 
   return (
     <div data-color="info">
-      <div className={styles.tags} data-color={dataColor}>
+      <div className={styles.tags} data-color="info">
         {visible.map((t) => (
           <span className="ds-tag" key={t}>
             {t}
