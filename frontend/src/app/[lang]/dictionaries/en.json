@@ -215,7 +215,7 @@
       "openWebsite": "Open website"
     },
     "tabs": {
-      "distribution": "Distributions for {type}",
+      "distribution": "{type} distributions",
       "info": "Information about {type}",
       "documentation": "Documentation",
       "quality": "Quality (FAIR)"

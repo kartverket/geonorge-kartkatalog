@@ -35,7 +35,7 @@ export async function ProductTabsSection({
 }) {
   const locale = await getLocale();
   const [
-    { productTypesDefinite, productPage },
+    { productTypes, productTypesDefinite, productPage },
     [
       fairStatusResult,
       tegnereglerResult,
@@ -79,6 +79,9 @@ export async function ProductTabsSection({
   const productTypeDefinite = metadata.hierarchyLevel
     ? productTypesDefinite[metadata.hierarchyLevel]
     : productTypesDefinite.default;
+  const productType = metadata.hierarchyLevel
+    ? productTypes[metadata.hierarchyLevel]
+    : productTypes.default;
   const showDocumentation = hasDocumentation({
     tegneregler,
     produktark,
@@ -89,9 +92,16 @@ export async function ProductTabsSection({
   const tabs: TabDefinition[] = [
     {
       value: "distribution",
-      label: format(t.distribution, { type: productTypeDefinite }),
+      label: format(t.distribution, {
+        type: locale === "no" ? productTypeDefinite : productType,
+      }),
     },
-    { value: "info", label: format(t.info, { type: productTypeDefinite }) },
+    {
+      value: "info",
+      label: format(t.info, {
+        type: locale === "no" ? productTypeDefinite : productType,
+      }),
+    },
     ...(showDocumentation
       ? [{ value: "documentation", label: t.documentation }]
       : []),
