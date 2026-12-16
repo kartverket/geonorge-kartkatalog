@@ -182,7 +182,7 @@
     "label": "Breadcrumb"
   },
   "productPage": {
-    "thumbnailAlt": "Map preview",
+    "thumbnailAlt": "Illustration",
     "alert": {
       "headingSingular": "Alert for {type}",
       "headingPlural": "Alerts for {type}",

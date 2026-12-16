@@ -182,7 +182,7 @@
     }
   },
   "productPage": {
-    "thumbnailAlt": "Kartforhåndsvisning",
+    "thumbnailAlt": "Illustrasjonsbilde",
     "alert": {
       "headingSingular": "Varsel for {type}",
       "headingPlural": "Varsler for {type}",
