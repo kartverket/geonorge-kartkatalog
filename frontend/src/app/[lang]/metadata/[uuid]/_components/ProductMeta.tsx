@@ -61,7 +61,7 @@ export async function ProductMeta({
         </MetaField>
       )}
       {themes.length > 0 && (
-        <MetaField label={t.themes}>
+        <MetaField label={t.keywords}>
           <ThemeTags themes={themes} />
         </MetaField>
       )}
