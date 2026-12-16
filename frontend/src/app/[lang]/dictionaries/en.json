@@ -319,21 +319,6 @@
       "owner": "Owner",
       "publisher": "Publisher"
     },
-    "loading": {
-      "breadcrumbs": "Loading breadcrumb",
-      "title": "Loading title",
-      "organization": "Loading organisation",
-      "label": "Loading label",
-      "value": "Loading value",
-      "categories": "Loading categories",
-      "category": "Loading category",
-      "themes": "Loading themes",
-      "formats": "Loading file formats",
-      "format": "Loading format",
-      "access": "Loading access",
-      "linked": "Loading related",
-      "tab": "Loading tab"
-    },
     "error": {
       "heading": "Something went wrong",
       "description": "Unable to load this page. Try again, or return to the front page.",

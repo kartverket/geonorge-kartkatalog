@@ -319,21 +319,6 @@
       "owner": "Faglig kontakt",
       "publisher": "Teknisk kontakt"
     },
-    "loading": {
-      "breadcrumbs": "Laster brødsmulesti",
-      "title": "Laster tittel",
-      "organization": "Laster organisasjon",
-      "label": "Laster etikett",
-      "value": "Laster verdi",
-      "categories": "Laster kategorier",
-      "category": "Laster kategori",
-      "themes": "Laster tema",
-      "formats": "Laster filformater",
-      "format": "Laster format",
-      "access": "Laster tilganger",
-      "linked": "Laster tilknyttede",
-      "tab": "Laster fane"
-    },
     "error": {
       "heading": "Noe gikk galt",
       "description": "Vi klarte ikke å laste denne siden. Prøv igjen, eller gå tilbake til forsiden.",
