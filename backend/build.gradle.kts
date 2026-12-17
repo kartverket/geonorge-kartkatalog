@@ -74,5 +74,5 @@ dependencies {
     // Jackson 2 kommer fra auth.oidc, Jackson 3 fra logstash-logback-encoder.
     // Fjern linjene når avhengighetene selv bruker trygge versjoner.
     implementation(platform("com.fasterxml.jackson:jackson-bom:2.23.1"))
-    implementation(platform("tools.jackson:jackson-bom:3.3.0"))
+    implementation(platform("tools.jackson:jackson-bom:3.3.1"))
 }
