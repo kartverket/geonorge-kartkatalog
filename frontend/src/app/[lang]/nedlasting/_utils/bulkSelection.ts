@@ -24,7 +24,7 @@ export function filterAreaBlockForProduct(
   if (bulkBlock.polygon) {
     if (!options.supportsPolygonSelection) return { ...EMPTY_AREA_BLOCK };
 
-    const referenceArea = resolvePolygonReferenceArea(options.areas);
+    const referenceArea = resolvePolygonReferenceArea(options);
     return {
       ...EMPTY_AREA_BLOCK,
       polygon: bulkBlock.polygon,
@@ -189,7 +189,7 @@ export function resolveUnionDownloadAvailability(
 
   if (bulkBlock.polygon) {
     const displayAreasByProduct = polygonCapableOptionsList.map((options) => {
-      const referenceArea = resolvePolygonReferenceArea(options.areas);
+      const referenceArea = resolvePolygonReferenceArea(options);
       return referenceArea ? [referenceArea] : [];
     });
 

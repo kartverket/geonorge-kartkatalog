@@ -62,6 +62,8 @@ export function validatedUuid(uuid: string): string {
 
 const AREA_REL = "http://rel.geonorge.no/download/area";
 const ORDER_REL = "http://rel.geonorge.no/download/order";
+const PROJECTION_REL = "http://rel.geonorge.no/download/projection";
+const FORMAT_REL = "http://rel.geonorge.no/download/format";
 
 /**
  * Første capabilities-kall for et datasett. Resten (områder, bestilling) følger
@@ -157,25 +159,36 @@ export type DownloadApiCapabilities = z.infer<typeof CapabilitiesSchema>;
 
 const FormatOptionSchema = z.object({ name: z.string() });
 
+const ProjectionCodelistEntrySchema = z.object({
+  code: z.string(),
+  name: z.string(),
+  codespace: z.string().nullish(),
+  formats: z.array(FormatOptionSchema).nullish(),
+});
+
+export type DownloadApiProjectionCodelistEntry = z.infer<
+  typeof ProjectionCodelistEntrySchema
+>;
+
 const AreaCodelistEntrySchema = z.object({
   type: z.string().nullish(),
   name: z.string(),
   code: z.string(),
-  projections: z
-    .array(
-      z.object({
-        code: z.string(),
-        name: z.string(),
-        codespace: z.string().nullish(),
-        formats: z.array(FormatOptionSchema).nullish(),
-      }),
-    )
-    .nullish(),
+  projections: z.array(ProjectionCodelistEntrySchema).nullish(),
   formats: z.array(FormatOptionSchema).nullish(),
 });
 
 export type DownloadApiAreaCodelistEntry = z.infer<
   typeof AreaCodelistEntrySchema
+>;
+
+const FormatCodelistEntrySchema = z.object({
+  name: z.string(),
+  projections: z.array(z.object({ code: z.string() })).nullish(),
+});
+
+export type DownloadApiFormatCodelistEntry = z.infer<
+  typeof FormatCodelistEntrySchema
 >;
 
 const OrderReceiptFileSchema = z.object({
@@ -293,8 +306,32 @@ export function orderUrl(capabilities: DownloadApiCapabilities): string | null {
   return linkFor(capabilities, ORDER_REL);
 }
 
+export function projectionCodelistUrl(
+  capabilities: DownloadApiCapabilities,
+): string | null {
+  return linkFor(capabilities, PROJECTION_REL);
+}
+
+export function formatCodelistUrl(
+  capabilities: DownloadApiCapabilities,
+): string | null {
+  return linkFor(capabilities, FORMAT_REL);
+}
+
 export function getAreas(url: string): Promise<DownloadApiAreaCodelistEntry[]> {
   return getJson(url, z.array(AreaCodelistEntrySchema));
+}
+
+export function getProjections(
+  url: string,
+): Promise<DownloadApiProjectionCodelistEntry[]> {
+  return getJson(url, z.array(ProjectionCodelistEntrySchema));
+}
+
+export function getFormats(
+  url: string,
+): Promise<DownloadApiFormatCodelistEntry[]> {
+  return getJson(url, z.array(FormatCodelistEntrySchema));
 }
 
 export async function placeOrder(

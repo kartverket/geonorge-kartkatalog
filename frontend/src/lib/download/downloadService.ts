@@ -7,6 +7,7 @@ import type {
   DownloadOrderFailureCode,
   DownloadOrderRequest,
   DownloadOrderResult,
+  DownloadProjectionOption,
 } from "@/lib/schemas/download";
 import {
   areaCodelistUrl,
@@ -15,15 +16,21 @@ import {
   capabilitiesEndpoint,
   checkAvailability,
   checkCanOrder,
+  type DownloadApiCapabilities,
   DownloadApiError,
+  type DownloadApiFormatCodelistEntry,
   type DownloadApiOrderLine,
   type DownloadApiOrderReceiptFile,
   type DownloadApiVersion,
   DownloadInputError,
+  formatCodelistUrl,
   getAreas,
   getCapabilities,
+  getFormats,
+  getProjections,
   orderUrl,
   placeOrder,
+  projectionCodelistUrl,
   validatedUuid,
 } from "./downloadApi";
 
@@ -62,6 +69,64 @@ async function resolveCapabilitiesUrl(uuid: string): Promise<string> {
   return url;
 }
 
+/**
+ * Projeksjoner og formater for tegnet område (polygon), fra projeksjonslisten
+ * til datasettet. Projeksjoner uten formater får formatene fra formatlisten.
+ * Null når listen mangler eller ikke kan hentes; klienten bruker da det
+ * landsdekkende området.
+ */
+async function getPolygonProjections(
+  capabilities: DownloadApiCapabilities,
+  uuid: string,
+): Promise<DownloadProjectionOption[] | null> {
+  try {
+    const projectionsUrl = projectionCodelistUrl(capabilities);
+    if (!projectionsUrl) return null;
+    const projections = await getProjections(projectionsUrl);
+
+    let formatsByProjection = new Map<string, { name: string }[]>();
+    const formatsUrl = projections.some((p) => !p.formats?.length)
+      ? formatCodelistUrl(capabilities)
+      : null;
+    if (formatsUrl) {
+      formatsByProjection = groupFormatsByProjection(
+        await getFormats(formatsUrl),
+      );
+    }
+
+    return projections.map((projection) => ({
+      code: projection.code,
+      name: projection.name,
+      codespace: projection.codespace ?? null,
+      formats: (projection.formats?.length
+        ? projection.formats
+        : (formatsByProjection.get(projection.code) ?? [])
+      ).map((format) => ({ name: format.name })),
+    }));
+  } catch (error) {
+    if (!(error instanceof DownloadApiError)) throw error;
+    console.warn(
+      `Could not fetch projection codelist for dataset ${uuid}, falling back to nationwide area`,
+      error,
+    );
+    return null;
+  }
+}
+
+function groupFormatsByProjection(
+  formats: DownloadApiFormatCodelistEntry[],
+): Map<string, { name: string }[]> {
+  const result = new Map<string, { name: string }[]>();
+  for (const format of formats) {
+    for (const projection of format.projections ?? []) {
+      const list = result.get(projection.code) ?? [];
+      list.push({ name: format.name });
+      result.set(projection.code, list);
+    }
+  }
+  return result;
+}
+
 export async function getDownloadOptions(
   provider: AuthProvider | null,
   uuid: string,
@@ -75,7 +140,10 @@ export async function getDownloadOptions(
       `No area codelist link found for dataset ${uuid}, returning no areas`,
     );
   }
-  const areas = areasUrl ? await getAreas(areasUrl) : [];
+  const [areas, polygonProjections] = await Promise.all([
+    areasUrl ? getAreas(areasUrl) : [],
+    getPolygonProjections(capabilities, uuid),
+  ]);
 
   return {
     areas: areas.map((area) => ({
@@ -90,6 +158,7 @@ export async function getDownloadOptions(
         ).map((format) => ({ name: format.name })),
       })),
     })),
+    polygonProjections,
     supportsPolygonSelection: capabilities.supportsPolygonSelection,
     deliveryNotificationByEmail: capabilities.deliveryNotificationByEmail,
     gridSelectionLayer: capabilities.mapSelectionLayer?.trim()

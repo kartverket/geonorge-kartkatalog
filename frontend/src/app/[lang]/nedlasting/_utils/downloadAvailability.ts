@@ -53,12 +53,28 @@ export function getMatchingGridCells(
   });
 }
 
+// Nedlastings-API-et forventer dette spesifikke, ikke-ekte området (ikke en
+// kode fra det vanlige områdekodeverket) for å vite at bestillingen er et
+// tegnet område og at "coordinates" skal brukes til å klippe, i stedet for å
+// levere et forhåndsdefinert område i sin helhet. Verdien er hentet fra
+// hvordan gammel løsning gjorde det samme (code: "Kart", type: "polygon").
+export const POLYGON_AREA: DownloadAreaOption["area"] = {
+  code: "Kart",
+  name: "Valgt fra kart",
+  type: "polygon",
+};
+
+// Tegnet område bruker projeksjonene og formatene fra projeksjonslisten. Mangler
+// den, brukes det landsdekkende området (eller det første) som før.
 export function resolvePolygonReferenceArea(
-  areas: DownloadAreaOption[],
+  options: DownloadOptions,
 ): DownloadAreaOption | null {
+  if (options.polygonProjections?.length) {
+    return { area: POLYGON_AREA, projections: options.polygonProjections };
+  }
   return (
-    areas.find((option) => option.area.type === "landsdekkende") ??
-    areas[0] ??
+    options.areas.find((option) => option.area.type === "landsdekkende") ??
+    options.areas[0] ??
     null
   );
 }
@@ -116,7 +132,7 @@ export function resolveAreaBlockAvailability(
   };
 
   if (block.polygon) {
-    const referenceArea = resolvePolygonReferenceArea(areaOptions);
+    const referenceArea = options ? resolvePolygonReferenceArea(options) : null;
     const referenceAreas = referenceArea ? [referenceArea] : [];
 
     return {

@@ -11,6 +11,7 @@ import {
   type DownloadAreaOption,
   type DownloadProjectionOption,
   getMatchingGridCells,
+  POLYGON_AREA,
   resolveAreaBlockAvailability,
   resolveFormatOptions,
   resolveProjectionOptions,
@@ -212,17 +213,6 @@ export function getMissingDownloadSelectionFields(
 
   return Array.from(missingFields);
 }
-
-// Nedlastings-API-et forventer dette spesifikke, ikke-ekte området (ikke en
-// kode fra det vanlige områdekodeverket) for å vite at bestillingen er et
-// tegnet område og at "coordinates" skal brukes til å klippe, i stedet for å
-// levere et forhåndsdefinert område i sin helhet. Verdien er hentet fra
-// hvordan gammel løsning gjorde det samme (code: "Kart", type: "polygon").
-const POLYGON_AREA: DownloadOrderAreaInput = {
-  code: "Kart",
-  name: "Valgt fra kart",
-  type: "polygon",
-};
 
 function resolveOrderAreas(
   options: DownloadOptions | null,
