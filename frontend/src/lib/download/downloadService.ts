@@ -16,11 +16,7 @@ import {
   capabilitiesEndpoint,
   checkAvailability,
   checkCanOrder,
-  type DownloadApiCapabilities,
   DownloadApiError,
-  type DownloadApiFormatCodelistEntry,
-  type DownloadApiOrderLine,
-  type DownloadApiOrderReceiptFile,
   type DownloadApiVersion,
   DownloadInputError,
   formatCodelistUrl,
@@ -33,6 +29,12 @@ import {
   projectionCodelistUrl,
   validatedUuid,
 } from "./downloadApi";
+import type {
+  DownloadApiCapabilities,
+  DownloadApiFormatCodelistEntry,
+  DownloadApiOrderLine,
+  DownloadApiOrderReceiptFile,
+} from "./downloadApiSchemas";
 
 // Kun for serverkode.
 

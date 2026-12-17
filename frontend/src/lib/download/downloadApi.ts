@@ -1,5 +1,18 @@
 import { z } from "zod";
 import type { AuthProvider } from "@/lib/authProvider";
+import {
+  AreaCodelistEntrySchema,
+  CapabilitiesSchema,
+  type DownloadApiAreaCodelistEntry,
+  type DownloadApiCapabilities,
+  type DownloadApiFormatCodelistEntry,
+  type DownloadApiOrder,
+  type DownloadApiOrderReceipt,
+  type DownloadApiProjectionCodelistEntry,
+  FormatCodelistEntrySchema,
+  OrderReceiptSchema,
+  ProjectionCodelistEntrySchema,
+} from "./downloadApiSchemas";
 
 // Kun for serverkode: snakker direkte med nedlastings-API-ene og kan sende brukerens token videre.
 
@@ -141,94 +154,6 @@ export function isTokenDestinationAllowed(url: string): boolean {
     allowedTokenOrigins().has(parsed.origin)
   );
 }
-
-const CapabilitiesSchema = z.object({
-  supportsPolygonSelection: z.boolean().default(false),
-  supportsDownloadBundling: z.boolean().default(false),
-  deliveryNotificationByEmail: z.boolean().default(false),
-  accessConstraintRequiredRole: z.string().nullish(),
-  mapSelectionLayer: z.string().nullish(),
-  // Oppgis i km², og bare når datasettet støtter polygon
-  maxArea: z.number().nullish(),
-  _links: z
-    .array(z.object({ href: z.string().nullish(), rel: z.string().nullish() }))
-    .nullish(),
-});
-
-export type DownloadApiCapabilities = z.infer<typeof CapabilitiesSchema>;
-
-const FormatOptionSchema = z.object({ name: z.string() });
-
-const ProjectionCodelistEntrySchema = z.object({
-  code: z.string(),
-  name: z.string(),
-  codespace: z.string().nullish(),
-  formats: z.array(FormatOptionSchema).nullish(),
-});
-
-export type DownloadApiProjectionCodelistEntry = z.infer<
-  typeof ProjectionCodelistEntrySchema
->;
-
-const AreaCodelistEntrySchema = z.object({
-  type: z.string().nullish(),
-  name: z.string(),
-  code: z.string(),
-  projections: z.array(ProjectionCodelistEntrySchema).nullish(),
-  formats: z.array(FormatOptionSchema).nullish(),
-});
-
-export type DownloadApiAreaCodelistEntry = z.infer<
-  typeof AreaCodelistEntrySchema
->;
-
-const FormatCodelistEntrySchema = z.object({
-  name: z.string(),
-  projections: z.array(z.object({ code: z.string() })).nullish(),
-});
-
-export type DownloadApiFormatCodelistEntry = z.infer<
-  typeof FormatCodelistEntrySchema
->;
-
-const OrderReceiptFileSchema = z.object({
-  status: z.string().nullish(),
-  downloadUrl: z.string().nullish(),
-  name: z.string().nullish(),
-  areaName: z.string().nullish(),
-  projectionName: z.string().nullish(),
-  format: z.string().nullish(),
-  metadataUuid: z.string().nullish(),
-  metadataName: z.string().nullish(),
-  fileId: z.string().nullish(),
-  isRestricted: z.boolean().nullish(),
-});
-
-const OrderReceiptSchema = z.object({
-  referenceNumber: z.string().nullish(),
-  files: z.array(OrderReceiptFileSchema).nullish(),
-});
-
-export type DownloadApiOrderReceipt = z.infer<typeof OrderReceiptSchema>;
-export type DownloadApiOrderReceiptFile = z.infer<
-  typeof OrderReceiptFileSchema
->;
-
-export type DownloadApiOrderLine = {
-  metadataUuid: string;
-  areas: { code: string; name: string; type: string | null }[];
-  projections: { code: string; name: string; codespace: string | null }[];
-  formats: { name: string }[];
-  usagePurpose: string[];
-  coordinates?: string;
-};
-
-export type DownloadApiOrder = {
-  email: string;
-  usageGroup: string;
-  softwareClient: string;
-  orderLines: DownloadApiOrderLine[];
-};
 
 async function send(
   url: string,
