@@ -65,7 +65,7 @@ export const POLYGON_AREA: DownloadAreaOption["area"] = {
 };
 
 // Tegnet område bruker projeksjonene og formatene fra projeksjonslisten. Mangler
-// den, brukes det landsdekkende området (eller det første) som før.
+// den eller er den tom, brukes det landsdekkende området (eller det første).
 export function resolvePolygonReferenceArea(
   options: DownloadOptions,
 ): DownloadAreaOption | null {

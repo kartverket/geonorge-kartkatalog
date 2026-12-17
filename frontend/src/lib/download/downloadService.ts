@@ -75,35 +75,20 @@ async function resolveCapabilitiesUrl(uuid: string): Promise<string> {
 
 /**
  * Projeksjoner og formater for tegnet område (polygon), fra projeksjonslisten
- * til datasettet. Projeksjoner uten formater får formatene fra formatlisten.
- * Null når listen mangler eller ikke kan hentes; klienten bruker da det
+ * til datasettet. Projeksjoner uten formater får formatene fra formatlisten,
+ * og tas ut hvis de fortsatt ikke har noen. Null når projeksjonslisten mangler
+ * eller ikke kan hentes. Ved null eller tom liste bruker klienten det
  * landsdekkende området.
  */
 async function getPolygonProjections(
   capabilities: DownloadApiCapabilities,
   uuid: string,
 ): Promise<DownloadProjectionOption[] | null> {
+  let projections: DownloadApiProjectionCodelistEntry[];
   try {
     const projectionsUrl = projectionCodelistUrl(capabilities);
     if (!projectionsUrl) return null;
-    const projections = await getProjections(projectionsUrl);
-
-    let formatsByProjection = new Map<string, DownloadFormatOption[]>();
-    const formatsUrl = projections.some((p) => !p.formats?.length)
-      ? formatCodelistUrl(capabilities)
-      : null;
-    if (formatsUrl) {
-      formatsByProjection = groupFormatsByProjection(
-        await getFormats(formatsUrl),
-      );
-    }
-
-    return projections.map((projection) =>
-      toProjectionOption(
-        projection,
-        formatsByProjection.get(projection.code) ?? [],
-      ),
-    );
+    projections = await getProjections(projectionsUrl);
   } catch (error) {
     if (!(error instanceof DownloadApiError)) throw error;
     console.warn(
@@ -111,6 +96,42 @@ async function getPolygonProjections(
       error,
     );
     return null;
+  }
+
+  const formatsByProjection = projections.some((p) => !p.formats?.length)
+    ? await getFormatsByProjection(capabilities, uuid)
+    : new Map<string, DownloadFormatOption[]>();
+
+  // Projeksjoner uten formater kan ikke bestilles, så de vises ikke
+  return projections
+    .map((projection) =>
+      toProjectionOption(
+        projection,
+        formatsByProjection.get(projection.code) ?? [],
+      ),
+    )
+    .filter((projection) => projection.formats.length > 0);
+}
+
+/**
+ * Formatlisten gruppert på projeksjonskode. Feil her skal ikke forkaste
+ * projeksjonslisten, så da returneres et tomt oppslag.
+ */
+async function getFormatsByProjection(
+  capabilities: DownloadApiCapabilities,
+  uuid: string,
+): Promise<Map<string, DownloadFormatOption[]>> {
+  try {
+    const formatsUrl = formatCodelistUrl(capabilities);
+    if (!formatsUrl) return new Map();
+    return groupFormatsByProjection(await getFormats(formatsUrl));
+  } catch (error) {
+    if (!(error instanceof DownloadApiError)) throw error;
+    console.warn(
+      `Could not fetch format codelist for dataset ${uuid}, projections without formats get none`,
+      error,
+    );
+    return new Map();
   }
 }
 
