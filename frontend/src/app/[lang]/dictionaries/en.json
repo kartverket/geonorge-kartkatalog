@@ -23,7 +23,7 @@
   "search": {
     "findData": "Find data",
     "label": "Search the Map catalogue",
-    "placeholder": "Protected sites, FKB-Building...",
+    "placeholder": "Protected sites, FKB-Buildings...",
     "suggestions": "Search suggestions"
   },
   "searchResults": {
@@ -182,7 +182,7 @@
     "label": "Breadcrumb"
   },
   "productPage": {
-    "thumbnailAlt": "Map preview",
+    "thumbnailAlt": "Illustration",
     "alert": {
       "headingSingular": "Alert for {type}",
       "headingPlural": "Alerts for {type}",
@@ -200,12 +200,12 @@
       "resolutionScale": "Scale",
       "resolutionScaleHelp": "The scale the data was produced at",
       "fairStatus": "Quality (FAIR)",
-      "fairStatusHelp": "FAIR stands for Findable, Accessible, Interoperable, Reusable",
+      "fairStatusHelp": "FAIR is an acronym for Findable, Accessible, Interoperable, Reusable",
       "initiatives": "Initiatives and collaboration",
       "initiativesHelp": "National and international collaboration initiatives the dataset is part of",
-      "themes": "Themes",
+      "keywords": "Keywords",
       "formats": "File formats",
-      "formatsHelp": "Available download formats"
+      "formatsHelp": "Available file formats"
     },
     "actions": {
       "externalProductPage": "External product info",
@@ -215,7 +215,7 @@
       "openWebsite": "Open website"
     },
     "tabs": {
-      "distribution": "Distributions for {type}",
+      "distribution": "{type} distributions",
       "info": "Information about {type}",
       "documentation": "Documentation",
       "quality": "Quality (FAIR)"
@@ -243,12 +243,12 @@
       "seriesDownloadDescription": "Download all {count} available files in the series."
     },
     "linked": {
-      "heading": "Related {list}",
+      "heading": "Linked {list}",
       "datasets": "datasets",
       "services": "services",
       "serviceLayers": "service layers",
       "applications": "applications",
-      "seriesMembersHeading": "Datasets in the series",
+      "seriesMembersHeading": "Included datasets",
       "parentSeriesHeading": "Dataset series",
       "relatedDatasetsHeading": "Datasets",
       "applicationsHeading": "Applications",
@@ -319,21 +319,6 @@
       "owner": "Owner",
       "publisher": "Publisher"
     },
-    "loading": {
-      "breadcrumbs": "Loading breadcrumb",
-      "title": "Loading title",
-      "organization": "Loading organisation",
-      "label": "Loading label",
-      "value": "Loading value",
-      "categories": "Loading categories",
-      "category": "Loading category",
-      "themes": "Loading themes",
-      "formats": "Loading file formats",
-      "format": "Loading format",
-      "access": "Loading access",
-      "linked": "Loading related",
-      "tab": "Loading tab"
-    },
     "error": {
       "heading": "Something went wrong",
       "description": "Unable to load this page. Try again, or return to the front page.",
@@ -349,7 +334,7 @@
     "downloads": "Downloads",
     "menu": "Menu",
     "mainMenu": "Main menu",
-    "profile": "Profile",
+    "profile": "Logged in as",
     "myPage": "My account",
     "logout": "Sign out",
     "login": "Sign in",
@@ -361,7 +346,7 @@
     "sections": {
       "mapData": "Map data",
       "news": "News",
-      "geodataWork": "Geospatial work",
+      "geodataWork": "Infrastructure",
       "tools": "Tools"
     },
     "headerLinks": {
@@ -374,10 +359,10 @@
       "standardisation": "Standardisation",
       "guides": "Guides",
       "geographicInfrastructure": "Geographic infrastructure",
-      "publicMapBase": "The public map base (DOK)",
+      "publicMapBase": "The Norwegian Public Base of Geospatial Data (DOK)",
       "administrativeInformation": "Administrative information",
       "inspire": "Inspire",
-      "registers": "Registers",
+      "registers": "Norwegian NSDI registers",
       "productSpecificationTools": "Tools and guides for product specifications",
       "apis": "APIs and interfaces",
       "otherResources": "Other resources",

@@ -57,12 +57,12 @@ export async function ProductMeta({
       )}
       {relevantCategories.length > 0 && (
         <MetaField label={t.initiatives} help={t.initiativesHelp}>
-          <ThemeTags themes={relevantCategories} data-color="info" />
+          <ThemeTags themes={relevantCategories} />
         </MetaField>
       )}
       {themes.length > 0 && (
-        <MetaField label={t.themes}>
-          <ThemeTags themes={themes} data-color="info" />
+        <MetaField label={t.keywords}>
+          <ThemeTags themes={themes} />
         </MetaField>
       )}
       {formats.length > 0 && (
