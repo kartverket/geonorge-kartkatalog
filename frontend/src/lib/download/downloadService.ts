@@ -3,6 +3,7 @@ import { findMetadata, HttpError } from "@/app/api";
 import type { AuthProvider } from "@/lib/authProvider";
 import { bffPath } from "@/lib/basePath";
 import type {
+  DownloadFormatOption,
   DownloadOptions,
   DownloadOrderFailureCode,
   DownloadOrderRequest,
@@ -34,6 +35,7 @@ import type {
   DownloadApiFormatCodelistEntry,
   DownloadApiOrderLine,
   DownloadApiOrderReceiptFile,
+  DownloadApiProjectionCodelistEntry,
 } from "./downloadApiSchemas";
 
 // Kun for serverkode.
@@ -86,7 +88,7 @@ async function getPolygonProjections(
     if (!projectionsUrl) return null;
     const projections = await getProjections(projectionsUrl);
 
-    let formatsByProjection = new Map<string, { name: string }[]>();
+    let formatsByProjection = new Map<string, DownloadFormatOption[]>();
     const formatsUrl = projections.some((p) => !p.formats?.length)
       ? formatCodelistUrl(capabilities)
       : null;
@@ -96,15 +98,12 @@ async function getPolygonProjections(
       );
     }
 
-    return projections.map((projection) => ({
-      code: projection.code,
-      name: projection.name,
-      codespace: projection.codespace ?? null,
-      formats: (projection.formats?.length
-        ? projection.formats
-        : (formatsByProjection.get(projection.code) ?? [])
-      ).map((format) => ({ name: format.name })),
-    }));
+    return projections.map((projection) =>
+      toProjectionOption(
+        projection,
+        formatsByProjection.get(projection.code) ?? [],
+      ),
+    );
   } catch (error) {
     if (!(error instanceof DownloadApiError)) throw error;
     console.warn(
@@ -117,8 +116,8 @@ async function getPolygonProjections(
 
 function groupFormatsByProjection(
   formats: DownloadApiFormatCodelistEntry[],
-): Map<string, { name: string }[]> {
-  const result = new Map<string, { name: string }[]>();
+): Map<string, DownloadFormatOption[]> {
+  const result = new Map<string, DownloadFormatOption[]>();
   for (const format of formats) {
     for (const projection of format.projections ?? []) {
       const list = result.get(projection.code) ?? [];
@@ -127,6 +126,22 @@ function groupFormatsByProjection(
     }
   }
   return result;
+}
+
+// Bruker projeksjonens egne formater, eller fallbackFormats når den ikke har noen
+function toProjectionOption(
+  projection: DownloadApiProjectionCodelistEntry,
+  fallbackFormats: DownloadFormatOption[],
+): DownloadProjectionOption {
+  const formats = projection.formats?.length
+    ? projection.formats
+    : fallbackFormats;
+  return {
+    code: projection.code,
+    name: projection.name,
+    codespace: projection.codespace ?? null,
+    formats: formats.map((format) => ({ name: format.name })),
+  };
 }
 
 export async function getDownloadOptions(
@@ -150,15 +165,9 @@ export async function getDownloadOptions(
   return {
     areas: areas.map((area) => ({
       area: { code: area.code, name: area.name, type: area.type ?? null },
-      projections: (area.projections ?? []).map((projection) => ({
-        code: projection.code,
-        name: projection.name,
-        codespace: projection.codespace ?? null,
-        formats: (projection.formats?.length
-          ? projection.formats
-          : (area.formats ?? [])
-        ).map((format) => ({ name: format.name })),
-      })),
+      projections: (area.projections ?? []).map((projection) =>
+        toProjectionOption(projection, area.formats ?? []),
+      ),
     })),
     polygonProjections,
     supportsPolygonSelection: capabilities.supportsPolygonSelection,

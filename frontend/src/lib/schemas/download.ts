@@ -38,6 +38,7 @@ export const DownloadOptionsSchema = z.object({
 });
 
 export type DownloadOptions = z.infer<typeof DownloadOptionsSchema>;
+export type DownloadFormatOption = z.infer<typeof DownloadFormatOptionSchema>;
 export type DownloadProjectionOption = z.infer<
   typeof DownloadProjectionOptionSchema
 >;
