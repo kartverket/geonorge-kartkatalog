@@ -180,7 +180,9 @@ export async function getDownloadOptions(
   }
   const [areas, polygonProjections] = await Promise.all([
     areasUrl ? getAreas(areasUrl) : [],
-    getPolygonProjections(capabilities, uuid),
+    capabilities.supportsPolygonSelection
+      ? getPolygonProjections(capabilities, uuid)
+      : null,
   ]);
 
   return {
