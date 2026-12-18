@@ -27,6 +27,10 @@ export const DownloadAreaOptionSchema = z.object({
 
 export const DownloadOptionsSchema = z.object({
   areas: z.array(DownloadAreaOptionSchema),
+  polygonProjections: z
+    .array(DownloadProjectionOptionSchema)
+    .nullable()
+    .default(null),
   supportsPolygonSelection: z.boolean().default(false),
   deliveryNotificationByEmail: z.boolean().default(false),
   gridSelectionLayer: z.string().nullable().default(null),
@@ -34,6 +38,10 @@ export const DownloadOptionsSchema = z.object({
 });
 
 export type DownloadOptions = z.infer<typeof DownloadOptionsSchema>;
+export type DownloadFormatOption = z.infer<typeof DownloadFormatOptionSchema>;
+export type DownloadProjectionOption = z.infer<
+  typeof DownloadProjectionOptionSchema
+>;
 
 export function parseDownloadOptions(body: unknown): DownloadOptions {
   const res = DownloadOptionsSchema.safeParse(body);
