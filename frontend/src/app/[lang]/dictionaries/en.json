@@ -127,7 +127,7 @@
   },
   "login": {
     "loginRequired": "Sign in to download",
-    "loginRequiredDescription": "This product requires access permissions before you can add it to your downloads.",
+    "loginRequiredDescription": "This product requires access permissions before it can be added to downloads.",
     "loginCancel": "Back",
     "loginRequiredConfirm": "Sign in and add"
   },
@@ -198,7 +198,7 @@
       "representation": "Spatial representation",
       "representationHelp": "How the geographic data is represented",
       "resolutionScale": "Scale",
-      "resolutionScaleHelp": "The scale the data was produced at",
+      "resolutionScaleHelp": "Intended scale of the dataset",
       "fairStatus": "Quality (FAIR)",
       "fairStatusHelp": "FAIR is an acronym for Findable, Accessible, Interoperable, Reusable",
       "initiatives": "Initiatives and collaboration",
@@ -252,7 +252,7 @@
       "parentSeriesHeading": "Dataset series",
       "relatedDatasetsHeading": "Datasets",
       "applicationsHeading": "Applications",
-      "viewServicesHeading": "View services",
+      "viewServicesHeading": "Map services",
       "downloadServicesHeading": "Download services",
       "serviceLayersHeading": "Service layers",
       "parentServiceHeading": "Service"
@@ -344,8 +344,8 @@
     "switchLanguageShort": "NO",
     "norwegianOnlyLink": "{label} (NO)",
     "sections": {
-      "mapData": "Map data",
-      "news": "News",
+      "mapData": "Data",
+      "news": "Updates",
       "geodataWork": "Infrastructure",
       "tools": "Tools"
     },
@@ -353,12 +353,12 @@
       "mapCatalogue": "Map catalogue",
       "accessAndPasswords": "Access and passwords",
       "datasetsInGeonorge": "Datasets in Geonorge",
-      "latestNews": "News",
+      "latestNews": "Latest news",
       "alerts": "Service notifications",
       "aboutGeonorge": "About Geonorge",
       "standardisation": "Standardisation",
       "guides": "Guides",
-      "geographicInfrastructure": "Geographic infrastructure",
+      "geographicInfrastructure": "Spatial data infrastructure",
       "publicMapBase": "The Norwegian Public Base of Geospatial Data (DOK)",
       "administrativeInformation": "Administrative information",
       "inspire": "Inspire",
