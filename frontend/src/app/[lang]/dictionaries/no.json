@@ -198,7 +198,7 @@
       "representation": "Representasjonsform",
       "representationHelp": "Hvordan de geografiske dataene er representert",
       "resolutionScale": "Målestokktall",
-      "resolutionScaleHelp": "Målestokken dataene er produsert i",
+      "resolutionScaleHelp": "Anbefalt målestokk for bruk",
       "fairStatus": "Kvalitet (FAIR)",
       "fairStatusHelp": "FAIR står for Findable, Accessible, Interoperable, Reusable",
       "initiatives": "Initiativer og samarbeid",
