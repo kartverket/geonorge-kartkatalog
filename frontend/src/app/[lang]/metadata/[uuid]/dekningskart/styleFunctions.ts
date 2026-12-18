@@ -5,10 +5,7 @@ import type { StyleFunction } from "ol/style/Style";
 import Style from "ol/style/Style";
 
 export type CoverageStatus =
-  | "fullstendig"
-  | "ufullstendig"
-  | "ikkeKartlagt"
-  | "ikkeRelevant";
+  "fullstendig" | "ufullstendig" | "ikkeKartlagt" | "ikkeRelevant";
 
 export const statusColors = new Map([
   ["fullstendig", "rgba(166, 211, 136, 0.5)"],
