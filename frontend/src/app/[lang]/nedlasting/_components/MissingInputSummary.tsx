@@ -7,9 +7,9 @@ import { useDictionary } from "@/components/I18nProvider";
 import { format } from "@/lib/i18n/dictionary";
 
 export function MissingInputSummary({
-                                      productsWithMissingFields,
-                                      className,
-                                    }: {
+  productsWithMissingFields,
+  className,
+}: {
   productsWithMissingFields: {
     uuid: string;
     title: string;
@@ -35,11 +35,11 @@ export function MissingInputSummary({
   // ds-error-summary. Web-komponenten fokuserer seg selv når den vises (og
   // igjen etter en animasjon), og da scroller nettleseren ned til den.
   // Oppsummeringen vises mens brukeren fyller ut, ikke etter et innsendingsforsøk,
-  // så den skal ikke ta fokus. role og aria-labelledby settes selv, siden det
-  // ellers er web-komponenten som gjør det.
+  // så den skal ikke ta fokus. aria-labelledby gir den overskriften som navn,
+  // slik web-komponenten ellers gjør.
   return (
     <ErrorSummary asChild className={className}>
-      <section role="group" aria-labelledby={headingId}>
+      <section aria-labelledby={headingId}>
         <ErrorSummary.Heading id={headingId}>{t.heading}</ErrorSummary.Heading>
         <ErrorSummary.List>
           {productsWithMissingFields.map(({ uuid, title, missingFields }) => (

@@ -13,7 +13,11 @@ import { LOCATIONS, trackEvent } from "@/posthog/posthog";
 
 // Nøkler i ordboken under downloadPage.orderErrors
 export type OrderErrorKey =
-  "default" | "badRequest" | "unauthorized" | "badGateway" | "network";
+  | "default"
+  | "badRequest"
+  | "unauthorized"
+  | "badGateway"
+  | "network";
 
 const ORDER_ERROR_BY_STATUS: Record<number, OrderErrorKey> = {
   400: "badRequest",
