@@ -6,7 +6,12 @@
   margin-bottom: var(--ds-size-12);
 }
 
-.pageInner > .selectedDatasetsHeading {
+.pageInner > .selectedDatasetsHeader {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--ds-size-4);
   margin-bottom: var(--ds-size-6);
 }
 

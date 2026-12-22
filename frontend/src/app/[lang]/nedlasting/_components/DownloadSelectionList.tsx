@@ -1,6 +1,7 @@
 "use client";
 
-import { Heading, List, Paragraph } from "@kv-designsystem/react";
+import { Button, Heading, List, Paragraph } from "@kv-designsystem/react";
+import { TrashIcon } from "@navikt/aksel-icons";
 import { useDictionary } from "@/components/I18nProvider";
 import { format } from "@/lib/i18n/dictionary";
 import {
@@ -30,6 +31,7 @@ type DownloadSelectionListProps = {
   }[];
   onSelectionChange: (uuid: string, selection: DownloadSelection) => void;
   onApplyToAll: (bulkSelection: DownloadSelection) => void;
+  onRemoveAll: () => void;
   isOrdering?: boolean;
 };
 
@@ -44,6 +46,7 @@ export function DownloadSelectionList({
   productsWithMissingFields,
   onSelectionChange,
   onApplyToAll,
+  onRemoveAll,
   isOrdering = false,
 }: DownloadSelectionListProps) {
   const t = useDictionary().downloadPage;
@@ -93,13 +96,22 @@ export function DownloadSelectionList({
             />
           ) : null}
 
-          <Heading
-            level={2}
-            data-size={"sm"}
-            className={styles.selectedDatasetsHeading}
-          >
-            {format(t.list.selectedHeading, { count: selectedDownloadCount })}
-          </Heading>
+          <div className={styles.selectedDatasetsHeader}>
+            <Heading level={2} data-size={"sm"}>
+              {format(t.list.selectedHeading, { count: selectedDownloadCount })}
+            </Heading>
+            <Button
+              type="button"
+              variant="secondary"
+              data-color="danger"
+              data-size="sm"
+              onClick={onRemoveAll}
+              disabled={isOrdering}
+            >
+              <TrashIcon aria-hidden />
+              {t.order.removeAll}
+            </Button>
+          </div>
           <div className={styles.results}>
             {cards.map((card, index) => (
               <DownloadSelectionCard
