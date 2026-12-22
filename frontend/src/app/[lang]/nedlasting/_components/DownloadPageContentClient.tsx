@@ -10,7 +10,7 @@ import {
   Paragraph,
   ValidationMessage,
 } from "@kv-designsystem/react";
-import { ArrowRightIcon, TrashIcon } from "@navikt/aksel-icons";
+import { ArrowRightIcon } from "@navikt/aksel-icons";
 import { useRouter } from "next/navigation";
 import { type SubmitEventHandler, useEffect, useRef, useState } from "react";
 import { clearDownloads } from "@/app/_components/addToDownloads/downloadStorage";
@@ -405,6 +405,7 @@ export function DownloadPageContentClient({
             productsWithMissingFields={productsWithMissingFields}
             onSelectionChange={handleSelectionChange}
             onApplyToAll={handleApplyToAll}
+            onRemoveAll={() => setShowRemoveAllConfirm(true)}
             isOrdering={isOrdering}
           />
           {selectedDownloadUuids.length > 0 ? (
@@ -480,18 +481,6 @@ export function DownloadPageContentClient({
 
                   <div className={styles.buttonContainer}>
                     <Button
-                      type="button"
-                      variant="secondary"
-                      className={styles.removeAllButton}
-                      onClick={() => setShowRemoveAllConfirm(true)}
-                      disabled={
-                        isOrdering || selectedDownloadUuids.length === 0
-                      }
-                    >
-                      <TrashIcon aria-hidden />
-                      {t.order.removeAll}
-                    </Button>
-                    <Button
                       type="submit"
                       variant="primary"
                       disabled={!canOrder}
@@ -535,7 +524,7 @@ export function DownloadPageContentClient({
             <div className={styles.finishButtonContainer}>
               <Button
                 type="button"
-                variant="primary"
+                variant="secondary"
                 onClick={() => setShowFinishConfirm(true)}
               >
                 {t.summary.finish}

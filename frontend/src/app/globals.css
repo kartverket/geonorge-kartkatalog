@@ -44,11 +44,12 @@ body {
 }
 
 .ds-button[data-variant="primary"] {
-  --dsc-button-background: var(--ds-color-accent-base-active);
-  --dsc-button-background--hover: var(--ds-color-accent-text-default);
+  --dsc-button-background: var(--ds-color-base-active);
+  --dsc-button-background--hover: var(--ds-color-text-default);
 }
 
+/* base-* følger data-color (blå som standard), så f.eks. data-color="danger" gir rød knapp */
 .ds-button[data-variant="secondary"] {
-  --dsc-button-color: var(--ds-color-accent-base-active);
-  --dsc-button-border-color: var(--ds-color-accent-base-active);
+  --dsc-button-color: var(--ds-color-base-active);
+  --dsc-button-border-color: var(--ds-color-base-active);
 }
