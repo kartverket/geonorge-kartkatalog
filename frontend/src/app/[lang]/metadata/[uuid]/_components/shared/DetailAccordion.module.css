@@ -15,3 +15,11 @@
   align-items: center;
   width: 100%;
 }
+
+/* Knappen i raden (Legg til nedlasting, Åpne nettside, Kopier lenke osv.)
+   får samme bredde uansett tekst, så de står på linje */
+.accordionSummary > * {
+  flex-shrink: 0;
+  min-width: 13rem;
+  justify-content: center;
+}
