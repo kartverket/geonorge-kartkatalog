@@ -524,7 +524,7 @@ export function DownloadPageContentClient({
             <div className={styles.finishButtonContainer}>
               <Button
                 type="button"
-                variant="primary"
+                variant="secondary"
                 onClick={() => setShowFinishConfirm(true)}
               >
                 {t.summary.finish}

@@ -97,7 +97,7 @@ export function ProductGroup({ product }: { product: GroupedProduct }) {
                               }}
                             >
                               <DownloadIcon aria-hidden />
-                              {format.label}
+                              {common.download} {format.label}
                             </a>
                           </Button>
                         );
