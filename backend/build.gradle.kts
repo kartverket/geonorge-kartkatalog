@@ -62,7 +62,7 @@ dependencies {
     implementation(ktorLibs.client.contentNegotiation)
     implementation(ktorLibs.serialization.kotlinx.json)
 
-    implementation("io.github.cdimascio:dotenv-kotlin:6.5.1")
+    implementation("io.github.cdimascio:dotenv-kotlin:6.6.0")
     implementation("com.dehnes.kotlinvalkey:kotlin-valkey:0.1.0")
     implementation("com.google.genai:google-genai:2.9.0")
 
