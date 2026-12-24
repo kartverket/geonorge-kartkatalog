@@ -4,7 +4,7 @@ kotlinx-datetime = "0.8.0"
 ktlint-gradle = "15.0.1"
 logback = "1.6.8"
 logstash-logback-encoder = "9.0"
-micrometer = "1.18.0"
+micrometer = "1.18.1"
 
 [libraries]
 kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinx-datetime" }
